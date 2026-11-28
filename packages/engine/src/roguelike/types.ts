@@ -213,6 +213,14 @@ export type BlindKind = 'small' | 'big' | 'boss';
 /** Boss rule as data. */
 export interface BossDefinition {
   readonly id: string;
+  /** `final` bosses are drawn on the last ante only, `regular` ones before it (default `regular`). */
+  readonly tier?: 'regular' | 'final';
+  /** At most this many cards per play (never more than `RunConfig.maxCardsPerAction`). */
+  readonly maxCardsPlayed?: number;
+  /** Money each hand played costs, taken after the hand scores (never below 0). */
+  readonly handCost?: number;
+  /** Multiplies the target of the boss blind. */
+  readonly targetMultiplier?: number;
   /** Cards of this suit do not score and trigger nothing. */
   readonly debuffSuit?: Suit;
   /** Cards of these ranks do not score and trigger nothing. */

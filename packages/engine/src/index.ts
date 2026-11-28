@@ -72,6 +72,7 @@ export {
   jokerFits,
   jokerSellValue,
   jokerSlotsFor,
+  maxCardsPlayable,
   previewPlay,
   replayRun,
   runReducer,

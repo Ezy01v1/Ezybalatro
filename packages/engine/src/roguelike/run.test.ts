@@ -11,6 +11,8 @@ import {
   jokerFits,
   jokerSellValue,
   jokerSlotsFor,
+  maxCardsPlayable,
+  nextInt,
   previewPlay,
   replayRun,
   runReducer,
@@ -2008,5 +2010,170 @@ describe('onBlindStart (5d)', () => {
     expect(started.state.handsLeft).toBe(EASY.hands + 1);
     const noHook = contentWith([{ id: 'plain', rarity: 'common', cost: 1 }]);
     expect(advance(owning(['plain'], noHook), noHook).state.handsLeft).toBe(EASY.hands);
+  });
+});
+
+describe('boss rules (5d)', () => {
+  const regular = (id: string, rest: Record<string, unknown> = {}) => ({
+    id,
+    tier: 'regular' as const,
+    ...rest,
+  });
+  const final = (id: string, rest: Record<string, unknown> = {}) => ({
+    id,
+    tier: 'final' as const,
+    ...rest,
+  });
+  const withBosses = (bosses: RunContent['bosses']): RunContent => ({ ...DEFAULT_CONTENT, bosses });
+  /** The shop before the boss blind of ante 1, ready to start it with `leaveShop`. */
+  const bossShop = (
+    content: RunContent,
+    patch: Partial<RunState> = {},
+    config: Partial<RunConfig> = {},
+  ) => {
+    const created = createRun('boss', { ...EASY, startingMoney: 50, ...config }, content).state;
+    const atShop = playFirst(created, 1, content).state;
+    return { ...atShop, blind: 'boss' as const, bossId: content.bosses[0]!.id, ...patch };
+  };
+  const atBoss = (
+    content: RunContent,
+    patch: Partial<RunState> = {},
+    config: Partial<RunConfig> = {},
+  ) => act(bossShop(content, patch, config), { type: 'leaveShop' }, content).state;
+  const firstCards = (state: RunState, n: number) => state.hand.slice(0, n).map((c) => c.id);
+
+  it('draws regular bosses before the last ante and final ones on it', () => {
+    const content = withBosses([regular('r1'), regular('r2'), final('f1'), final('f2')]);
+    let state = createRun('tiers', EASY, content).state;
+    for (let ante = 1; ante <= 8; ante++) {
+      expect(state.ante).toBe(ante);
+      expect(ante === 8 ? ['f1', 'f2'] : ['r1', 'r2']).toContain(state.bossId);
+      for (let blind = 0; blind < 3; blind++) {
+        const played = playFirst(state, 1, content).state;
+        if (played.status !== 'in_progress') break;
+        state = act(played, { type: 'leaveShop' }, content).state;
+      }
+    }
+  });
+
+  it('with no boss of the wanted tier it draws from all of them', () => {
+    const content = withBosses([{ id: 'a' }, { id: 'b' }]);
+    expect(['a', 'b']).toContain(createRun('untiered', EASY, content).state.bossId);
+    // Only finals exist: ante 1 still gets one.
+    const finals = withBosses([final('f1')]);
+    expect(createRun('finals-only', EASY, finals).state.bossId).toBe('f1');
+  });
+
+  it('uses one nextInt per boss draw, over the tier pool', () => {
+    const content = withBosses([regular('r1'), regular('r2'), final('f1')]);
+    const { state } = createRun('stream', EASY, content);
+    const rng = SeededRng.fromSeed('stream', 'boss');
+    const index = nextInt(rng, 2);
+    expect(state.bossId).toBe(['r1', 'r2'][index]);
+    expect(state.rng.boss).toEqual(rng.getState());
+  });
+
+  describe('maxCardsPlayed', () => {
+    const gag = withBosses([regular('gag', { maxCardsPlayed: 3 })]);
+
+    it('rejects a play above the cap and accepts one at the cap', () => {
+      const state = atBoss(gag);
+      const rejected = runReducer(state, { type: 'play', cardIds: firstCards(state, 4) }, gag);
+      expect(rejected.ok).toBe(false);
+      if (!rejected.ok) expect(rejected.error.code).toBe('INVALID_CARDS');
+      const ok = act(state, { type: 'play', cardIds: firstCards(state, 3) }, gag);
+      expect(ok.state.handsPlayed).toBe(state.handsPlayed + 1);
+    });
+
+    it('a cap above the config limit changes nothing', () => {
+      const loose = withBosses([regular('loose', { maxCardsPlayed: 9 })]);
+      const state = atBoss(loose);
+      expect(maxCardsPlayable(state, loose)).toBe(EASY.maxCardsPerAction);
+      const ok = act(state, { type: 'play', cardIds: firstCards(state, 5) }, loose);
+      expect(ok.state.handsPlayed).toBe(state.handsPlayed + 1);
+    });
+
+    it('maxCardsPlayable reports the cap only on the boss blind', () => {
+      expect(maxCardsPlayable(createRun('cap', EASY, gag).state, gag)).toBe(
+        EASY.maxCardsPerAction,
+      );
+      expect(maxCardsPlayable(atBoss(gag), gag)).toBe(3);
+    });
+
+    it('previewPlay returns null above the cap', () => {
+      const state = atBoss(gag);
+      expect(previewPlay(state, firstCards(state, 4), gag)).toBeNull();
+      expect(previewPlay(state, firstCards(state, 3), gag)).not.toBeNull();
+    });
+  });
+
+  describe('handCost', () => {
+    const collector = withBosses([regular('collector', { handCost: 2 })]);
+    const notWinning = (money: number): RunState => ({
+      ...atBoss(collector),
+      money,
+      target: 1_000_000,
+    });
+
+    it('takes money after scoring', () => {
+      const state = notWinning(5);
+      const { state: after, events } = act(
+        state,
+        { type: 'play', cardIds: firstCards(state, 1) },
+        collector,
+      );
+      expect(after.money).toBe(3);
+      expect(events).toContainEqual(expect.objectContaining({ type: 'handScored', bossCost: 2 }));
+    });
+
+    it('never takes more than you have', () => {
+      const state = notWinning(1);
+      const { state: after, events } = act(
+        state,
+        { type: 'play', cardIds: firstCards(state, 1) },
+        collector,
+      );
+      expect(after.money).toBe(0);
+      expect(events).toContainEqual(expect.objectContaining({ type: 'handScored', bossCost: 1 }));
+      const broke = notWinning(0);
+      const { events: none } = act(
+        broke,
+        { type: 'play', cardIds: firstCards(broke, 1) },
+        collector,
+      );
+      expect('bossCost' in none.find((e) => e.type === 'handScored')!).toBe(false);
+    });
+
+    it('also takes it on the hand that wins the blind', () => {
+      const state: RunState = { ...atBoss(collector), money: 7 };
+      const { events } = act(state, { type: 'play', cardIds: firstCards(state, 1) }, collector);
+      const won = events.find((e) => e.type === 'roundWon');
+      if (!won || won.type !== 'roundWon') throw new Error('the blind should be won');
+      const after = 7 - 2;
+      expect(won.money).toBe(after + won.blindReward + won.handsLeftBonus + won.interest);
+      expect(won.interest).toBe(Math.min(Math.floor(after / EASY.interestStep), EASY.interestCap));
+    });
+
+    it('a boss without it takes nothing', () => {
+      const plain = withBosses([regular('plain')]);
+      const state = atBoss(plain);
+      const { events } = act(state, { type: 'play', cardIds: firstCards(state, 1) }, plain);
+      expect('bossCost' in events.find((e) => e.type === 'handScored')!).toBe(false);
+    });
+  });
+
+  describe('targetMultiplier', () => {
+    // The first blind is won with the easy targets; the real ones apply from the boss blind.
+    const real: Partial<RunState> = {
+      config: { ...EASY, anteTargets: DEFAULT_RUN_CONFIG.anteTargets },
+    };
+    it('scales the boss target', () => {
+      const hard = withBosses([final('hard', { targetMultiplier: 1.2 })]);
+      expect(atBoss(hard, real).target).toBe(540); // 250 × 1.8 × 1.2
+    });
+    it('without it the target is the usual one', () => {
+      const plain = withBosses([final('plain')]);
+      expect(atBoss(plain, real).target).toBe(450); // 250 × 1.8
+    });
   });
 });
