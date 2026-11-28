@@ -5,6 +5,7 @@ import {
   RUN_STATE_VERSION,
   consumableSellValue,
   createRun,
+  drawJokers,
   hasUniqueIds,
   isCardDebuffed,
   jokerFits,
@@ -22,6 +23,7 @@ import {
   type RunEvent,
   type RunState,
 } from '../index';
+import { SeededRng } from '../seeded-rng';
 import { deepFreeze } from '../testing/holdem-fixtures';
 
 /** Any single card beats every blind. */
@@ -188,12 +190,12 @@ describe('rounds, rewards and shop', () => {
   });
 
   it('keeps the joker draw order of the shop sub-stream (consumables are drawn after)', () => {
-    // Re-recorded in 5c, when the catalog grew from 20 to 27 jokers (a bigger pool changes which
-    // jokers a seed draws, not the order of the draws).
+    // Re-recorded in 5c (catalog of 27 jokers) and in 5d (weighted draw by rarity): a different
+    // pool or weights change which jokers a seed draws, not the order of the draws.
     const { state } = playFirst(createRun('seed', { ...EASY, startingMoney: 12 }).state);
     expect(state.shop.slice(0, 2)).toEqual([
-      { kind: 'joker', jokerId: 'last_breath', price: 8, sold: false },
-      { kind: 'joker', jokerId: 'first_encore', price: 6, sold: false },
+      { kind: 'joker', jokerId: 'ember', price: 4, sold: false },
+      { kind: 'joker', jokerId: 'piggy_bank', price: 4, sold: false },
     ]);
   });
 
@@ -486,7 +488,7 @@ describe('MVP content and shop', () => {
 
   it('saved states carry the schema version', () => {
     expect(createRun('v').state.version).toBe(RUN_STATE_VERSION);
-    expect(RUN_STATE_VERSION).toBe(4);
+    expect(RUN_STATE_VERSION).toBe(5);
   });
 
   it('starts with an empty inventory and counters at 1', () => {
@@ -1023,17 +1025,13 @@ describe('packs and vouchers in the shop', () => {
         .map((o) =>
           o.kind === 'joker' ? o.jokerId : o.kind === 'consumable' ? o.consumableId : o.kind,
         );
-    // Re-recorded in 5c (catalog of 27 jokers). The consumables did not move: they are drawn after.
-    expect(ids('shop')).toEqual(['piggy_bank', 'prism', 'study_flush', 'paint_d']);
-    expect(ids('E2E-9')).toEqual([
-      'last_encore',
-      'dynamic_trio',
-      'study_straight_flush',
-      'paint_h',
-    ]);
+    // Re-recorded in 5c (catalog of 27 jokers) and 5d (rarity weights). The consumables did not
+    // move: they are drawn after.
+    expect(ids('shop')).toEqual(['spiral_stair', 'first_encore', 'study_flush', 'paint_d']);
+    expect(ids('E2E-9')).toEqual(['figurine', 'lucky_coin', 'study_straight_flush', 'paint_h']);
     // The Maestro flow buys offer 0 with what the first blind pays: it must be a joker it can afford.
     const state = atShop('E2E-9');
-    expect(state.shop[0]).toMatchObject({ kind: 'joker', jokerId: 'last_encore', price: 6 });
+    expect(state.shop[0]).toMatchObject({ kind: 'joker', jokerId: 'figurine', price: 5 });
     expect(state.shop[0]!.price).toBeLessThanOrEqual(state.money);
   });
 
@@ -1074,10 +1072,10 @@ describe('packs and vouchers in the shop', () => {
     ]);
   });
 
-  it('starts with no vouchers, no open pack and a pack stream, in state version 4', () => {
+  it('starts with no vouchers, no open pack and a pack stream, in state version 5', () => {
     const { state } = createRun('x');
-    expect(RUN_STATE_VERSION).toBe(4);
-    expect([state.version, state.vouchers, state.openPack]).toEqual([4, [], null]);
+    expect(RUN_STATE_VERSION).toBe(5);
+    expect([state.version, state.vouchers, state.openPack]).toEqual([5, [], null]);
     expect(state.rng.pack).toBeDefined();
   });
 });
@@ -1526,8 +1524,8 @@ describe('score stream', () => {
     expect(replayed.state).toEqual(played.state);
   });
 
-  it('the saved-run version is 4', () => {
-    expect(RUN_STATE_VERSION).toBe(4);
+  it('the saved-run version is 5', () => {
+    expect(RUN_STATE_VERSION).toBe(5);
   });
 });
 
@@ -1738,5 +1736,131 @@ describe('buying an offer that opens its own slot', () => {
     // 6 jokers, capacity 6: a second ample brings its own slot, so it does fit (7/7).
     expect(jokerFits(sixth, 'ample')).toBe(true);
     expect(jokerFits(sixth)).toBe(false);
+  });
+});
+
+describe('rarity weights', () => {
+  const joker = (id: string, rarity: JokerDefinition['rarity']): JokerDefinition => ({
+    id,
+    rarity,
+    cost: 4,
+  });
+  const WEIGHTS = DEFAULT_RUN_CONFIG.rarityWeights;
+  const rngFor = (n: number) => SeededRng.fromSeed(`w${n}`, 'shop');
+  const MIXED = [
+    joker('c1', 'common'),
+    joker('u1', 'uncommon'),
+    joker('r1', 'rare'),
+    joker('l1', 'legendary'),
+  ];
+
+  it('the default weights are 60 / 30 / 9 / 1 and the version is 5', () => {
+    expect(WEIGHTS).toEqual({ common: 60, uncommon: 30, rare: 9, legendary: 1 });
+    expect(RUN_STATE_VERSION).toBe(5);
+    expect(createRun('v').state.version).toBe(5);
+  });
+
+  it('a rarity with weight 0 is never drawn', () => {
+    const weights = { ...WEIGHTS, legendary: 0, rare: 0 };
+    for (let i = 0; i < 500; i++) {
+      const drawn = drawJokers(rngFor(i), MIXED, 2, weights);
+      expect(drawn.every((j) => j.rarity === 'common' || j.rarity === 'uncommon')).toBe(true);
+    }
+  });
+
+  it('draws distinct jokers and at most one legendary', () => {
+    const pool = [joker('l1', 'legendary'), joker('l2', 'legendary'), joker('l3', 'legendary')];
+    const weights = { common: 0, uncommon: 0, rare: 0, legendary: 5 };
+    for (let i = 0; i < 100; i++) {
+      const drawn = drawJokers(rngFor(i), pool, 3, weights);
+      expect(drawn).toHaveLength(1);
+    }
+    const mixed = [...pool, joker('c1', 'common'), joker('c2', 'common')];
+    for (let i = 0; i < 200; i++) {
+      const drawn = drawJokers(rngFor(i), mixed, 4, { ...WEIGHTS, legendary: 1000 });
+      expect(new Set(drawn.map((j) => j.id)).size).toBe(drawn.length);
+      expect(drawn.filter((j) => j.rarity === 'legendary').length).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it('when every weight is 0 it draws uniformly, still distinct', () => {
+    const zero = { common: 0, uncommon: 0, rare: 0, legendary: 0 };
+    const drawn = drawJokers(rngFor(1), MIXED, 3, zero);
+    expect(drawn).toHaveLength(3);
+    expect(new Set(drawn.map((j) => j.id)).size).toBe(3);
+  });
+
+  it('asking for more than the pool has returns what there is', () => {
+    expect(drawJokers(rngFor(2), MIXED.slice(0, 2), 5, WEIGHTS)).toHaveLength(2);
+    expect(drawJokers(rngFor(3), [], 2, WEIGHTS)).toEqual([]);
+  });
+
+  it('the draw follows the weights: commons about 60 %, legendaries under 3 %', () => {
+    let common = 0;
+    let legendary = 0;
+    const N = 3000;
+    for (let i = 0; i < N; i++) {
+      const [drawn] = drawJokers(rngFor(i), MIXED, 1, WEIGHTS);
+      if (drawn!.rarity === 'common') common++;
+      if (drawn!.rarity === 'legendary') legendary++;
+    }
+    expect(common / N).toBeGreaterThan(0.55);
+    expect(common / N).toBeLessThan(0.65);
+    expect(legendary / N).toBeLessThan(0.03);
+  });
+
+  it('a shop never offers an owned joker or the same joker twice, nor two legendaries', () => {
+    const content: RunContent = {
+      ...DEFAULT_CONTENT,
+      jokers: [
+        ...MIXED,
+        joker('l2', 'legendary'),
+        joker('c2', 'common'),
+        joker('c3', 'common'),
+      ],
+    };
+    for (let i = 0; i < 50; i++) {
+      const config = { ...EASY, startingMoney: 50, shopJokerOffers: 3 };
+      const created = createRun(`shop${i}`, config, content).state;
+      const owned: RunState = {
+        ...created,
+        jokers: [{ instanceId: 'j1', jokerId: 'c1', state: {} }],
+        nextJokerNumber: 2,
+      };
+      const atShop = playFirst(owned, 1, content).state;
+      const offers = atShop.shop.filter((o) => o.kind === 'joker');
+      const ids = offers.map((o) => (o.kind === 'joker' ? o.jokerId : ''));
+      expect(ids).not.toContain('c1');
+      expect(new Set(ids).size).toBe(ids.length);
+      expect(ids.filter((id) => id.startsWith('l')).length).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it('a joker pack draws with the same weights', () => {
+    const content: RunContent = {
+      ...DEFAULT_CONTENT,
+      jokers: [
+        joker('c1', 'common'),
+        joker('c2', 'common'),
+        joker('c3', 'common'),
+        joker('r1', 'rare'),
+        joker('r2', 'rare'),
+        joker('r3', 'rare'),
+      ],
+      packs: DEFAULT_CONTENT.packs.filter((p) => p.id === 'pack_joker'),
+    };
+    const config: Partial<RunConfig> = {
+      ...EASY,
+      startingMoney: 50,
+      shopJokerOffers: 0,
+      rarityWeights: { common: 0, uncommon: 0, rare: 1, legendary: 0 },
+    };
+    const atShop = playFirst(createRun('pack-w', config as RunConfig, content).state, 1, content)
+      .state;
+    const index = atShop.shop.findIndex((o) => o.kind === 'pack');
+    const opened = act(atShop, { type: 'buy', offerIndex: index }, content).state.openPack!;
+    expect(opened.items).toHaveLength(3);
+    for (const item of opened.items)
+      expect(item.kind === 'joker' && item.jokerId.startsWith('r')).toBe(true);
   });
 });

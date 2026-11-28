@@ -66,6 +66,7 @@ export {
   RUN_STATE_VERSION,
   consumableSellValue,
   createRun,
+  drawJokers,
   findConsumable,
   isCardDebuffed,
   jokerFits,

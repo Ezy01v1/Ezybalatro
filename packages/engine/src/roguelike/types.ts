@@ -65,13 +65,16 @@ export interface ShopEnterContext {
   readonly money: number;
 }
 
+/** How rare a joker is: the shop and the joker packs draw with `RunConfig.rarityWeights`. */
+export type Rarity = 'common' | 'uncommon' | 'rare' | 'legendary';
+
 /**
  * A joker is data plus optional hooks. The pipeline calls whatever hooks a joker defines, so a new
  * joker is a new entry in the content list; the pipeline never changes. Hooks must be pure.
  */
 export interface JokerDefinition {
   readonly id: string;
-  readonly rarity: 'common' | 'uncommon' | 'rare';
+  readonly rarity: Rarity;
   /** Shop price. Sells for half (rounded down, at least 1). */
   readonly cost: number;
   readonly initialState?: Readonly<Record<string, number>>;

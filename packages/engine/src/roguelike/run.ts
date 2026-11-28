@@ -16,6 +16,7 @@ import type {
   JokerInstance,
   PackDefinition,
   PackItem,
+  Rarity,
   RunCard,
   RunContent,
   VoucherDefinition,
@@ -53,10 +54,12 @@ export interface RunConfig {
   readonly shopVoucherOffers: number;
   /** Each joker offer comes with an edition one time in this many (0 = never). */
   readonly editionOneIn: number;
+  /** Relative chance of each rarity when the shop or a joker pack draws a joker. */
+  readonly rarityWeights: Readonly<Record<Rarity, number>>;
 }
 
 /** Bumped when the saved shape of `RunState` changes; older saves are discarded. */
-export const RUN_STATE_VERSION = 4;
+export const RUN_STATE_VERSION = 5;
 
 export const DEFAULT_RUN_CONFIG: RunConfig = {
   antes: 8,
@@ -81,6 +84,7 @@ export const DEFAULT_RUN_CONFIG: RunConfig = {
   shopPackOffers: 2,
   shopVoucherOffers: 1,
   editionOneIn: 8,
+  rarityWeights: { common: 60, uncommon: 30, rare: 9, legendary: 1 },
 };
 
 export type ShopOffer =
@@ -643,10 +647,8 @@ function rollOffers(d: Draft, content: RunContent): ShopOffer[] {
   const owned = new Set(d.jokers.map((j) => j.jokerId));
   const pool = content.jokers.filter((j) => !owned.has(j.id));
   const offers: ShopOffer[] = [];
-  for (let i = 0; i < d.config.shopJokerOffers && pool.length > 0; i++) {
-    const [joker] = pool.splice(nextInt(rng, pool.length), 1);
-    offers.push({ kind: 'joker', jokerId: joker!.id, price: joker!.cost, sold: false });
-  }
+  for (const joker of drawJokers(rng, pool, d.config.shopJokerOffers, d.config.rarityWeights))
+    offers.push({ kind: 'joker', jokerId: joker.id, price: joker.cost, sold: false });
   const consumablePool = [...content.consumables];
   for (let i = 0; i < d.config.shopConsumableOffers && consumablePool.length > 0; i++) {
     const [consumable] = consumablePool.splice(nextInt(rng, consumablePool.length), 1);
@@ -760,6 +762,35 @@ function buy(
 
 // ---------------------------------------------------------------- packs
 
+/**
+ * Up to `count` distinct jokers from `pool`, each drawn with the weight of its rarity. At most one
+ * legendary per draw: once one is taken the others leave the pool. If every weight is 0 the draw is
+ * uniform. One `nextInt` per joker drawn.
+ */
+export function drawJokers(
+  rng: Rng,
+  pool: readonly JokerDefinition[],
+  count: number,
+  weights: Readonly<Record<Rarity, number>>,
+): JokerDefinition[] {
+  let rest = [...pool];
+  const drawn: JokerDefinition[] = [];
+  for (let i = 0; i < count && rest.length > 0; i++) {
+    const total = rest.reduce((sum, j) => sum + Math.max(0, weights[j.rarity] ?? 0), 0);
+    let index: number;
+    if (total <= 0) {
+      index = nextInt(rng, rest.length);
+    } else {
+      let roll = nextInt(rng, total);
+      index = rest.findIndex((j) => (roll -= Math.max(0, weights[j.rarity] ?? 0)) < 0);
+    }
+    const [joker] = rest.splice(index, 1);
+    drawn.push(joker!);
+    if (joker!.rarity === 'legendary') rest = rest.filter((j) => j.rarity !== 'legendary');
+  }
+  return drawn;
+}
+
 /** Up to `count` distinct entries of `pool`, drawn at random. */
 function drawDistinct<T>(rng: Rng, pool: readonly T[], count: number): T[] {
   const rest = [...pool];
@@ -784,7 +815,10 @@ function rollPackItems(d: Draft, pack: PackDefinition, content: RunContent): Pac
       for (const offer of d.shop)
         if (offer.kind === 'joker' && !offer.sold) taken.add(offer.jokerId);
       const pool = content.jokers.filter((j) => !taken.has(j.id));
-      items = drawDistinct(rng, pool, pack.size).map((j) => ({ kind: 'joker', jokerId: j.id }));
+      items = drawJokers(rng, pool, pack.size, d.config.rarityWeights).map((j) => ({
+        kind: 'joker',
+        jokerId: j.id,
+      }));
       break;
     }
     case 'consumable':
