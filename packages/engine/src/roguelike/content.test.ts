@@ -178,3 +178,68 @@ describe('editions content', () => {
     expect(DEFAULT_CONTENT.editions).toBe(EDITIONS);
   });
 });
+
+describe('jokers and bosses content (5d)', () => {
+  const NEW_JOKERS = [
+    'crowd',
+    'thin_deck',
+    'student',
+    'first_light',
+    'boss_hunter',
+    'rising_tide',
+    'big_tip',
+    'extra_pocket',
+    'boss_breather',
+    'ensemble',
+    'level_scholar',
+    'snowball',
+    'full_hand',
+    'low_roller',
+    'echo_ace',
+    'grand_prism',
+    'banker',
+    'foursome',
+    'twin_echo',
+    'war_chest',
+    'star_dealer',
+    'golden_age',
+    'last_stand',
+  ];
+
+  it('ships 50 jokers with unique ids and a valid rarity each', () => {
+    const jokers = DEFAULT_CONTENT.jokers;
+    expect(jokers).toHaveLength(50);
+    expect(new Set(jokers.map((j) => j.id)).size).toBe(50);
+    const count = (r: string) => jokers.filter((j) => j.rarity === r).length;
+    expect([count('common'), count('uncommon'), count('rare'), count('legendary')]).toEqual([
+      22, 19, 6, 3,
+    ]);
+    for (const id of NEW_JOKERS) expect(jokers.some((j) => j.id === id)).toBe(true);
+  });
+
+  it('prices every joker between 3 and 14, legendaries at 12 or more', () => {
+    for (const joker of DEFAULT_CONTENT.jokers) {
+      expect(joker.cost).toBeGreaterThanOrEqual(3);
+      expect(joker.cost).toBeLessThanOrEqual(14);
+      if (joker.rarity === 'legendary') expect(joker.cost).toBeGreaterThanOrEqual(12);
+    }
+  });
+
+  it('ships 13 bosses with unique ids: 11 regular and 2 final', () => {
+    const bosses = DEFAULT_CONTENT.bosses;
+    expect(bosses).toHaveLength(13);
+    expect(new Set(bosses.map((b) => b.id)).size).toBe(13);
+    const final = bosses.filter((b) => b.tier === 'final');
+    expect(final.map((b) => b.id).sort()).toEqual(['miser', 'sovereign']);
+    expect(bosses.filter((b) => (b.tier ?? 'regular') === 'regular')).toHaveLength(11);
+    expect(bosses.every((b) => b.tier !== undefined)).toBe(true);
+  });
+
+  it('gives every boss at least one rule, and only finals multiply the target', () => {
+    for (const boss of DEFAULT_CONTENT.bosses) {
+      const rules = Object.keys(boss).filter((key) => key !== 'id' && key !== 'tier');
+      expect(rules.length).toBeGreaterThan(0);
+      if (boss.targetMultiplier !== undefined) expect(boss.tier).toBe('final');
+    }
+  });
+});
