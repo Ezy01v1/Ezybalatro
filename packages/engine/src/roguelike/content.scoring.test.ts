@@ -226,13 +226,13 @@ describe('new jokers that read the context (5d)', () => {
     expect(repeatedIds(withJokers(['echo_ace'], 'Kh Kd 5c').steps)).toEqual([]);
   });
 
-  it('grand_prism: ×2 mult', () => {
-    expect(lift('grand_prism', ['ember'], FLUSH).ratio).toBe(2);
+  it('grand_prism: ×1.75 mult', () => {
+    expect(lift('grand_prism', ['ember'], FLUSH).ratio).toBe(1.75);
   });
 
-  it('banker: ×(1 + 0.25 per $10 held), nothing under $10', () => {
-    expect(lift('banker', [], FLUSH, { money: 25 }).ratio).toBe(1.5);
-    expect(lift('banker', [], FLUSH, { money: 10 }).ratio).toBe(1.25);
+  it('banker: ×(1 + 0.2 per $10 held), nothing under $10', () => {
+    expect(lift('banker', [], FLUSH, { money: 25 }).ratio).toBeCloseTo(1.4, 10);
+    expect(lift('banker', [], FLUSH, { money: 10 }).ratio).toBe(1.2);
     expect(lift('banker', [], FLUSH, { money: 9 }).ratio).toBe(1);
   });
 

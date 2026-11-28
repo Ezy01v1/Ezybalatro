@@ -555,11 +555,11 @@ export const JOKER_TEXTS: Record<string, { name: string; short: string; descript
     short: 'A ↻',
     description: 'Cada as que puntúa se juega una vez más.',
   },
-  grand_prism: { name: 'Prisma Mayor', short: '×2', description: '×2 mult.' },
+  grand_prism: { name: 'Prisma Mayor', short: '×1,75', description: '×1,75 mult.' },
   banker: {
     name: 'Banquero',
     short: '×/$10',
-    description: 'Multiplica el mult por 1 + 0,25 por cada $10 que tienes (desde $10).',
+    description: 'Multiplica el mult por 1 + 0,2 por cada $10 que tienes (desde $10).',
   },
   foursome: {
     name: 'Cuarteto',

@@ -355,15 +355,15 @@ export const JOKERS: readonly JokerDefinition[] = [
     cost: 7,
     retriggers: (_self, _ctx, card) => (card.rank === 14 ? 1 : 0),
   },
-  // "Prisma Mayor": ×2 mult.
-  { id: 'grand_prism', rarity: 'rare', cost: 10, onHandScored: () => ({ xMult: 2 }) },
-  // "Banquero": ×(1 + 0.25 for every $10 you hold), from $10.
+  // "Prisma Mayor": ×1.75 mult.
+  { id: 'grand_prism', rarity: 'rare', cost: 10, onHandScored: () => ({ xMult: 1.75 }) },
+  // "Banquero": ×(1 + 0.2 for every $10 you hold), from $10.
   {
     id: 'banker',
     rarity: 'rare',
     cost: 8,
     onHandScored: (_self, ctx) =>
-      ctx.money >= 10 ? { xMult: 1 + 0.25 * Math.floor(ctx.money / 10) } : undefined,
+      ctx.money >= 10 ? { xMult: 1 + 0.2 * Math.floor(ctx.money / 10) } : undefined,
   },
   // "Cuarteto": ×4 mult with four of a kind or a straight flush.
   {
