@@ -75,6 +75,18 @@ export interface ShopEnterContext {
   readonly money: number;
 }
 
+export interface BlindStartContext {
+  readonly ante: number;
+  readonly blind: BlindKind;
+}
+
+/** Deltas for the blind that is starting (boss rules apply first; the floors are 1, 0 and 1). */
+export interface BlindStartEffect {
+  readonly hands?: number;
+  readonly discards?: number;
+  readonly handSize?: number;
+}
+
 /** How rare a joker is: the shop and the joker packs draw with `RunConfig.rarityWeights`. */
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'legendary';
 
@@ -102,6 +114,8 @@ export interface JokerDefinition {
   onDiscard?(self: JokerInstance, ctx: DiscardContext): JokerEffect | undefined;
   onRoundEnd?(self: JokerInstance, ctx: RoundEndContext): JokerEffect | undefined;
   onShopEnter?(self: JokerInstance, ctx: ShopEnterContext): JokerEffect | undefined;
+  /** When a blind starts, once per joker in slot order: extra hands, discards or cards in hand. */
+  onBlindStart?(self: JokerInstance, ctx: BlindStartContext): BlindStartEffect | undefined;
 }
 
 /**

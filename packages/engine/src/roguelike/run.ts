@@ -7,6 +7,7 @@ import { DEFAULT_CONTENT } from './content';
 import { handBase, scoreHand, type ScoreStep } from './scoring';
 import type {
   BlindKind,
+  BlindStartEffect,
   BossDefinition,
   ConsumableDefinition,
   ConsumableInstance,
@@ -239,6 +240,12 @@ export type RunEvent =
       readonly instanceId: string;
       readonly hook: 'onDiscard' | 'onRoundEnd' | 'onShopEnter';
       readonly effect: JokerEffect;
+    }
+  | {
+      readonly type: 'jokerTriggered';
+      readonly instanceId: string;
+      readonly hook: 'onBlindStart';
+      readonly effect: BlindStartEffect;
     }
   | {
       readonly type: 'roundWon';
@@ -587,9 +594,29 @@ function startBlind(d: Draft, content: RunContent, events: RunEvent[]): void {
   const boss = currentBoss(d, content);
   d.target = roundTarget(config.anteTargets[d.ante - 1]! * config.blindTargetMultiplier[d.blind]);
   d.roundScore = 0;
-  d.handsLeft = Math.max(1, config.hands + (boss?.handsDelta ?? 0));
-  d.discardsLeft = Math.max(0, config.discards + (boss?.discardsDelta ?? 0));
-  d.handSize = Math.max(1, config.handSize + (boss?.handSizeDelta ?? 0));
+  // Jokers that prepare the blind, in slot order. Deltas add up on top of the boss rule and the
+  // floors apply once at the end, so a boss plus a negative joker still leaves a playable blind.
+  let hands = config.hands + (boss?.handsDelta ?? 0);
+  let discards = config.discards + (boss?.discardsDelta ?? 0);
+  let handSize = config.handSize + (boss?.handSizeDelta ?? 0);
+  for (const joker of d.jokers) {
+    const effect = content.jokers
+      .find((j) => j.id === joker.jokerId)
+      ?.onBlindStart?.(joker, { ante: d.ante, blind: d.blind });
+    if (!effect) continue;
+    hands += effect.hands ?? 0;
+    discards += effect.discards ?? 0;
+    handSize += effect.handSize ?? 0;
+    events.push({
+      type: 'jokerTriggered',
+      instanceId: joker.instanceId,
+      hook: 'onBlindStart',
+      effect,
+    });
+  }
+  d.handsLeft = Math.max(1, hands);
+  d.discardsLeft = Math.max(0, discards);
+  d.handSize = Math.max(1, handSize);
   const rng = new SeededRng(d.rng.deck);
   d.drawPile = shuffleDeck(rng, d.deck);
   d.rng.deck = rng.getState();

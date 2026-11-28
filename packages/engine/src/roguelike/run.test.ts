@@ -1897,3 +1897,116 @@ describe('hand context in a run (5d)', () => {
     expect(seen).toEqual({ ante: 1, blind: 'small', deckSize: 52, jokerCount: 1 });
   });
 });
+
+describe('onBlindStart (5d)', () => {
+  const starter = (
+    id: string,
+    effect: (ctx: { ante: number; blind: string }) => Record<string, number> | undefined,
+    calls?: string[],
+  ): JokerDefinition => ({
+    id,
+    rarity: 'common',
+    cost: 1,
+    onBlindStart: (_self, ctx) => {
+      calls?.push(`${ctx.ante}-${ctx.blind}`);
+      return effect(ctx);
+    },
+  });
+  const contentWith = (jokers: JokerDefinition[], bosses = DEFAULT_CONTENT.bosses): RunContent => ({
+    ...DEFAULT_CONTENT,
+    jokers,
+    bosses,
+  });
+  /** A run that owns `ids` and is on its first blind; `advance` wins it and leaves the shop. */
+  const owning = (ids: string[], content: RunContent): RunState => {
+    const created = createRun('start', { ...EASY, startingMoney: 50 }, content).state;
+    return {
+      ...created,
+      jokers: ids.map((jokerId, i) => ({ instanceId: `j${i + 1}`, jokerId, state: {} })),
+      nextJokerNumber: ids.length + 1,
+    };
+  };
+  const advance = (state: RunState, content: RunContent) => {
+    const atShop = playFirst(state, 1, content).state;
+    return act(atShop, { type: 'leaveShop' }, content);
+  };
+
+  it('adds hands, discards and hand size for that blind only', () => {
+    const content = contentWith([starter('plus', () => ({ hands: 1, discards: 2, handSize: 1 }))]);
+    const first = advance(owning(['plus'], content), content);
+    expect([first.state.handsLeft, first.state.discardsLeft, first.state.handSize]).toEqual([
+      EASY.hands + 1,
+      EASY.discards + 2,
+      EASY.handSize + 1,
+    ]);
+    // The next blind starts from the config again, plus the same bonus: it does not pile up.
+    const second = advance(first.state, content);
+    expect([second.state.handsLeft, second.state.discardsLeft, second.state.handSize]).toEqual([
+      EASY.hands + 1,
+      EASY.discards + 2,
+      EASY.handSize + 1,
+    ]);
+  });
+
+  it('stacks across jokers', () => {
+    const content = contentWith([
+      starter('a', () => ({ hands: 1 })),
+      starter('b', () => ({ hands: 1, handSize: 2 })),
+    ]);
+    const { state } = advance(owning(['a', 'b'], content), content);
+    expect([state.handsLeft, state.handSize]).toEqual([EASY.hands + 2, EASY.handSize + 2]);
+  });
+
+  it('never leaves fewer than 1 hand, 0 discards or 1 card in hand, boss deltas included', () => {
+    const boss = { id: 'harsh', handsDelta: -3, discardsDelta: -99, handSizeDelta: -3 };
+    const content = contentWith(
+      [starter('cut', () => ({ hands: -5, discards: -9, handSize: -99 }))],
+      [boss],
+    );
+    const big = advance(owning(['cut'], content), content);
+    const boss1 = advance(big.state, content).state; // the boss blind
+    expect(boss1.blind).toBe('boss');
+    expect([boss1.handsLeft, boss1.discardsLeft, boss1.handSize]).toEqual([1, 0, 1]);
+  });
+
+  it('receives the ante and the kind of blind', () => {
+    const calls: string[] = [];
+    const content = contentWith([
+      starter('only_big', (ctx) => (ctx.ante === 1 && ctx.blind === 'big' ? { hands: 1 } : undefined), calls),
+    ]);
+    const big = advance(owning(['only_big'], content), content);
+    expect(calls).toEqual(['1-big']);
+    expect(big.state.handsLeft).toBe(EASY.hands + 1);
+    const boss = advance(big.state, content).state;
+    expect(boss.handsLeft).toBe(EASY.hands);
+  });
+
+  it('fires a jokerTriggered event with the hook onBlindStart', () => {
+    const content = contentWith([starter('plus', () => ({ hands: 1 }))]);
+    const { events } = advance(owning(['plus'], content), content);
+    expect(events).toContainEqual(
+      expect.objectContaining({
+        type: 'jokerTriggered',
+        instanceId: 'j1',
+        hook: 'onBlindStart',
+        effect: { hands: 1 },
+      }),
+    );
+  });
+
+  it('a joker without the hook changes nothing, and nothing fires when the shop opens', () => {
+    const calls: string[] = [];
+    const content = contentWith([
+      starter('spy', () => ({ hands: 1 }), calls),
+      { id: 'plain', rarity: 'common', cost: 1 },
+    ]);
+    const owned = owning(['spy', 'plain'], content);
+    const atShop = playFirst(owned, 1, content).state;
+    expect(calls).toEqual([]);
+    const started = act(atShop, { type: 'leaveShop' }, content);
+    expect(calls).toEqual(['1-big']);
+    expect(started.state.handsLeft).toBe(EASY.hands + 1);
+    const noHook = contentWith([{ id: 'plain', rarity: 'common', cost: 1 }]);
+    expect(advance(owning(['plain'], noHook), noHook).state.handsLeft).toBe(EASY.hands);
+  });
+});
