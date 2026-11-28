@@ -168,7 +168,7 @@ export const useGame = create<GameStore>((set, get) => {
         : undefined;
       const limit =
         (targeted && findConsumable(targeted.consumableId)?.targets?.max) ??
-        maxCardsPlayable(run);
+        run.config.maxCardsPerAction;
       if (selected.length >= limit) return 'limit';
       set({ selected: [...selected, cardId] });
       return 'ok';
@@ -177,6 +177,8 @@ export const useGame = create<GameStore>((set, get) => {
     play() {
       const { run, selected, playback, targeting } = get();
       if (!run || playback || targeting || selected.length === 0) return;
+      // A boss can cap the cards per play (not per discard): the button is off, this is a safety net.
+      if (selected.length > maxCardsPlayable(run)) return;
       // Left-to-right play order follows the hand order, not the tapping order.
       const ordered = run.hand.filter((c) => selected.includes(c.id)).map((c) => c.id);
       const result = runReducer(run, { type: 'play', cardIds: ordered });

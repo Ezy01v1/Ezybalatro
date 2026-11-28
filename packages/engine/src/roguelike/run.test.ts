@@ -192,12 +192,12 @@ describe('rounds, rewards and shop', () => {
   });
 
   it('keeps the joker draw order of the shop sub-stream (consumables are drawn after)', () => {
-    // Re-recorded in 5c (catalog of 27 jokers) and twice in 5d (weighted draw, then 50 jokers): a different
+    // Re-recorded in 5c (catalog of 27 jokers) and three times in 5d (weighted draw, 50 jokers, weights per rarity): a different
     // pool or weights change which jokers a seed draws, not the order of the draws.
     const { state } = playFirst(createRun('seed', { ...EASY, startingMoney: 12 }).state);
     expect(state.shop.slice(0, 2)).toEqual([
-      { kind: 'joker', jokerId: 'crowd', price: 5, sold: false },
-      { kind: 'joker', jokerId: 'fan', price: 5, sold: false },
+      { kind: 'joker', jokerId: 'star_dealer', price: 14, sold: false },
+      { kind: 'joker', jokerId: 'thin_deck', price: 5, sold: false },
     ]);
   });
 
@@ -1029,11 +1029,11 @@ describe('packs and vouchers in the shop', () => {
         );
     // Re-recorded in 5c (catalog of 27 jokers) and 5d (rarity weights). The consumables did not
     // move: they are drawn after.
-    expect(ids('shop')).toEqual(['spark', 'banker', 'study_flush', 'paint_d']);
-    expect(ids('E2E-9')).toEqual(['rising_tide', 'rough_diamond', 'study_straight_flush', 'paint_h']);
+    expect(ids('shop')).toEqual(['grand_prism', 'boss_breather', 'charge', 'study_two_pair']);
+    expect(ids('E2E-9')).toEqual(['tip_jar', 'thin_deck', 'study_pair', 'paint_h']);
     // The Maestro flow buys offer 0 with what the first blind pays: it must be a joker it can afford.
     const state = atShop('E2E-9');
-    expect(state.shop[0]).toMatchObject({ kind: 'joker', jokerId: 'rising_tide', price: 5 });
+    expect(state.shop[0]).toMatchObject({ kind: 'joker', jokerId: 'tip_jar', price: 4 });
     expect(state.shop[0]!.price).toBeLessThanOrEqual(state.money);
   });
 
@@ -1809,6 +1809,24 @@ describe('rarity weights', () => {
     expect(common / N).toBeGreaterThan(0.55);
     expect(common / N).toBeLessThan(0.65);
     expect(legendary / N).toBeLessThan(0.03);
+  });
+
+  it('with the real catalog the rarities come out at about 60 / 30 / 9 / 1 per offer slot', () => {
+    // The weights are per rarity, not per joker: 22 commons do not outweigh 3 legendaries.
+    const counts: Record<string, number> = { common: 0, uncommon: 0, rare: 0, legendary: 0 };
+    const N = 20000;
+    for (let i = 0; i < N; i++) {
+      const [drawn] = drawJokers(rngFor(i), DEFAULT_CONTENT.jokers, 1, WEIGHTS);
+      counts[drawn!.rarity]! += 1;
+    }
+    expect(counts.common! / N).toBeGreaterThan(0.57);
+    expect(counts.common! / N).toBeLessThan(0.63);
+    expect(counts.uncommon! / N).toBeGreaterThan(0.27);
+    expect(counts.uncommon! / N).toBeLessThan(0.33);
+    expect(counts.rare! / N).toBeGreaterThan(0.07);
+    expect(counts.rare! / N).toBeLessThan(0.11);
+    expect(counts.legendary! / N).toBeGreaterThan(0.006);
+    expect(counts.legendary! / N).toBeLessThan(0.016);
   });
 
   it('a shop never offers an owned joker or the same joker twice, nor two legendaries', () => {

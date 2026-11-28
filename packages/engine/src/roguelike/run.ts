@@ -805,9 +805,11 @@ function buy(
 // ---------------------------------------------------------------- packs
 
 /**
- * Up to `count` distinct jokers from `pool`, each drawn with the weight of its rarity. At most one
- * legendary per draw: once one is taken the others leave the pool. If every weight is 0 the draw is
- * uniform. One `nextInt` per joker drawn.
+ * Up to `count` distinct jokers from `pool`. Each draw picks a rarity first, by `weights` among the
+ * rarities still in the pool (so 22 commons do not outweigh 3 legendaries), then a joker of that
+ * rarity uniformly. At most one legendary per draw: once one is taken the others leave the pool.
+ * If every weight is 0 the draw is uniform over the pool. Two `nextInt` per joker drawn (one when
+ * the weights are all 0).
  */
 export function drawJokers(
   rng: Rng,
@@ -817,18 +819,20 @@ export function drawJokers(
 ): JokerDefinition[] {
   let rest = [...pool];
   const drawn: JokerDefinition[] = [];
+  const weightOf = (rarity: Rarity) => Math.max(0, weights[rarity] ?? 0);
   for (let i = 0; i < count && rest.length > 0; i++) {
-    const total = rest.reduce((sum, j) => sum + Math.max(0, weights[j.rarity] ?? 0), 0);
-    let index: number;
-    if (total <= 0) {
-      index = nextInt(rng, rest.length);
-    } else {
+    const rarities = [...new Set(rest.map((j) => j.rarity))];
+    const total = rarities.reduce((sum, r) => sum + weightOf(r), 0);
+    let candidates = rest;
+    if (total > 0) {
       let roll = nextInt(rng, total);
-      index = rest.findIndex((j) => (roll -= Math.max(0, weights[j.rarity] ?? 0)) < 0);
+      const rarity = rarities.find((r) => (roll -= weightOf(r)) < 0)!;
+      candidates = rest.filter((j) => j.rarity === rarity);
     }
-    const [joker] = rest.splice(index, 1);
-    drawn.push(joker!);
-    if (joker!.rarity === 'legendary') rest = rest.filter((j) => j.rarity !== 'legendary');
+    const joker = candidates[nextInt(rng, candidates.length)]!;
+    rest = rest.filter((j) => j !== joker);
+    drawn.push(joker);
+    if (joker.rarity === 'legendary') rest = rest.filter((j) => j.rarity !== 'legendary');
   }
   return drawn;
 }

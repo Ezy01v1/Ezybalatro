@@ -47,9 +47,9 @@ Hoy hay 27 comodines y 5 jefes, y con eso las runs se parecen: casi todos los co
 
 ### 5.1 Extensiones de motor
 
-1. **Rareza con pesos y legendarios.** `rarity` gana `'legendary'`. `RunConfig.rarityWeights: Record<Rarity, number>` (por defecto 60 / 30 / 9 / 1 **[mi decisión]**; el 1 sale en la tienda y en los sobres, nunca más de uno de cada tipo por oferta). `rollOffers` y los sobres de comodines usan un sorteo con pesos (`drawWeighted`) en el mismo sub-stream que hoy (`shop` / `pack`), y las exclusiones actuales (ya tenido, ya ofrecido) se mantienen. Un legendario ya comprado no vuelve a salir, como cualquier comodín.
+1. **Rareza con pesos y legendarios.** `rarity` gana `'legendary'`. `RunConfig.rarityWeights: Record<Rarity, number>` (por defecto 60 / 30 / 9 / 1 **[mi decisión]**, **por rareza**: primero se elige la rareza entre las que quedan en el grupo y luego un comodín de esa rareza al azar; el 1 sale en la tienda y en los sobres, nunca más de uno de cada tipo por oferta). `rollOffers` y los sobres de comodines usan un sorteo con pesos (`drawWeighted`) en el mismo sub-stream que hoy (`shop` / `pack`), y las exclusiones actuales (ya tenido, ya ofrecido) se mantienen. Un legendario ya comprado no vuelve a salir, como cualquier comodín.
 2. **Más contexto en `HandContext`:** `ante`, `blind` (`'small' | 'big' | 'boss'`), `jokerCount`, `deckSize` y `handLevel` (nivel del tipo de mano jugada). Solo lectura: se pasan desde `play`; no cambian el orden de evaluación ni consumen azar.
-3. **Hook `onBlindStart`** en `JokerDefinition`, con contexto `{ ante, blind }` y efecto `{ hands?, discards?, handSize? }` (deltas solo para esa ciega, aplicados en `startBlind` después de las reglas del jefe; manos ≥ 1, descartes ≥ 0, tamaño de mano ≥ 1). Emite el evento `jokerTriggered` con `hook: 'onBlindStart'` (el riel ya reacciona a ese evento).
+3. **Hook `onBlindStart`** en `JokerDefinition`, con contexto `{ ante, blind }` y efecto `{ hands?, discards?, handSize? }` (deltas solo para esa ciega, aplicados en `startBlind` después de las reglas del jefe; manos ≥ 1, descartes ≥ 0, tamaño de mano ≥ 1). Emite el evento `jokerTriggered` con `hook: 'onBlindStart'` (la app todavía no hace «saltar» al comodín en el riel al empezar la ciega: queda como deuda; el contador de manos, descartes y cartas sí refleja el bono).
 4. **Tres reglas nuevas de jefe** en `BossDefinition`: `maxCardsPlayed?: number` (tope de cartas por jugada; se valida en `pickFromHand` con el mismo error `INVALID_CARDS` y el motor expone cuántas se pueden jugar para que la UI no calcule la regla), `handCost?: number` (dinero que cuesta cada mano jugada; nunca deja el dinero bajo 0) y `targetMultiplier?: number` (multiplica el objetivo de la ciega). Más `tier: 'regular' | 'final'`.
 5. **`pickBoss` por nivel:** del nivel 1 al 7 sortea entre jefes `regular`; en el nivel `config.antes` (8) entre los `final`. Mismo sub-stream `boss`, un solo `nextInt` por sorteo.
 
@@ -67,7 +67,7 @@ Hoy hay 27 comodines y 5 jefes, y con eso las runs se parecen: casi todos los co
 
 **Jefes: de 5 a 13.** 5 regulares actuales + 6 regulares nuevos + **2 finales** (el nivel 8 sortea entre los 2):
 - Regulares nuevos (6): un palo que no puntúa por cada uno de Corazones, Diamantes y Tréboles (3), cartas bajas que no puntúan (2–6), «La Mordaza» (`maxCardsPlayed: 3`) y «El Cobrador» (`handCost: 1`). Se descartan los que el simulador marque como injugables **[mi decisión]**.
-- Finales: «El Soberano» (figuras y ases no puntúan, −1 carta en mano, `targetMultiplier` 1,2) y «El Avaro» (`handCost: 2` con tope 3 cartas por jugada, −1 mano). Los números exactos los ajusta el simulador (5f los cierra).
+- Finales: «El Soberano» (figuras y ases no puntúan, −1 carta en mano, `targetMultiplier` 1,2) y «El Avaro» (`handCost: 2` con tope de 4 cartas por jugada, −1 mano). Los números exactos los ajusta el simulador (5f los cierra).
 
 ### 5.3 App móvil
 

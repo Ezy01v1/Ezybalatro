@@ -168,6 +168,7 @@ export const es = {
     sortLabel: 'Ordenar la mano',
     play: 'Jugar mano',
     discard: 'Descartar',
+    playLimit: (max: number) => `Solo puedes jugar ${max} cartas`,
     noDiscards: 'Sin descartes',
     handsLeftA11y: (n: number) => `${n} manos restantes`,
     discardsLeftA11y: (n: number) => `${n} descartes restantes`,
