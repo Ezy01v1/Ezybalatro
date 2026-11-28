@@ -47,14 +47,16 @@ function combinations(n, maxK) {
   return out;
 }
 const COMBOS = new Map();
-const combosFor = (n) => {
-  if (!COMBOS.has(n)) COMBOS.set(n, combinations(n, Math.min(5, n)));
-  return COMBOS.get(n);
+const combosFor = (n, maxCards) => {
+  const key = `${n}:${maxCards}`;
+  if (!COMBOS.has(key)) COMBOS.set(key, combinations(n, Math.min(maxCards, n)));
+  return COMBOS.get(key);
 };
 
 function bestPlay(state) {
   let best = null;
-  for (const combo of combosFor(state.hand.length)) {
+  // A boss can cap the cards per play (phase 5d): the bot never tries more.
+  for (const combo of combosFor(state.hand.length, engine.maxCardsPlayable(state))) {
     const played = combo.map((i) => state.hand[i]);
     const held = state.hand.filter((_, i) => !combo.includes(i));
     const result = scoreHand({
@@ -66,6 +68,9 @@ function bestPlay(state) {
       handsLeft: state.handsLeft - 1,
       discardsLeft: state.discardsLeft,
       money: state.money,
+      ante: state.ante,
+      blind: state.blind,
+      deckSize: state.deck.length,
       isDebuffed: (card) => isCardDebuffed(state, card),
     });
     if (!best || result.score > best.score) best = { ...result, played };
@@ -93,6 +98,11 @@ function playBlind(state, stats) {
   }
   stats.handTypes[best.handType] = (stats.handTypes[best.handType] ?? 0) + 1;
   stats.blindBest = Math.max(stats.blindBest, best.score);
+  for (const joker of state.jokers) {
+    const row = (stats.jokers[joker.jokerId] ??= { hands: 0, score: 0 });
+    row.hands++;
+    row.score += best.score;
+  }
   const result = runReducer(state, { type: 'play', cardIds: best.played.map((c) => c.id) });
   if (!result.ok) throw new Error(`Bot made an illegal move play: ${result.error.code}`);
   for (const event of result.events) {
@@ -175,6 +185,7 @@ function simulate(seed) {
     repeats: 0,
     editionSteps: 0,
     luckSteps: 0,
+    jokers: {},
   };
   let guard = 0;
   while (state.status === 'in_progress') {
@@ -228,6 +239,28 @@ for (const b of results.flatMap((r) => r.stats.blinds.filter((x) => x.blind === 
   bossFaced[b.bossId] = (bossFaced[b.bossId] ?? 0) + 1;
   if (!b.won) bossDeaths[b.bossId] = (bossDeaths[b.bossId] ?? 0) + 1;
 }
+/** Per joker: runs that owned it, win rate in those runs, and the average score of its hands. */
+const jokerTable = {};
+for (const r of results) {
+  for (const [id, row] of Object.entries(r.stats.jokers)) {
+    const t = (jokerTable[id] ??= { runs: 0, wins: 0, hands: 0, score: 0 });
+    t.runs++;
+    if (r.status === 'won') t.wins++;
+    t.hands += row.hands;
+    t.score += row.score;
+  }
+}
+const overallWinRate = wins / results.length;
+const jokerRows = Object.entries(jokerTable)
+  .map(([id, t]) => ({
+    id,
+    rarity: engine.DEFAULT_CONTENT.jokers.find((j) => j.id === id)?.rarity,
+    runs: t.runs,
+    winRate: t.wins / t.runs,
+    lift: t.wins / t.runs - overallWinRate,
+    avgHandScore: Math.round(t.score / t.hands),
+  }))
+  .sort((a, b) => b.lift - a.lift);
 const anteReached = results.map((r) => (r.status === 'won' ? 9 : r.ante)).sort((a, b) => a - b);
 const median = anteReached[Math.floor(anteReached.length / 2)];
 
@@ -267,6 +300,7 @@ if (JSON_OUT) {
         deaths,
         bossFaced,
         bossDeaths,
+        jokers: jokerRows,
         curve,
       },
       null,
@@ -295,6 +329,12 @@ if (JSON_OUT) {
     const lost = bossDeaths[id] ?? 0;
     console.log(
       `  ${id.padEnd(10)} ${String(lost).padStart(4)} / ${String(n).padStart(4)}  ${((100 * lost) / n).toFixed(0)} %`,
+    );
+  }
+  console.log('\nComodines (runs que lo tuvieron >= 15; ventaja = % de victorias menos el promedio):');
+  for (const j of jokerRows.filter((row) => row.runs >= 15).slice(0, 12)) {
+    console.log(
+      `  ${j.id.padEnd(16)} ${String(j.rarity).padEnd(9)} runs ${String(j.runs).padStart(4)}  victorias ${`${(j.winRate * 100).toFixed(0)}%`.padStart(4)}  ventaja ${`${(j.lift * 100).toFixed(1)}`.padStart(6)}  mano prom. ${String(j.avgHandScore).padStart(6)}`,
     );
   }
   console.log('\nCurva por ciega (objetivo vs mejor mano promedio del bot):');

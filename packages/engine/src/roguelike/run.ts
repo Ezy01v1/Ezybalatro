@@ -7,6 +7,7 @@ import { DEFAULT_CONTENT } from './content';
 import { handBase, scoreHand, type ScoreStep } from './scoring';
 import type {
   BlindKind,
+  BlindStartEffect,
   BossDefinition,
   ConsumableDefinition,
   ConsumableInstance,
@@ -16,6 +17,7 @@ import type {
   JokerInstance,
   PackDefinition,
   PackItem,
+  Rarity,
   RunCard,
   RunContent,
   VoucherDefinition,
@@ -53,10 +55,12 @@ export interface RunConfig {
   readonly shopVoucherOffers: number;
   /** Each joker offer comes with an edition one time in this many (0 = never). */
   readonly editionOneIn: number;
+  /** Relative chance of each rarity when the shop or a joker pack draws a joker. */
+  readonly rarityWeights: Readonly<Record<Rarity, number>>;
 }
 
 /** Bumped when the saved shape of `RunState` changes; older saves are discarded. */
-export const RUN_STATE_VERSION = 4;
+export const RUN_STATE_VERSION = 5;
 
 export const DEFAULT_RUN_CONFIG: RunConfig = {
   antes: 8,
@@ -81,6 +85,7 @@ export const DEFAULT_RUN_CONFIG: RunConfig = {
   shopPackOffers: 2,
   shopVoucherOffers: 1,
   editionOneIn: 8,
+  rarityWeights: { common: 60, uncommon: 30, rare: 9, legendary: 1 },
 };
 
 export type ShopOffer =
@@ -228,6 +233,8 @@ export type RunEvent =
       readonly mult: number;
       readonly score: number;
       readonly roundScore: number;
+      /** Money the boss took for this hand (only when more than 0). */
+      readonly bossCost?: number;
     }
   | { readonly type: 'discarded'; readonly cardIds: readonly string[] }
   | {
@@ -235,6 +242,12 @@ export type RunEvent =
       readonly instanceId: string;
       readonly hook: 'onDiscard' | 'onRoundEnd' | 'onShopEnter';
       readonly effect: JokerEffect;
+    }
+  | {
+      readonly type: 'jokerTriggered';
+      readonly instanceId: string;
+      readonly hook: 'onBlindStart';
+      readonly effect: BlindStartEffect;
     }
   | {
       readonly type: 'roundWon';
@@ -463,11 +476,9 @@ function play(
 ): RunError | null {
   if (d.phase !== 'blind') return err('INVALID_PHASE', 'Not playing a blind');
   const played = pickFromHand(d, cardIds);
-  if (!played)
-    return err(
-      'INVALID_CARDS',
-      `Select 1 to ${d.config.maxCardsPerAction} different cards from your hand`,
-    );
+  const maxPlay = maxCardsPlayable(d, content);
+  if (!played || played.length > maxPlay)
+    return err('INVALID_CARDS', `Select 1 to ${maxPlay} different cards from your hand`);
 
   const held = d.hand.filter((c) => !played.includes(c));
   const boss = currentBoss(d, content);
@@ -483,6 +494,9 @@ function play(
       handsLeft: d.handsLeft - 1,
       discardsLeft: d.discardsLeft,
       money: d.money,
+      ante: d.ante,
+      blind: d.blind,
+      deckSize: d.deck.length,
       rng: scoreRng,
       ...(boss ? { isDebuffed: debuffRule(boss) } : {}),
     },
@@ -491,6 +505,8 @@ function play(
   d.rng.score = scoreRng.getState();
   d.jokers = [...result.jokers];
   d.money += result.money;
+  const bossCost = Math.min(boss?.handCost ?? 0, d.money);
+  d.money -= bossCost;
   d.roundScore += result.score;
   d.bestHandScore = Math.max(d.bestHandScore, result.score);
   d.handsLeft -= 1;
@@ -505,6 +521,7 @@ function play(
     mult: result.mult,
     score: result.score,
     roundScore: d.roundScore,
+    ...(bossCost > 0 ? { bossCost } : {}),
   });
 
   if (d.roundScore >= d.target) {
@@ -578,11 +595,35 @@ function startBlind(d: Draft, content: RunContent, events: RunEvent[]): void {
   const { config } = d;
   d.phase = 'blind';
   const boss = currentBoss(d, content);
-  d.target = roundTarget(config.anteTargets[d.ante - 1]! * config.blindTargetMultiplier[d.blind]);
+  d.target = roundTarget(
+    config.anteTargets[d.ante - 1]! *
+      config.blindTargetMultiplier[d.blind] *
+      (boss?.targetMultiplier ?? 1),
+  );
   d.roundScore = 0;
-  d.handsLeft = Math.max(1, config.hands + (boss?.handsDelta ?? 0));
-  d.discardsLeft = Math.max(0, config.discards + (boss?.discardsDelta ?? 0));
-  d.handSize = Math.max(1, config.handSize + (boss?.handSizeDelta ?? 0));
+  // Jokers that prepare the blind, in slot order. Deltas add up on top of the boss rule and the
+  // floors apply once at the end, so a boss plus a negative joker still leaves a playable blind.
+  let hands = config.hands + (boss?.handsDelta ?? 0);
+  let discards = config.discards + (boss?.discardsDelta ?? 0);
+  let handSize = config.handSize + (boss?.handSizeDelta ?? 0);
+  for (const joker of d.jokers) {
+    const effect = content.jokers
+      .find((j) => j.id === joker.jokerId)
+      ?.onBlindStart?.(joker, { ante: d.ante, blind: d.blind });
+    if (!effect) continue;
+    hands += effect.hands ?? 0;
+    discards += effect.discards ?? 0;
+    handSize += effect.handSize ?? 0;
+    events.push({
+      type: 'jokerTriggered',
+      instanceId: joker.instanceId,
+      hook: 'onBlindStart',
+      effect,
+    });
+  }
+  d.handsLeft = Math.max(1, hands);
+  d.discardsLeft = Math.max(0, discards);
+  d.handSize = Math.max(1, handSize);
   const rng = new SeededRng(d.rng.deck);
   d.drawPile = shuffleDeck(rng, d.deck);
   d.rng.deck = rng.getState();
@@ -599,7 +640,12 @@ function startBlind(d: Draft, content: RunContent, events: RunEvent[]): void {
 
 function pickBoss(d: Draft, content: RunContent): void {
   const rng = new SeededRng(d.rng.boss);
-  d.bossId = content.bosses[nextInt(rng, content.bosses.length)]!.id;
+  // The last ante gets a final boss, the others a regular one; with none of the wanted tier,
+  // any boss will do (content without tiers keeps working).
+  const wanted = d.ante === d.config.antes ? 'final' : 'regular';
+  const ofTier = content.bosses.filter((b) => (b.tier ?? 'regular') === wanted);
+  const pool = ofTier.length > 0 ? ofTier : content.bosses;
+  d.bossId = pool[nextInt(rng, pool.length)]!.id;
   d.rng.boss = rng.getState();
 }
 
@@ -643,10 +689,8 @@ function rollOffers(d: Draft, content: RunContent): ShopOffer[] {
   const owned = new Set(d.jokers.map((j) => j.jokerId));
   const pool = content.jokers.filter((j) => !owned.has(j.id));
   const offers: ShopOffer[] = [];
-  for (let i = 0; i < d.config.shopJokerOffers && pool.length > 0; i++) {
-    const [joker] = pool.splice(nextInt(rng, pool.length), 1);
-    offers.push({ kind: 'joker', jokerId: joker!.id, price: joker!.cost, sold: false });
-  }
+  for (const joker of drawJokers(rng, pool, d.config.shopJokerOffers, d.config.rarityWeights))
+    offers.push({ kind: 'joker', jokerId: joker.id, price: joker.cost, sold: false });
   const consumablePool = [...content.consumables];
   for (let i = 0; i < d.config.shopConsumableOffers && consumablePool.length > 0; i++) {
     const [consumable] = consumablePool.splice(nextInt(rng, consumablePool.length), 1);
@@ -760,6 +804,39 @@ function buy(
 
 // ---------------------------------------------------------------- packs
 
+/**
+ * Up to `count` distinct jokers from `pool`. Each draw picks a rarity first, by `weights` among the
+ * rarities still in the pool (so 22 commons do not outweigh 3 legendaries), then a joker of that
+ * rarity uniformly. At most one legendary per draw: once one is taken the others leave the pool.
+ * If every weight is 0 the draw is uniform over the pool. Two `nextInt` per joker drawn (one when
+ * the weights are all 0).
+ */
+export function drawJokers(
+  rng: Rng,
+  pool: readonly JokerDefinition[],
+  count: number,
+  weights: Readonly<Record<Rarity, number>>,
+): JokerDefinition[] {
+  let rest = [...pool];
+  const drawn: JokerDefinition[] = [];
+  const weightOf = (rarity: Rarity) => Math.max(0, weights[rarity] ?? 0);
+  for (let i = 0; i < count && rest.length > 0; i++) {
+    const rarities = [...new Set(rest.map((j) => j.rarity))];
+    const total = rarities.reduce((sum, r) => sum + weightOf(r), 0);
+    let candidates = rest;
+    if (total > 0) {
+      let roll = nextInt(rng, total);
+      const rarity = rarities.find((r) => (roll -= weightOf(r)) < 0)!;
+      candidates = rest.filter((j) => j.rarity === rarity);
+    }
+    const joker = candidates[nextInt(rng, candidates.length)]!;
+    rest = rest.filter((j) => j !== joker);
+    drawn.push(joker);
+    if (joker.rarity === 'legendary') rest = rest.filter((j) => j.rarity !== 'legendary');
+  }
+  return drawn;
+}
+
 /** Up to `count` distinct entries of `pool`, drawn at random. */
 function drawDistinct<T>(rng: Rng, pool: readonly T[], count: number): T[] {
   const rest = [...pool];
@@ -784,7 +861,10 @@ function rollPackItems(d: Draft, pack: PackDefinition, content: RunContent): Pac
       for (const offer of d.shop)
         if (offer.kind === 'joker' && !offer.sold) taken.add(offer.jokerId);
       const pool = content.jokers.filter((j) => !taken.has(j.id));
-      items = drawDistinct(rng, pool, pack.size).map((j) => ({ kind: 'joker', jokerId: j.id }));
+      items = drawJokers(rng, pool, pack.size, d.config.rarityWeights).map((j) => ({
+        kind: 'joker',
+        jokerId: j.id,
+      }));
       break;
     }
     case 'consumable':
@@ -1117,6 +1197,18 @@ export function jokerSlotsFor(
   return state.config.jokerSlots + extra;
 }
 
+/**
+ * How many cards a play may have right now: the config limit, lowered by a boss rule on the boss
+ * blind. The UI reads this instead of computing it.
+ */
+export function maxCardsPlayable(
+  state: RunState | Draft,
+  content: RunContent = DEFAULT_CONTENT,
+): number {
+  const cap = currentBoss(state, content)?.maxCardsPlayed;
+  return cap === undefined ? state.config.maxCardsPerAction : Math.min(state.config.maxCardsPerAction, cap);
+}
+
 function currentBoss(d: Draft | RunState, content: RunContent): BossDefinition | undefined {
   return d.blind === 'boss' && d.phase !== 'shop'
     ? content.bosses.find((b) => b.id === d.bossId)
@@ -1166,7 +1258,7 @@ export function previewPlay(
   if (
     state.phase !== 'blind' ||
     cardIds.length < 1 ||
-    cardIds.length > state.config.maxCardsPerAction
+    cardIds.length > maxCardsPlayable(state, content)
   )
     return null;
   const cards = cardIds.map((id) => state.hand.find((c) => c.id === id));

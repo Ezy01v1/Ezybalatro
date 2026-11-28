@@ -41,6 +41,16 @@ export interface HandContext {
   readonly handsLeft: number;
   readonly discardsLeft: number;
   readonly money: number;
+  /** Ante of the run (1-based). */
+  readonly ante: number;
+  /** Kind of blind being played. */
+  readonly blind: BlindKind;
+  /** Jokers owned, this one included. */
+  readonly jokerCount: number;
+  /** Cards in the deck (not only the hand): destroyed cards count out, duplicated ones in. */
+  readonly deckSize: number;
+  /** Level of the hand type played. */
+  readonly handLevel: number;
   /**
    * Luck: true with probability n / d, drawn from the run's score stream in evaluation order.
    * Always false when `n <= 0`, `d` is not a positive integer, or the hand is scored without a
@@ -65,13 +75,28 @@ export interface ShopEnterContext {
   readonly money: number;
 }
 
+export interface BlindStartContext {
+  readonly ante: number;
+  readonly blind: BlindKind;
+}
+
+/** Deltas for the blind that is starting (boss rules apply first; the floors are 1, 0 and 1). */
+export interface BlindStartEffect {
+  readonly hands?: number;
+  readonly discards?: number;
+  readonly handSize?: number;
+}
+
+/** How rare a joker is: the shop and the joker packs draw with `RunConfig.rarityWeights`. */
+export type Rarity = 'common' | 'uncommon' | 'rare' | 'legendary';
+
 /**
  * A joker is data plus optional hooks. The pipeline calls whatever hooks a joker defines, so a new
  * joker is a new entry in the content list; the pipeline never changes. Hooks must be pure.
  */
 export interface JokerDefinition {
   readonly id: string;
-  readonly rarity: 'common' | 'uncommon' | 'rare';
+  readonly rarity: Rarity;
   /** Shop price. Sells for half (rounded down, at least 1). */
   readonly cost: number;
   readonly initialState?: Readonly<Record<string, number>>;
@@ -89,6 +114,8 @@ export interface JokerDefinition {
   onDiscard?(self: JokerInstance, ctx: DiscardContext): JokerEffect | undefined;
   onRoundEnd?(self: JokerInstance, ctx: RoundEndContext): JokerEffect | undefined;
   onShopEnter?(self: JokerInstance, ctx: ShopEnterContext): JokerEffect | undefined;
+  /** When a blind starts, once per joker in slot order: extra hands, discards or cards in hand. */
+  onBlindStart?(self: JokerInstance, ctx: BlindStartContext): BlindStartEffect | undefined;
 }
 
 /**
@@ -186,6 +213,14 @@ export type BlindKind = 'small' | 'big' | 'boss';
 /** Boss rule as data. */
 export interface BossDefinition {
   readonly id: string;
+  /** `final` bosses are drawn on the last ante only, `regular` ones before it (default `regular`). */
+  readonly tier?: 'regular' | 'final';
+  /** At most this many cards per play (never more than `RunConfig.maxCardsPerAction`). */
+  readonly maxCardsPlayed?: number;
+  /** Money each hand played costs, taken after the hand scores (never below 0). */
+  readonly handCost?: number;
+  /** Multiplies the target of the boss blind. */
+  readonly targetMultiplier?: number;
   /** Cards of this suit do not score and trigger nothing. */
   readonly debuffSuit?: Suit;
   /** Cards of these ranks do not score and trigger nothing. */

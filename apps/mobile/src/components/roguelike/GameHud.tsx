@@ -159,6 +159,7 @@ export function ActionBar({
   handsLeft,
   discardsLeft,
   selectedCount,
+  maxPlay,
   busy,
   onPlay,
   onDiscard,
@@ -166,33 +167,45 @@ export function ActionBar({
   handsLeft: number;
   discardsLeft: number;
   selectedCount: number;
+  /** Most cards a play may have right now (the engine says: a boss can lower it). */
+  maxPlay: number;
   busy: boolean;
   onPlay: () => void;
   onDiscard: () => void;
 }) {
-  const canPlay = selectedCount > 0 && !busy;
+  const overCap = selectedCount > maxPlay;
+  const canPlay = selectedCount > 0 && !overCap && !busy;
   const canDiscard = selectedCount > 0 && discardsLeft > 0 && !busy;
   return (
-    <View style={styles.actions}>
-      <Button
-        testID="discard-button"
-        variant="secondary"
-        label={discardsLeft > 0 ? es.game.discard : es.game.noDiscards}
-        detail={discardsLeft > 0 ? String(discardsLeft) : undefined}
-        accessibilityHint={es.game.discardsLeftA11y(discardsLeft)}
-        inactive={!canDiscard}
-        onPress={canDiscard ? onDiscard : undefined}
-        style={styles.discard}
-      />
-      <Button
-        testID="play-button"
-        label={es.game.play}
-        detail={String(handsLeft)}
-        accessibilityHint={selectedCount > 0 ? es.game.handsLeftA11y(handsLeft) : es.game.pickCards}
-        inactive={!canPlay}
-        onPress={canPlay ? onPlay : undefined}
-        style={styles.play}
-      />
+    <View>
+      {overCap ? (
+        <Text variant="caption" tone="danger" center testID="play-limit">
+          {es.game.playLimit(maxPlay)}
+        </Text>
+      ) : null}
+      <View style={styles.actions}>
+        <Button
+          testID="discard-button"
+          variant="secondary"
+          label={discardsLeft > 0 ? es.game.discard : es.game.noDiscards}
+          detail={discardsLeft > 0 ? String(discardsLeft) : undefined}
+          accessibilityHint={es.game.discardsLeftA11y(discardsLeft)}
+          inactive={!canDiscard}
+          onPress={canDiscard ? onDiscard : undefined}
+          style={styles.discard}
+        />
+        <Button
+          testID="play-button"
+          label={es.game.play}
+          detail={String(handsLeft)}
+          accessibilityHint={
+            selectedCount > 0 ? es.game.handsLeftA11y(handsLeft) : es.game.pickCards
+          }
+          inactive={!canPlay}
+          onPress={canPlay ? onPlay : undefined}
+          style={styles.play}
+        />
+      </View>
     </View>
   );
 }

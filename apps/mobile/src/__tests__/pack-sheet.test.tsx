@@ -1,5 +1,5 @@
 import { DEFAULT_RUN_CONFIG, type OpenPack, type RunConfig, type RunState } from '@naipes/engine';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { ShopScreen } from '@/components/roguelike/ShopScreen';
 import { useGame } from '@/game/store';
 import { CONSUMABLE_TEXTS, es, JOKER_TEXTS, RANK_NAMES, SUIT_NAMES } from '@/i18n/es';
@@ -59,7 +59,8 @@ describe('the pack sheet', () => {
     expect(screen.getByTestId('pack-sheet')).toBeTruthy();
     expect(screen.getByText(es.packs.pick(1, 1))).toBeTruthy();
     for (const i of [0, 1, 2]) expect(screen.getByTestId(`pack-item-${i}`)).toBeTruthy();
-    expect(screen.getByText(JOKER_TEXTS.tip_jar!.name)).toBeTruthy();
+    // The shop behind the sheet may offer the same joker: look inside the pack item.
+    expect(within(screen.getByTestId('pack-item-0')).getByText(JOKER_TEXTS.tip_jar!.name)).toBeTruthy();
     expect(screen.getByTestId('pack-skip')).toBeTruthy();
     expect(screen.getByTestId('pack-error')).toBeTruthy();
   });

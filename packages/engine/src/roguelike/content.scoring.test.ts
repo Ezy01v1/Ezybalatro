@@ -145,11 +145,129 @@ describe('luck content', () => {
 });
 
 describe('new content is registered', () => {
-  it('has 27 jokers with unique ids and 7 enhancements', () => {
+  it('has 50 jokers with unique ids and 7 enhancements', () => {
     const ids = DEFAULT_CONTENT.jokers.map((j) => j.id);
-    expect(ids).toHaveLength(27);
-    expect(new Set(ids).size).toBe(27);
+    expect(ids).toHaveLength(50);
+    expect(new Set(ids).size).toBe(50);
     expect(DEFAULT_CONTENT.enhancements.map((e) => e.id)).toContain('coin');
     expect(DEFAULT_CONTENT.enhancements).toHaveLength(7);
+  });
+});
+
+describe('new jokers that read the context (5d)', () => {
+  const withJokers = (ids: string[], played: string, extra: Partial<ScoreInput> = {}) =>
+    scoreHand(
+      input(played, {
+        jokers: ids.map((id, i) => joker(id, i + 1)),
+        rng: rngFor('content-5d'),
+        ...extra,
+      }),
+    );
+  /** What `id` adds when it sits last, after `others`: chips, mult and the mult ratio. */
+  const lift = (id: string, others: string[], played: string, extra: Partial<ScoreInput> = {}) => {
+    const a = withJokers([...others, id], played, extra);
+    const b = withJokers(others, played, extra);
+    return { chips: a.chips - b.chips, mult: a.mult - b.mult, ratio: a.mult / b.mult };
+  };
+  const FLUSH = 'Ah Kh Qh 9h 5h';
+
+  it('crowd: +2 mult for each joker you own, itself included', () => {
+    expect(lift('crowd', ['ember', 'ember'], FLUSH).mult).toBe(6);
+    expect(lift('crowd', [], FLUSH).mult).toBe(2);
+  });
+
+  it('thin_deck: +1 mult for every 2 cards the deck is below 52', () => {
+    expect(lift('thin_deck', [], FLUSH, { deckSize: 40 }).mult).toBe(6);
+    expect(lift('thin_deck', [], FLUSH, { deckSize: 41 }).mult).toBe(5);
+    expect(lift('thin_deck', [], FLUSH, { deckSize: 52 }).mult).toBe(0);
+    expect(lift('thin_deck', [], FLUSH, { deckSize: 60 }).mult).toBe(0);
+  });
+
+  it('student: +15 chips per hand level above 1', () => {
+    const level3 = { handLevels: { ...LEVEL_1, pair: 3 } };
+    expect(lift('student', [], '7h 7d', level3).chips).toBe(30);
+    expect(lift('student', [], '7h 7d').chips).toBe(0);
+  });
+
+  it('boss_hunter: +10 mult on the boss blind only', () => {
+    expect(lift('boss_hunter', [], FLUSH, { blind: 'boss' }).mult).toBe(10);
+    expect(lift('boss_hunter', [], FLUSH, { blind: 'big' }).mult).toBe(0);
+  });
+
+  it('rising_tide: +2 mult per ante', () => {
+    expect(lift('rising_tide', [], FLUSH, { ante: 4 }).mult).toBe(8);
+    expect(lift('rising_tide', [], FLUSH, { ante: 1 }).mult).toBe(2);
+  });
+
+  it('ensemble: ×(1 + 0.2 per other joker), nothing when alone', () => {
+    expect(lift('ensemble', [], FLUSH).ratio).toBe(1);
+    expect(lift('ensemble', ['ember', 'ember'], FLUSH).ratio).toBeCloseTo(1.4, 10);
+  });
+
+  it('level_scholar: ×(1 + 0.1 per level above 1)', () => {
+    const level3 = { handLevels: { ...LEVEL_1, pair: 3 } };
+    expect(lift('level_scholar', [], '7h 7d', level3).ratio).toBeCloseTo(1.2, 10);
+    expect(lift('level_scholar', [], '7h 7d').ratio).toBe(1);
+  });
+
+  it('full_hand: +30 chips only when 5 cards are played', () => {
+    expect(lift('full_hand', [], '2c 3d 4h 5s 9c').chips).toBe(30);
+    expect(lift('full_hand', [], '2c 3d 4h 9s').chips).toBe(0);
+  });
+
+  it('low_roller: +4 mult per scoring card of rank 6 or less', () => {
+    expect(lift('low_roller', [], '4h 4d 9c 9s').mult).toBe(8);
+    expect(lift('low_roller', [], '9h 9d').mult).toBe(0);
+  });
+
+  it('echo_ace: every scoring ace is played once more, other cards are not', () => {
+    const aces = withJokers(['echo_ace'], 'Ah Ad 5c');
+    expect(repeatedIds(aces.steps).sort()).toEqual(['Ad', 'Ah']);
+    expect(repeatedIds(withJokers(['echo_ace'], 'Kh Kd 5c').steps)).toEqual([]);
+  });
+
+  it('grand_prism: ×1.75 mult', () => {
+    expect(lift('grand_prism', ['ember'], FLUSH).ratio).toBe(1.75);
+  });
+
+  it('banker: ×(1 + 0.2 per $10 held), nothing under $10', () => {
+    expect(lift('banker', [], FLUSH, { money: 25 }).ratio).toBeCloseTo(1.4, 10);
+    expect(lift('banker', [], FLUSH, { money: 10 }).ratio).toBe(1.2);
+    expect(lift('banker', [], FLUSH, { money: 9 }).ratio).toBe(1);
+  });
+
+  it('foursome: ×4 with four of a kind or a straight flush, nothing with three', () => {
+    expect(lift('foursome', [], 'Ah Ad Ac As 2c').ratio).toBe(4);
+    expect(lift('foursome', [], '5h 6h 7h 8h 9h').ratio).toBe(4);
+    expect(lift('foursome', [], 'Ah Ad Ac 5s 2c').ratio).toBe(1);
+  });
+
+  it('twin_echo: every scoring card is played once more with a pair or two pair', () => {
+    expect(repeatedIds(withJokers(['twin_echo'], 'Kh Kd 5c').steps).sort()).toEqual(['Kd', 'Kh']);
+    expect(repeatedIds(withJokers(['twin_echo'], 'Kh Kd 5c 5s 9d').steps)).toHaveLength(4);
+    expect(repeatedIds(withJokers(['twin_echo'], 'Kh Kd Kc 5s 9d').steps)).toEqual([]);
+  });
+
+  it('golden_age: ×(1 + 0.2 per ante)', () => {
+    expect(lift('golden_age', [], FLUSH, { ante: 5 }).ratio).toBe(2);
+    expect(lift('golden_age', [], FLUSH, { ante: 8 }).ratio).toBeCloseTo(2.6, 10);
+  });
+
+  it('last_stand: ×4 on the last hand of the round only', () => {
+    expect(lift('last_stand', [], FLUSH, { handsLeft: 0 }).ratio).toBe(4);
+    expect(lift('last_stand', [], FLUSH, { handsLeft: 1 }).ratio).toBe(1);
+  });
+
+  it('snowball: gives the mult it has gathered', () => {
+    const base = scoreHand(input(FLUSH));
+    const gathered = (mult: number): JokerInstance => ({
+      instanceId: 'j1',
+      jokerId: 'snowball',
+      state: { mult },
+    });
+    const rolled = scoreHand(input(FLUSH, { jokers: [gathered(3)] }));
+    expect(rolled.mult - base.mult).toBe(3);
+    const fresh = scoreHand(input(FLUSH, { jokers: [gathered(0)] }));
+    expect(fresh.mult).toBe(base.mult);
   });
 });

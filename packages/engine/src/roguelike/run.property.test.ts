@@ -8,6 +8,7 @@ import {
   createSeededRng,
   hasUniqueIds,
   jokerSlotsFor,
+  maxCardsPlayable,
   nextInt,
   replayRun,
   runReducer,
@@ -137,7 +138,8 @@ function randomAction(rng: Rng, state: RunState): RunAction {
     .slice(0, count)
     .map((c) => c.id);
   if (roll < 25 && state.discardsLeft > 0) return { type: 'discard', cardIds };
-  return { type: 'play', cardIds };
+  // A boss can cap how many cards a play takes.
+  return { type: 'play', cardIds: cardIds.slice(0, maxCardsPlayable(state)) };
 }
 
 /** Plays a random run to the end; checks invariants on the way. Returns the final state and the log. */
@@ -171,7 +173,8 @@ function playRandomRun(seed: string, config: RunConfig, saveLoadAt: number) {
     for (const c of inPlay) expect(state.deck.find((d) => d.id === c.id)).toEqual(c);
     expect(state.deck.length).toBeGreaterThanOrEqual(config.minDeckSize);
     // Copies made by consumables can leave the hand over the limit, one card per copy at most.
-    expect(state.hand.length).toBeLessThanOrEqual(config.handSize + state.nextCardNumber - 1);
+    // The limit is the hand size of the current blind: jokers can raise it above the config.
+    expect(state.hand.length).toBeLessThanOrEqual(state.handSize + state.nextCardNumber - 1);
     expect(state.consumables.length).toBeLessThanOrEqual(state.config.consumableSlots);
     expect(state.jokers.length).toBeLessThanOrEqual(jokerSlotsFor(state));
     expect(new Set(state.jokers.map((j) => j.jokerId)).size).toBe(state.jokers.length);

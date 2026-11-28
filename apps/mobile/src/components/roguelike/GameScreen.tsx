@@ -2,6 +2,7 @@ import {
   findConsumable,
   isCardDebuffed,
   jokerSlotsFor,
+  maxCardsPlayable,
   previewPlay,
   type RunState,
 } from '@naipes/engine';
@@ -273,6 +274,7 @@ export function GameScreen({ run }: { run: RunState }) {
           handsLeft={run.handsLeft}
           discardsLeft={run.discardsLeft}
           selectedCount={selected.length}
+          maxPlay={maxCardsPlayable(run)}
           busy={!!playback}
           onPlay={play}
           onDiscard={() => {

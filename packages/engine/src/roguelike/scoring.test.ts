@@ -7,6 +7,7 @@ import {
   parseCards,
   scoreHand,
   type HandCategory,
+  type HandContext,
   type JokerDefinition,
   type JokerInstance,
   type RunCard,
@@ -504,5 +505,115 @@ describe('scoreHand: joker editions', () => {
       input('7h 7d', { jokers: [{ ...edited('veteran', 1, 'foil'), state: { hands: 0 } }] }),
     );
     expect(result.jokers[0]!.edition).toBe('foil');
+  });
+});
+
+describe('hand context (5d)', () => {
+  const probeContent = (seen: { ctx?: HandContext }): RunContent => ({
+    ...DEFAULT_CONTENT,
+    jokers: [
+      {
+        id: 'probe',
+        rarity: 'common',
+        cost: 1,
+        onHandScored: (_self, ctx) => {
+          seen.ctx = ctx;
+          return undefined;
+        },
+      },
+    ],
+  });
+
+  it('carries ante, blind, deck size, joker count and hand level', () => {
+    const seen: { ctx?: HandContext } = {};
+    scoreHand(
+      input('7h 7d', {
+        jokers: [joker('probe', 1), joker('probe', 2)],
+        handLevels: { ...LEVEL_1, pair: 3 },
+        ante: 5,
+        blind: 'boss',
+        deckSize: 40,
+      }),
+      probeContent(seen),
+    );
+    expect(seen.ctx).toMatchObject({
+      ante: 5,
+      blind: 'boss',
+      deckSize: 40,
+      jokerCount: 2,
+      handLevel: 3,
+    });
+  });
+
+  it('defaults to ante 1, the small blind and a 52-card deck', () => {
+    const seen: { ctx?: HandContext } = {};
+    scoreHand(input('7h 7d', { jokers: [joker('probe')] }), probeContent(seen));
+    expect(seen.ctx).toMatchObject({
+      ante: 1,
+      blind: 'small',
+      deckSize: 52,
+      jokerCount: 1,
+      handLevel: 1,
+    });
+  });
+});
+
+/**
+ * Regression guard (5d): chips, mult, score and money of each of the 27 jokers that existed before
+ * the new context fields, on three fixed hands (3rd hand played, last hand of the round, $23).
+ * Recorded against the code before the change; the new fields must not move any of them.
+ */
+const GOLDEN: Record<string, number[][]> = {
+  ember: [[85,8,680,0],[62,6,372,0],[65,7,455,0]],
+  prism: [[85,6,510,0],[62,3,186,0],[65,4.5,292,0]],
+  stubborn_heart: [[85,19,1615,0],[62,5,310,0],[65,3,195,0]],
+  veteran: [[85,5,425,0],[62,3,186,0],[65,4,260,0]],
+  piggy_bank: [[85,4,340,0],[62,2,124,0],[65,3,195,0]],
+  spade_leaf: [[85,4,340,0],[87,2,174,0],[90,3,270,0]],
+  rough_diamond: [[85,4,340,0],[62,2,124,1],[65,3,195,1]],
+  old_clover: [[85,4,340,0],[62,5,310,0],[65,6,390,0]],
+  happy_couple: [[85,4,340,0],[62,10,620,0],[65,11,715,0]],
+  spiral_stair: [[85,4,340,0],[62,2,124,0],[65,3,195,0]],
+  fan: [[145,4,580,0],[62,2,124,0],[65,3,195,0]],
+  dynamic_trio: [[85,4,340,0],[62,2,124,0],[65,6,390,0]],
+  minimalist: [[85,4,340,0],[62,2,124,0],[65,3,195,0]],
+  steady_hand: [[85,10,850,0],[62,6,372,0],[65,5,325,0]],
+  wise_discard: [[85,4,340,0],[62,2,124,0],[65,3,195,0]],
+  saver: [[85,8,680,0],[62,6,372,0],[65,7,455,0]],
+  last_breath: [[85,12,1020,0],[62,6,372,0],[65,9,585,0]],
+  ace_sleeve: [[105,8,840,0],[62,2,124,0],[125,15,1875,0]],
+  figurine: [[85,10,850,0],[62,8,496,0],[65,3,195,0]],
+  tip_jar: [[85,4,340,0],[62,2,124,0],[65,3,195,0]],
+  court_echo: [[105,4,420,0],[82,2,164,0],[65,3,195,0]],
+  first_encore: [[96,4,384,0],[72,2,144,0],[76,3,228,0]],
+  last_encore: [[90,4,360,0],[71,2,142,0],[76,3,228,0]],
+  heart_echo: [[130,4,520,0],[71,2,142,0],[65,3,195,0]],
+  lucky_coin: [[85,4,340,0],[62,2,124,0],[65,3,195,0]],
+  loaded_die: [[85,4,340,0],[62,2,124,0],[65,3,195,0]],
+  spark: [[85,16,1360,0],[62,11,682,0],[65,9,585,0]],
+};
+
+describe('the original 27 jokers score exactly as before the context grew', () => {
+  const hands = [
+    { played: 'Ah Kh Qh 9h 5h', held: '7s 7d 2c' },
+    { played: 'Ks Kd 9c 9h 3s', held: '4d 5c' },
+    { played: 'Ac Ad As Kh 2s', held: '6h' },
+  ];
+  it.each(Object.keys(GOLDEN))('%s', (id) => {
+    const actual = hands.map((h) => {
+      const r = scoreHand(
+        input(h.played, {
+          held: parseCards(h.held),
+          jokers: [joker(id)],
+          handsPlayed: 3,
+          handsLeft: 0,
+          discardsLeft: 2,
+          money: 23,
+          rng: SeededRng.fromSeed('golden', 'score'),
+        }),
+      );
+      return [r.chips, r.mult, r.score, r.money];
+    });
+    expect(actual).toEqual(GOLDEN[id]);
   });
 });

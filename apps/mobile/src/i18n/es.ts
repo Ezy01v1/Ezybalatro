@@ -168,6 +168,7 @@ export const es = {
     sortLabel: 'Ordenar la mano',
     play: 'Jugar mano',
     discard: 'Descartar',
+    playLimit: (max: number) => `Solo puedes jugar ${max} cartas`,
     noDiscards: 'Sin descartes',
     handsLeftA11y: (n: number) => `${n} manos restantes`,
     discardsLeftA11y: (n: number) => `${n} descartes restantes`,
@@ -180,6 +181,10 @@ export const es = {
     abandon: 'Abandonar run',
     abandonConfirm: 'Toca otra vez para abandonar',
     debuffed: 'No puntúa por el jefe',
+  },
+  rarity: {
+    detail: (name: string) => `Rareza: ${name}`,
+    a11y: (name: string) => `rareza ${name}`,
   },
   editions: {
     label: 'Edición',
@@ -476,6 +481,117 @@ export const JOKER_TEXTS: Record<string, { name: string; short: string; descript
     short: '1/3 +3',
     description: 'Cada carta que puntúa tiene 1 de 3 de dar +3 mult.',
   },
+  crowd: {
+    name: 'Multitud',
+    short: '+2/com.',
+    description: '+2 mult por cada comodín que tienes.',
+  },
+  thin_deck: {
+    name: 'Mazo Fino',
+    short: 'mazo −',
+    description: '+1 mult por cada 2 cartas que le faltan al mazo para llegar a 52.',
+  },
+  student: {
+    name: 'Estudioso',
+    short: '+15/niv.',
+    description: '+15 fichas por cada nivel de la mano por encima de 1.',
+  },
+  first_light: {
+    name: 'Primera Luz',
+    short: '+1 mano',
+    description: '+1 mano en la ciega pequeña.',
+  },
+  boss_hunter: {
+    name: 'Cazajefes',
+    short: '+10 jefe',
+    description: '+10 mult en la ciega del jefe.',
+  },
+  rising_tide: {
+    name: 'Marea Creciente',
+    short: '+2/nivel',
+    description: '+2 mult por cada nivel en el que vas.',
+  },
+  big_tip: {
+    name: 'Gran Propina',
+    short: '+$3',
+    description: '+$3 al ganar una ciega grande.',
+  },
+  extra_pocket: {
+    name: 'Bolsillo Hondo',
+    short: '+1 carta',
+    description: '+1 carta en la mano en cada ciega.',
+  },
+  boss_breather: {
+    name: 'Respiro',
+    short: '+1 desc.',
+    description: '+1 descarte en la ciega del jefe.',
+  },
+  ensemble: {
+    name: 'Conjunto',
+    short: '×1,2/c.',
+    description: 'Multiplica el mult por 1 + 0,2 por cada otro comodín (con al menos 2).',
+  },
+  level_scholar: {
+    name: 'Erudito',
+    short: '×0,1/niv.',
+    description: 'Multiplica el mult por 1 + 0,1 por cada nivel de la mano por encima de 1.',
+  },
+  snowball: {
+    name: 'Bola de Nieve',
+    short: '+1/ronda',
+    description: 'Gana +1 mult por cada ronda ganada y lo suma a cada mano.',
+  },
+  full_hand: {
+    name: 'Mano Llena',
+    short: '5c +30',
+    description: '+30 fichas si juegas 5 cartas.',
+  },
+  low_roller: {
+    name: 'Cartas Bajas',
+    short: '≤6 +4',
+    description: 'Cada carta de 6 o menos que puntúa da +4 mult.',
+  },
+  echo_ace: {
+    name: 'Eco del As',
+    short: 'A ↻',
+    description: 'Cada as que puntúa se juega una vez más.',
+  },
+  grand_prism: { name: 'Prisma Mayor', short: '×1,75', description: '×1,75 mult.' },
+  banker: {
+    name: 'Banquero',
+    short: '×/$10',
+    description: 'Multiplica el mult por 1 + 0,2 por cada $10 que tienes (desde $10).',
+  },
+  foursome: {
+    name: 'Cuarteto',
+    short: 'póker ×4',
+    description: '×4 mult con póker o escalera de color.',
+  },
+  twin_echo: {
+    name: 'Doble Eco',
+    short: 'par ↻',
+    description: 'Con pareja o doble pareja, cada carta que puntúa se juega una vez más.',
+  },
+  war_chest: {
+    name: 'Arca de Guerra',
+    short: '+1/+1',
+    description: '+1 mano y +1 descarte en la ciega del jefe.',
+  },
+  star_dealer: {
+    name: 'Repartidor Estelar',
+    short: '+1+1+1',
+    description: '+1 mano, +1 descarte y +1 carta en la mano en cada ciega.',
+  },
+  golden_age: {
+    name: 'Edad de Oro',
+    short: '×/nivel',
+    description: 'Multiplica el mult por 1 + 0,2 por cada nivel en el que vas.',
+  },
+  last_stand: {
+    name: 'Última Función',
+    short: '×4 fin',
+    description: 'Una mano menos en cada ciega, pero ×4 mult en la última mano de la ronda.',
+  },
 };
 
 /** Joker edition labels (ids come from the engine content). `short` is the label on the joker. */
@@ -625,12 +741,34 @@ export const CONSUMABLE_TEXTS: Record<
   },
 };
 
+/** Joker rarity labels: the short one goes on the offer cards, the name in the detail sheet. */
+export const RARITY_TEXTS: Record<string, { name: string; short: string }> = {
+  common: { name: 'Común', short: 'Común' },
+  uncommon: { name: 'Poco común', short: 'Poco' },
+  rare: { name: 'Raro', short: 'Raro' },
+  legendary: { name: 'Legendario', short: 'Leg.' },
+};
+
 export const BOSS_TEXTS: Record<string, { name: string; rule: string }> = {
   fog: { name: 'La Niebla', rule: 'Las ♠︎ no puntúan' },
   drought: { name: 'La Sequía', rule: 'Sin descartes' },
   clock: { name: 'El Reloj', rule: 'Una mano menos, un descarte más' },
   press: { name: 'La Prensa', rule: 'Una carta menos en la mano' },
   mask: { name: 'La Máscara', rule: 'Las figuras (J, Q, K) no puntúan' },
+  thorn: { name: 'La Espina', rule: 'Los ♥︎ no puntúan' },
+  coal: { name: 'El Carbón', rule: 'Los ♦︎ no puntúan' },
+  moss: { name: 'El Musgo', rule: 'Los ♣︎ no puntúan' },
+  low_tide: { name: 'La Marea Baja', rule: 'Las cartas de 2 a 6 no puntúan' },
+  gag: { name: 'La Mordaza', rule: 'Solo puedes jugar 3 cartas por mano' },
+  collector: { name: 'El Cobrador', rule: 'Cada mano que juegas te cuesta $1' },
+  sovereign: {
+    name: 'El Soberano',
+    rule: 'Figuras y ases no puntúan, una carta menos en la mano y objetivo ×1,2',
+  },
+  miser: {
+    name: 'El Avaro',
+    rule: 'Cada mano te cuesta $2, máximo 4 cartas y una mano menos',
+  },
 };
 
 /** Pack names and descriptions (ids come from the engine content). */

@@ -240,6 +240,177 @@ export const JOKERS: readonly JokerDefinition[] = [
     cost: 4,
     onCardScored: (_self, ctx) => (ctx.roll(1, 3) ? { mult: 3 } : undefined),
   },
+
+  // ---- Phase 5d: jokers that read the context (ante, blind, joker count, deck, hand level).
+  // "Multitud": +2 mult for each joker you own, itself included.
+  {
+    id: 'crowd',
+    rarity: 'common',
+    cost: 5,
+    onHandScored: (_self, ctx) => ({ mult: 2 * ctx.jokerCount }),
+  },
+  // "Mazo Fino": +1 mult for every 2 cards the deck is below 52.
+  {
+    id: 'thin_deck',
+    rarity: 'common',
+    cost: 5,
+    onHandScored: (_self, ctx) => {
+      const mult = Math.floor((52 - ctx.deckSize) / 2);
+      return mult > 0 ? { mult } : undefined;
+    },
+  },
+  // "Estudioso": +15 chips for each level of the hand above 1.
+  {
+    id: 'student',
+    rarity: 'common',
+    cost: 5,
+    onHandScored: (_self, ctx) =>
+      ctx.handLevel > 1 ? { chips: 15 * (ctx.handLevel - 1) } : undefined,
+  },
+  // "Primera Luz": +1 hand on the small blind.
+  {
+    id: 'first_light',
+    rarity: 'common',
+    cost: 6,
+    onBlindStart: (_self, ctx) => (ctx.blind === 'small' ? { hands: 1 } : undefined),
+  },
+  // "Cazajefes": +10 mult on the boss blind.
+  {
+    id: 'boss_hunter',
+    rarity: 'common',
+    cost: 5,
+    onHandScored: (_self, ctx) => (ctx.blind === 'boss' ? { mult: 10 } : undefined),
+  },
+  // "Marea Creciente": +2 mult for each ante.
+  {
+    id: 'rising_tide',
+    rarity: 'common',
+    cost: 5,
+    onHandScored: (_self, ctx) => ({ mult: 2 * ctx.ante }),
+  },
+  // "Gran Propina": +$3 when you win a big blind.
+  {
+    id: 'big_tip',
+    rarity: 'common',
+    cost: 5,
+    onRoundEnd: (_self, ctx) => (ctx.blind === 'big' ? { money: 3 } : undefined),
+  },
+  // "Bolsillo Hondo": +1 card in hand on every blind.
+  {
+    id: 'extra_pocket',
+    rarity: 'uncommon',
+    cost: 7,
+    onBlindStart: () => ({ handSize: 1 }),
+  },
+  // "Respiro": +1 discard on the boss blind.
+  {
+    id: 'boss_breather',
+    rarity: 'uncommon',
+    cost: 6,
+    onBlindStart: (_self, ctx) => (ctx.blind === 'boss' ? { discards: 1 } : undefined),
+  },
+  // "Conjunto": ×(1 + 0.2 for each other joker), when you own at least 2.
+  {
+    id: 'ensemble',
+    rarity: 'uncommon',
+    cost: 7,
+    onHandScored: (_self, ctx) =>
+      ctx.jokerCount >= 2 ? { xMult: 1 + 0.2 * (ctx.jokerCount - 1) } : undefined,
+  },
+  // "Erudito": ×(1 + 0.1 for each level of the hand above 1).
+  {
+    id: 'level_scholar',
+    rarity: 'uncommon',
+    cost: 7,
+    onHandScored: (_self, ctx) =>
+      ctx.handLevel > 1 ? { xMult: 1 + 0.1 * (ctx.handLevel - 1) } : undefined,
+  },
+  // "Bola de Nieve": gathers +1 mult for every round won; adds what it has gathered to each hand.
+  {
+    id: 'snowball',
+    rarity: 'uncommon',
+    cost: 6,
+    initialState: { mult: 0 },
+    onRoundEnd: (self) => ({ state: { mult: (self.state.mult ?? 0) + 1 } }),
+    onHandScored: (self) => ((self.state.mult ?? 0) > 0 ? { mult: self.state.mult ?? 0 } : undefined),
+  },
+  // "Mano Llena": +30 chips when you play 5 cards.
+  {
+    id: 'full_hand',
+    rarity: 'uncommon',
+    cost: 6,
+    onHandScored: (_self, ctx) => (ctx.played.length === 5 ? { chips: 30 } : undefined),
+  },
+  // "Cartas Bajas": each scoring card of rank 6 or less gives +4 mult.
+  {
+    id: 'low_roller',
+    rarity: 'uncommon',
+    cost: 6,
+    onCardScored: (_self, _ctx, card) => (card.rank <= 6 ? { mult: 4 } : undefined),
+  },
+  // "Eco del As": scoring aces are played once more.
+  {
+    id: 'echo_ace',
+    rarity: 'uncommon',
+    cost: 7,
+    retriggers: (_self, _ctx, card) => (card.rank === 14 ? 1 : 0),
+  },
+  // "Prisma Mayor": ×1.75 mult.
+  { id: 'grand_prism', rarity: 'rare', cost: 10, onHandScored: () => ({ xMult: 1.75 }) },
+  // "Banquero": ×(1 + 0.2 for every $10 you hold), from $10.
+  {
+    id: 'banker',
+    rarity: 'rare',
+    cost: 8,
+    onHandScored: (_self, ctx) =>
+      ctx.money >= 10 ? { xMult: 1 + 0.2 * Math.floor(ctx.money / 10) } : undefined,
+  },
+  // "Cuarteto": ×4 mult with four of a kind or a straight flush.
+  {
+    id: 'foursome',
+    rarity: 'rare',
+    cost: 8,
+    onHandScored: (_self, ctx) =>
+      ctx.handType === 'four_of_a_kind' || ctx.handType === 'straight_flush'
+        ? { xMult: 4 }
+        : undefined,
+  },
+  // "Doble Eco": with a pair or two pair, every scoring card is played once more.
+  {
+    id: 'twin_echo',
+    rarity: 'rare',
+    cost: 10,
+    retriggers: (_self, ctx) => (ctx.handType === 'pair' || ctx.handType === 'two_pair' ? 1 : 0),
+  },
+  // "Arca de Guerra": +1 hand and +1 discard on the boss blind.
+  {
+    id: 'war_chest',
+    rarity: 'rare',
+    cost: 9,
+    onBlindStart: (_self, ctx) => (ctx.blind === 'boss' ? { hands: 1, discards: 1 } : undefined),
+  },
+  // "Repartidor Estelar": +1 hand, +1 discard and +1 card in hand on every blind.
+  {
+    id: 'star_dealer',
+    rarity: 'legendary',
+    cost: 14,
+    onBlindStart: () => ({ hands: 1, discards: 1, handSize: 1 }),
+  },
+  // "Edad de Oro": ×(1 + 0.2 for each ante).
+  {
+    id: 'golden_age',
+    rarity: 'legendary',
+    cost: 13,
+    onHandScored: (_self, ctx) => ({ xMult: 1 + 0.2 * ctx.ante }),
+  },
+  // "Última Función": one hand less in every blind, but ×4 mult on the last hand of the round.
+  {
+    id: 'last_stand',
+    rarity: 'legendary',
+    cost: 12,
+    onBlindStart: () => ({ hands: -1 }),
+    onHandScored: (_self, ctx) => (ctx.handsLeft === 0 ? { xMult: 4 } : undefined),
+  },
 ];
 
 /** Card enhancements (cards get them through consumables). */
@@ -342,18 +513,40 @@ export const CONSUMABLES: readonly ConsumableDefinition[] = [
   { id: 'twin', cost: 4, targets: { min: 1, max: 1 }, ops: [{ op: 'duplicateCard' }] },
 ];
 
-/** The 5 MVP bosses. Each hinders a different strategy. */
+/** The 13 bosses: 11 regular (drawn before the last ante) and 2 final (ante 8). */
 export const BOSSES: readonly BossDefinition[] = [
   // "La Niebla": spades do not score.
-  { id: 'fog', debuffSuit: 's' },
+  { id: 'fog', tier: 'regular', debuffSuit: 's' },
   // "La Sequía": no discards.
-  { id: 'drought', discardsDelta: -99 },
+  { id: 'drought', tier: 'regular', discardsDelta: -99 },
   // "El Reloj": one hand less (and one extra discard to dig for it).
-  { id: 'clock', handsDelta: -1, discardsDelta: 1 },
+  { id: 'clock', tier: 'regular', handsDelta: -1, discardsDelta: 1 },
   // "La Prensa": one card less in hand.
-  { id: 'press', handSizeDelta: -1 },
+  { id: 'press', tier: 'regular', handSizeDelta: -1 },
   // "La Máscara": face cards (J, Q, K) do not score.
-  { id: 'mask', debuffRanks: [11, 12, 13] },
+  { id: 'mask', tier: 'regular', debuffRanks: [11, 12, 13] },
+  // "La Espina": hearts do not score.
+  { id: 'thorn', tier: 'regular', debuffSuit: 'h' },
+  // "El Carbón": diamonds do not score.
+  { id: 'coal', tier: 'regular', debuffSuit: 'd' },
+  // "El Musgo": clubs do not score.
+  { id: 'moss', tier: 'regular', debuffSuit: 'c' },
+  // "La Marea Baja": cards from 2 to 6 do not score.
+  { id: 'low_tide', tier: 'regular', debuffRanks: [2, 3, 4, 5, 6] },
+  // "La Mordaza": at most 3 cards per play.
+  { id: 'gag', tier: 'regular', maxCardsPlayed: 3 },
+  // "El Cobrador": every hand you play costs $1.
+  { id: 'collector', tier: 'regular', handCost: 1 },
+  // "El Soberano" (final): face cards and aces do not score, one card less in hand, target ×1.2.
+  {
+    id: 'sovereign',
+    tier: 'final',
+    debuffRanks: [11, 12, 13, 14],
+    handSizeDelta: -1,
+    targetMultiplier: 1.2,
+  },
+  // "El Avaro" (final): every hand costs $2, at most 4 cards per play, one hand less.
+  { id: 'miser', tier: 'final', handCost: 2, maxCardsPlayed: 4, handsDelta: -1 },
 ];
 
 /**
