@@ -1864,3 +1864,36 @@ describe('rarity weights', () => {
       expect(item.kind === 'joker' && item.jokerId.startsWith('r')).toBe(true);
   });
 });
+
+describe('hand context in a run (5d)', () => {
+  it('play passes the real ante, blind and deck size to the jokers', () => {
+    const seen: { ante?: number; blind?: string; deckSize?: number; jokerCount?: number } = {};
+    const content: RunContent = {
+      ...DEFAULT_CONTENT,
+      jokers: [
+        {
+          id: 'probe',
+          rarity: 'common',
+          cost: 1,
+          onHandScored: (_self, ctx) => {
+            Object.assign(seen, {
+              ante: ctx.ante,
+              blind: ctx.blind,
+              deckSize: ctx.deckSize,
+              jokerCount: ctx.jokerCount,
+            });
+            return undefined;
+          },
+        },
+      ],
+    };
+    const created = createRun('ctx', { ...EASY, startingMoney: 50 }, content).state;
+    const withJoker: RunState = {
+      ...created,
+      jokers: [{ instanceId: 'j1', jokerId: 'probe', state: {} }],
+      nextJokerNumber: 2,
+    };
+    playFirst(withJoker, 1, content);
+    expect(seen).toEqual({ ante: 1, blind: 'small', deckSize: 52, jokerCount: 1 });
+  });
+});

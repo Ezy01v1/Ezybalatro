@@ -2,7 +2,7 @@ import { nextInt, type Rng } from '../rng';
 import { evaluatePlayedHand } from '../hands/played-hand';
 import type { HandCategory } from '../hands/hand-category';
 import { CARD_CHIPS, DEFAULT_CONTENT } from './content';
-import type { Effect, HandContext, JokerEffect, JokerInstance, RunCard, RunContent } from './types';
+import type { BlindKind, Effect, HandContext, JokerEffect, JokerInstance, RunCard, RunContent } from './types';
 
 /** Extra passes one scoring card can get, however many jokers and enhancements ask for them. */
 export const MAX_RETRIGGERS = 3;
@@ -49,6 +49,10 @@ export interface ScoreInput {
   readonly handsLeft?: number;
   readonly discardsLeft?: number;
   readonly money: number;
+  /** Where in the run this hand is played (defaults: ante 1, small blind, a 52-card deck). */
+  readonly ante?: number;
+  readonly blind?: BlindKind;
+  readonly deckSize?: number;
   /** Boss rule: debuffed cards still count for the hand type but add nothing and trigger nothing. */
   readonly isDebuffed?: (card: RunCard) => boolean;
   /** Generator for luck (`ctx.roll`). Without one, every roll fails. */
@@ -125,6 +129,11 @@ export function scoreHand(input: ScoreInput, content: RunContent = DEFAULT_CONTE
     handsLeft: input.handsLeft ?? 0,
     discardsLeft: input.discardsLeft ?? 0,
     money: input.money + money,
+    ante: input.ante ?? 1,
+    blind: input.blind ?? 'small',
+    jokerCount: jokers.length,
+    deckSize: input.deckSize ?? 52,
+    handLevel: level,
     roll,
   });
   const apply = (source: ScoreSource, effect: Effect | undefined) => {
