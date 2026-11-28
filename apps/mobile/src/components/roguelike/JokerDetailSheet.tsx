@@ -1,5 +1,6 @@
 import type { JokerInstance } from '@naipes/engine';
-import { EDITION_TEXTS, es, JOKER_TEXTS } from '@/i18n/es';
+import { EDITION_TEXTS, es, JOKER_TEXTS, RARITY_TEXTS } from '@/i18n/es';
+import { rarityOf } from '@/components/shared/RarityTag';
 import { Button, Text } from '@/ui/primitives';
 import { Sheet } from '@/components/shared/Sheet';
 
@@ -21,6 +22,11 @@ export function JokerDetailSheet({
       <Text variant="body" center>
         {text?.description}
       </Text>
+      {joker && rarityOf(joker.jokerId) ? (
+        <Text variant="caption" tone="muted" center testID="joker-detail-rarity">
+          {es.rarity.detail(RARITY_TEXTS[rarityOf(joker.jokerId)!]?.name ?? '')}
+        </Text>
+      ) : null}
       {joker?.edition ? (
         <Text variant="caption" tone="primary" center testID="joker-detail-edition">
           {es.editions.detail(

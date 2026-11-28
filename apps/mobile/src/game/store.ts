@@ -2,6 +2,7 @@ import {
   createRun,
   DEFAULT_RUN_CONFIG,
   findConsumable,
+  maxCardsPlayable,
   runReducer,
   type RunAction,
   type RunConfig,
@@ -167,7 +168,7 @@ export const useGame = create<GameStore>((set, get) => {
         : undefined;
       const limit =
         (targeted && findConsumable(targeted.consumableId)?.targets?.max) ??
-        run.config.maxCardsPerAction;
+        maxCardsPlayable(run);
       if (selected.length >= limit) return 'limit';
       set({ selected: [...selected, cardId] });
       return 'ok';

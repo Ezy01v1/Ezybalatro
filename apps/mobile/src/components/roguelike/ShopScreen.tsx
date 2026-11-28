@@ -9,6 +9,7 @@ import {
 } from '@naipes/engine';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
+import { RarityTag, rarityOf } from '@/components/shared/RarityTag';
 import { playSound } from '@/feedback/feedback';
 import { formatMoney } from '@/game/format';
 import { useGame } from '@/game/store';
@@ -130,6 +131,9 @@ function OfferCard({
   return (
     <View style={[styles.offer, offer.sold && styles.offerSold]} testID={`offer-${index}`}>
       <Text variant="subtitle">{text.name}</Text>
+      {offer.kind === 'joker' && (rarityOf(offer.jokerId) ?? 'common') !== 'common' ? (
+        <RarityTag rarity={rarityOf(offer.jokerId)!} testID={`offer-rarity-${index}`} />
+      ) : null}
       {offer.kind === 'joker' && offer.edition ? (
         <Text variant="caption" tone="primary" testID={`offer-edition-${index}`}>
           {es.editions.detail(
