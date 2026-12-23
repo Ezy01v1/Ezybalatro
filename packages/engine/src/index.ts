@@ -44,6 +44,7 @@ export {
   HAND_TYPES,
   JOKERS,
   PACKS,
+  TAGS,
   VOUCHERS,
 } from './roguelike/content';
 export type { ScoreInput, ScoreResult, ScoreSource, ScoreStep } from './roguelike/scoring';
@@ -64,6 +65,7 @@ export type { PlayPreview } from './roguelike/run';
 export {
   DEFAULT_RUN_CONFIG,
   RUN_STATE_VERSION,
+  blindTarget,
   consumableSellValue,
   createRun,
   drawJokers,
@@ -73,6 +75,8 @@ export {
   jokerSellValue,
   jokerSlotsFor,
   maxCardsPlayable,
+  mostPlayedHand,
+  nextRerollCost,
   previewPlay,
   replayRun,
   runReducer,

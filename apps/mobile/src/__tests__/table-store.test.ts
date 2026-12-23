@@ -88,14 +88,33 @@ describe('tableStore', () => {
     expect(store.getState().prev?.seq).toBe(1);
   });
 
-  it('ignores an update with seq <= current', () => {
+  it('ignores an update with an older seq', () => {
     const { store, emit } = setup();
     store.getState().start();
-    emit({ type: 'update', update: upd(5) });
     emit({ type: 'update', update: upd(5) });
     emit({ type: 'update', update: upd(3) });
     expect(store.getState().update?.seq).toBe(5);
     expect(store.getState().prev).toBeNull();
+  });
+
+  it('same seq: adopts it without replaying events nor releasing an action in flight', () => {
+    const { store, emit } = setup();
+    store.getState().start();
+    emit({ type: 'update', update: upd(5) });
+    void store.getState().act({ type: 'check' });
+    const again = { ...upd(5), disconnected: [2], events: [{ type: 'handVoided' }] };
+    emit({ type: 'update', update: again as unknown as TableUpdate });
+    expect(store.getState().update).toMatchObject({ seq: 5, disconnected: [2], events: [] });
+    expect(store.getState().pendingAction).toBe(true);
+  });
+
+  it('reconnecting to a quiet table (same seq) is seated again', () => {
+    const { store, emit } = setup();
+    store.getState().start();
+    emit({ type: 'update', update: upd(5) });
+    emit(status('reconnecting'));
+    emit({ type: 'update', update: upd(5) });
+    expect(store.getState().status).toBe('seated');
   });
 
   it('records when the update arrived', () => {

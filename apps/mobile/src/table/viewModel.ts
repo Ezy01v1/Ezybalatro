@@ -7,12 +7,11 @@ import { es } from '../i18n/es';
  * comes from the server (`view.legal`); side pots use the engine's `buildPots`. Time is passed in.
  */
 
-/** Server default `TURN_TIMEOUT_MS` (protocol §8); the update only carries the time left. */
+/** Server default `TURN_TIMEOUT_MS` (protocol §8), for servers that do not send `turn.totalMs`. */
 export const TURN_MS = 20_000;
 export const LOW_TIME_MS = 5_000;
 
-export type SeatState =
-  'empty' | 'waiting' | 'turn' | 'folded' | 'allIn' | 'sittingOut' | 'disconnected' | 'winner';
+export type SeatState = 'empty' | 'waiting' | 'turn' | 'folded' | 'allIn' | 'sittingOut' | 'winner';
 
 export interface SeatModel {
   seat: number;
@@ -21,8 +20,12 @@ export interface SeatModel {
   streetBet: number;
   isButton: boolean;
   state: SeatState;
+  /** No open connection. Apart from `state`: they can also be to act, all-in or sitting out. */
+  offline: boolean;
   won: number | null;
   cards: Card[] | null;
+  /** At showdown, ids of the winning five (only on seats that won with a shown hand). */
+  bestIds: ReadonlySet<string> | null;
 }
 
 export type ActionBarModel =
@@ -46,6 +49,8 @@ export interface TableModel {
   board: (Card | null)[];
   pots: { main: number; sides: number[] };
   handLabel: string | null;
+  /** Ids of the five cards behind `handLabel`; the rest of the board dims. Null: no showdown. */
+  winningIds: ReadonlySet<string> | null;
   actionBar: ActionBarModel;
   timer: { seat: number; fraction: number; low: boolean } | null;
   blinds: { small: number; big: number };
@@ -63,8 +68,10 @@ function seatModel(update: TableUpdate, seat: number): SeatModel {
       streetBet: 0,
       isButton: hand?.buttonSeat === seat,
       state: 'empty',
+      offline: false,
       won: null,
       cards: null,
+      bestIds: null,
     };
   }
   const player = hand?.players.find((p) => p.seat === seat) ?? null;
@@ -83,8 +90,10 @@ function seatModel(update: TableUpdate, seat: number): SeatModel {
     streetBet: player?.streetBet ?? 0,
     isButton: hand?.buttonSeat === seat,
     state,
+    offline: update.disconnected?.includes(seat) ?? false,
     won,
     cards: player?.holeCards ? [...player.holeCards] : null,
+    bestIds: won !== null ? idsOf(hand?.showdown.find((h) => h.seat === seat)?.bestCards) : null,
   };
 }
 
@@ -117,11 +126,19 @@ function pots(update: TableUpdate): { main: number; sides: number[] } {
   return { main, sides: contested.slice(1).map((p) => p.amount) };
 }
 
-function handLabel(update: TableUpdate): string | null {
+const idsOf = (cards: readonly Card[] | undefined): ReadonlySet<string> | null =>
+  cards ? new Set(cards.map((c) => c.id)) : null;
+
+/** The shown hand that won the main pot: the one named and highlighted at the center. */
+function winningHand(update: TableUpdate) {
   const hand = update.view.hand;
-  if (!hand || hand.showdown.length === 0) return null;
-  const winners = new Set(hand.awards.flatMap((a) => a.winners.map((w) => w.seat)));
-  const shown = hand.showdown.find((h) => winners.has(h.seat)) ?? hand.showdown[0];
+  if (!hand) return null;
+  const winners = new Set(hand.awards[0]?.winners.map((w) => w.seat));
+  return hand.showdown.find((h) => winners.has(h.seat)) ?? null;
+}
+
+function handLabel(update: TableUpdate): string | null {
+  const shown = winningHand(update);
   if (!shown) return null;
   const isRoyal =
     shown.category === 'straight_flush' &&
@@ -171,7 +188,7 @@ export function toTableModel(
     const left = Math.max(0, update.turn.endsInMs - (opts.now - opts.receivedAt));
     timer = {
       seat: update.turn.seat,
-      fraction: Math.min(1, left / TURN_MS),
+      fraction: Math.min(1, left / (update.turn.totalMs || TURN_MS)),
       low: left < LOW_TIME_MS,
     };
   }
@@ -181,6 +198,7 @@ export function toTableModel(
     board,
     pots: pots(update),
     handLabel: handLabel(update),
+    winningIds: idsOf(winningHand(update)?.bestCards),
     actionBar: actionBar(update),
     timer,
     blinds: { small: view.config.smallBlind, big: view.config.bigBlind },

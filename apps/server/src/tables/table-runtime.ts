@@ -119,6 +119,8 @@ export class TableRuntime {
   private turnTimer: Timer | null = null;
   /** Disconnect grace and sitting-out leave timers. */
   private readonly playerTimers: PlayerTimers;
+  /** Seated players without an open connection. Outlives the grace: they may be sitting out. */
+  private readonly offline = new Set<string>();
   private dealingStopped = false;
   private readonly recorder = new HandRecorder();
   /** Set while the table is degraded. */
@@ -303,18 +305,23 @@ export class TableRuntime {
 
   /**
    * A seated player's connection dropped: after `disconnectGraceMs` they sit out (spec §5.3).
-   * No-op for a player who is not seated or whose grace is already running.
+   * No-op for a player who is not seated or whose grace is already running. The others see it at
+   * once, with the same `seq`: nothing changed in the game, so an action in flight stays valid.
    */
   disconnected(playerId: string): void {
     if (this.closedReason || this.seatOf(playerId) === null) return;
     this.playerTimers.start('grace', playerId, this.deps.timings.disconnectGraceMs, (token) => {
       void this.enqueue('disconnectGrace', () => this.graceExpired(playerId, token));
     });
+    if (this.offline.has(playerId)) return;
+    this.offline.add(playerId);
+    this.broadcast([]);
   }
 
-  /** Cancels the disconnect grace, if any. */
+  /** Cancels the disconnect grace, if any, and tells the table the player is back. */
   reconnected(playerId: string): void {
     this.playerTimers.cancel('grace', playerId);
+    if (this.offline.delete(playerId) && !this.closedReason) this.broadcast([]);
   }
 
   /** No new hand starts from now on; the hand in progress plays out (shutdown, spec §5.5). */
@@ -638,6 +645,7 @@ export class TableRuntime {
     for (const id of this.playerTimers.playerIds('sittingOut')) {
       if (!sittingOut.has(id)) this.playerTimers.cancel('sittingOut', id);
     }
+    for (const id of this.offline) if (!seated.has(id)) this.offline.delete(id);
     const { sittingOutMaxMs } = this.deps.timings;
     for (const id of sittingOut) {
       this.playerTimers.start('sittingOut', id, sittingOutMaxMs, (token) => {
@@ -784,6 +792,9 @@ export class TableRuntime {
       view: viewFor(this.state, playerId),
       turn: this.turn(),
       names: this.names(),
+      disconnected: this.state.seats.flatMap((s, seat) =>
+        s && this.offline.has(s.playerId) ? [seat] : [],
+      ),
     };
   }
 
@@ -801,7 +812,11 @@ export class TableRuntime {
     const hand = this.state.hand;
     const clock = this.turnClock;
     if (!isHandInProgress(hand) || hand.toAct === null || !clock) return null;
-    return { seat: hand.toAct, endsInMs: Math.max(0, clock.deadline - this.deps.scheduler.now()) };
+    return {
+      seat: hand.toAct,
+      endsInMs: Math.max(0, clock.deadline - this.deps.scheduler.now()),
+      totalMs: this.deps.timings.turnTimeoutMs,
+    };
   }
 
   private broadcast(events: readonly HoldemEvent[]): void {

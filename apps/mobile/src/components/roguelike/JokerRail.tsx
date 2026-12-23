@@ -12,6 +12,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
+import { JokerArt } from '@/components/shared/JokerArt';
 import { EditionTag, editionColor } from '@/components/shared/EditionTag';
 import { EDITION_TEXTS, es, JOKER_TEXTS } from '@/i18n/es';
 import { colors, layout, motion, radii, spacing } from '@/theme/tokens';
@@ -20,6 +21,8 @@ import { Text } from '@/ui/primitives';
 const SLOT_GAP = spacing.sm;
 /** Below this a joker cannot be tapped or read: more slots than this fit are not shrunk further. */
 const MIN_SLOT_WIDTH = 30;
+/** With two lines of name and one of effect this fills the slot height. */
+const ART_SIZE = 32;
 
 /**
  * Width of each slot so `count` slots fit in `available` px (the window minus the screen padding):
@@ -201,6 +204,7 @@ function JokerSlot({ joker, index, count, width, pulseKey, label, onPress, onMov
             </View>
           ) : null}
           <View style={styles.slotFrame} pointerEvents="none" />
+          <JokerArt jokerId={joker.jokerId} size={Math.min(ART_SIZE, width - 2 * spacing.xs)} />
           <Text
             variant="caption"
             center
@@ -220,6 +224,7 @@ function JokerSlot({ joker, index, count, width, pulseKey, label, onPress, onMov
             adjustsFontSizeToFit
             minimumFontScale={0.65}
             maxFontSizeMultiplier={layout.fixedBoxFontScale}
+            style={styles.short}
           >
             {text.short}
           </Text>
@@ -265,7 +270,8 @@ const styles = StyleSheet.create({
     borderRadius: radii.md - 3,
     opacity: 0.6,
   },
-  name: { fontSize: 12, lineHeight: 14 },
+  name: { fontSize: 11, lineHeight: 12 },
+  short: { lineHeight: 15 },
   edition: { position: 'absolute', top: -9, left: -2, zIndex: 2 },
   badge: {
     position: 'absolute',

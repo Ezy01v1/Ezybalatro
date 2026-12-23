@@ -8,6 +8,7 @@ import type {
   JokerDefinition,
   RunContent,
   PackDefinition,
+  TagDefinition,
   VoucherDefinition,
 } from './types';
 import { HAND_CATEGORIES, type HandCategory } from '../hands/hand-category';
@@ -143,14 +144,14 @@ export const JOKERS: readonly JokerDefinition[] = [
   },
   // "Mano Firme": +2 mult for each card left in hand.
   { id: 'steady_hand', rarity: 'common', cost: 5, onCardHeld: () => ({ mult: 2 }) },
-  // "Descarte Sabio": gains +4 chips for every card discarded; adds them to each hand.
+  // "Descarte Sabio": gains +3 chips for every card discarded; adds them to each hand.
   {
     id: 'wise_discard',
     rarity: 'uncommon',
     cost: 6,
     initialState: { chips: 0 },
     onDiscard: (self, ctx) => ({
-      state: { chips: (self.state.chips ?? 0) + 4 * ctx.discarded.length },
+      state: { chips: (self.state.chips ?? 0) + 3 * ctx.discarded.length },
     }),
     onHandScored: (self) =>
       (self.state.chips ?? 0) > 0 ? { chips: self.state.chips ?? 0 } : undefined,
@@ -309,13 +310,13 @@ export const JOKERS: readonly JokerDefinition[] = [
     cost: 6,
     onBlindStart: (_self, ctx) => (ctx.blind === 'boss' ? { discards: 1 } : undefined),
   },
-  // "Conjunto": ×(1 + 0.2 for each other joker), when you own at least 2.
+  // "Conjunto": ×(1 + 0.15 for each other joker), when you own at least 2.
   {
     id: 'ensemble',
     rarity: 'uncommon',
     cost: 7,
     onHandScored: (_self, ctx) =>
-      ctx.jokerCount >= 2 ? { xMult: 1 + 0.2 * (ctx.jokerCount - 1) } : undefined,
+      ctx.jokerCount >= 2 ? { xMult: 1 + 0.15 * (ctx.jokerCount - 1) } : undefined,
   },
   // "Erudito": ×(1 + 0.1 for each level of the hand above 1).
   {
@@ -537,16 +538,22 @@ export const BOSSES: readonly BossDefinition[] = [
   { id: 'gag', tier: 'regular', maxCardsPlayed: 3 },
   // "El Cobrador": every hand you play costs $1.
   { id: 'collector', tier: 'regular', handCost: 1 },
-  // "El Soberano" (final): face cards and aces do not score, one card less in hand, target ×1.2.
+  // "El Soberano" (final): face cards and aces do not score, one card less in hand.
   {
     id: 'sovereign',
     tier: 'final',
     debuffRanks: [11, 12, 13, 14],
     handSizeDelta: -1,
+  },
+  // "El Avaro" (final): every hand costs $2, at most 4 cards per play, one hand less, target ×1.2.
+  {
+    id: 'miser',
+    tier: 'final',
+    handCost: 2,
+    maxCardsPlayed: 4,
+    handsDelta: -1,
     targetMultiplier: 1.2,
   },
-  // "El Avaro" (final): every hand costs $2, at most 4 cards per play, one hand less.
-  { id: 'miser', tier: 'final', handCost: 2, maxCardsPlayed: 4, handsDelta: -1 },
 ];
 
 /**
@@ -578,6 +585,28 @@ export const VOUCHERS: readonly VoucherDefinition[] = [
   { id: 'interest_cap', cost: 8, modifiers: [{ key: 'interestCap', delta: 1 }] },
 ];
 
+/** The 9 tags: the prize for skipping a small or big blind. Comments: es-419 name. */
+export const TAGS: readonly TagDefinition[] = [
+  // "Adelanto": +$10 now.
+  { id: 'advance', effect: { op: 'gainMoney', amount: 10 } },
+  // "Clase Magistral": your most played hand goes up 2 levels now.
+  { id: 'masterclass', effect: { op: 'levelUpMostPlayed', levels: 2 } },
+  // "Vitrina Abierta": 3 free rerolls in the next shop.
+  { id: 'open_display', effect: { op: 'freeRerolls', count: 3 } },
+  // "Media Tarifa": half price on what the next shop opens with.
+  { id: 'half_fare', effect: { op: 'shopDiscount', percent: 50 } },
+  // "Sobre del Elenco": a free joker pack in the next shop.
+  { id: 'cast_envelope', effect: { op: 'freePack', packId: 'pack_joker' } },
+  // "Sobre del Taller": a free consumable pack in the next shop.
+  { id: 'workshop_envelope', effect: { op: 'freePack', packId: 'pack_consumable' } },
+  // "Sobre Sellado": a free card pack in the next shop.
+  { id: 'sealed_envelope', effect: { op: 'freePack', packId: 'pack_card' } },
+  // "Firma del Artista": a joker of the next shop comes with an edition, no surcharge.
+  { id: 'artist_signature', effect: { op: 'jokerEdition' } },
+  // "Segundo Aire": +1 hand and +1 discard on the next boss blind.
+  { id: 'second_wind', effect: { op: 'bossBoost', hands: 1, discards: 1 } },
+];
+
 export const DEFAULT_CONTENT: RunContent = {
   jokers: JOKERS,
   enhancements: ENHANCEMENTS,
@@ -586,5 +615,6 @@ export const DEFAULT_CONTENT: RunContent = {
   consumables: CONSUMABLES,
   packs: PACKS,
   vouchers: VOUCHERS,
+  tags: TAGS,
   handTypes: HAND_TYPES,
 };

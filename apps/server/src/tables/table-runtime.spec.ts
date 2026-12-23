@@ -177,17 +177,17 @@ describe('TableRuntime', () => {
       await join(h, 'p1');
       expect(h.runtime.snapshot('p0').turn).toBeNull();
       await h.scheduler.advance(betweenHandsMs);
-      expect(h.runtime.snapshot('p0').turn).toEqual({ seat: 0, endsInMs: turnTimeoutMs });
+      expect(h.runtime.snapshot('p0').turn).toEqual({ seat: 0, endsInMs: turnTimeoutMs, totalMs: turnTimeoutMs });
       await h.scheduler.advance(500);
-      expect(h.runtime.snapshot('p1').turn).toEqual({ seat: 0, endsInMs: turnTimeoutMs - 500 });
+      expect(h.runtime.snapshot('p1').turn).toEqual({ seat: 0, endsInMs: turnTimeoutMs - 500, totalMs: turnTimeoutMs });
       await h.runtime.act('p0', h.runtime.seq, { type: 'call' });
       const last = lastMessage(h, 'p0');
       if (last?.type !== 'update') throw new Error('expected update');
-      expect(last.update.turn).toEqual({ seat: 1, endsInMs: turnTimeoutMs });
+      expect(last.update.turn).toEqual({ seat: 1, endsInMs: turnTimeoutMs, totalMs: turnTimeoutMs });
       await h.scheduler.advance(700);
       await h.runtime.act('p1', h.runtime.seq, { type: 'check' });
       // Flop: heads-up the big blind (seat 1) acts first again; a new round restarts the clock.
-      expect(h.runtime.snapshot('p1').turn).toEqual({ seat: 1, endsInMs: turnTimeoutMs });
+      expect(h.runtime.snapshot('p1').turn).toEqual({ seat: 1, endsInMs: turnTimeoutMs, totalMs: turnTimeoutMs });
     });
   });
 

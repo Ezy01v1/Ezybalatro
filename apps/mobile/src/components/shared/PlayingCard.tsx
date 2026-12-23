@@ -34,6 +34,8 @@ export interface PlayingCardProps {
   debuffed?: boolean;
   /** Dimmed while scoring: played but not part of the hand. */
   dimmed?: boolean;
+  /** Part of the winning five at a table showdown: thick brass edge. */
+  winning?: boolean;
   /** Changes on every scoring step that involves this card: triggers a pulse. */
   pulseKey?: number;
   /** Position in the deal, for the staggered entrance. */
@@ -56,6 +58,7 @@ function PlayingCardComponent({
   selected = false,
   debuffed = false,
   dimmed = false,
+  winning = false,
   pulseKey = 0,
   dealIndex = 0,
   onPress,
@@ -112,10 +115,10 @@ function PlayingCardComponent({
         <Pressable
           testID={`card-${card.id}`}
           accessibilityRole="button"
-          accessibilityLabel={`${cardA11yLabel(card)}${debuffed ? `, ${es.game.debuffed}` : ''}`}
+          accessibilityLabel={`${cardA11yLabel(card)}${debuffed ? `, ${es.game.debuffed}` : ''}${winning ? `, ${es.table.winningCardA11y}` : ''}`}
           accessibilityState={{ selected }}
           onPress={onPress ? () => onPress(card.id) : undefined}
-          style={[styles.face, selected && styles.faceSelected]}
+          style={[styles.face, (selected || winning) && styles.faceSelected]}
         >
           <View style={styles.frame} pointerEvents="none" />
           <View style={styles.index} pointerEvents="none">

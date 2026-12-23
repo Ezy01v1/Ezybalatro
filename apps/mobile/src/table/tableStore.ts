@@ -131,7 +131,21 @@ export function createTableStore(client: TableClient, now: () => number = Date.n
         case 'update': {
           const current = get().update;
           const u = event.update;
-          if (current && current.tableId === u.tableId && u.seq <= current.seq) break;
+          const sameTable = current !== null && current.tableId === u.tableId;
+          if (sameTable && u.seq < current.seq) break;
+          // Same `seq`: the game did not move, but who is connected or the clock may have (and it is
+          // how a reconnection to a quiet table arrives). Its events were already played, and an
+          // action in flight is still waiting for its own update.
+          if (sameTable && u.seq === current.seq) {
+            clearConnectTimers();
+            set({
+              update: { ...u, events: [] },
+              prev: current,
+              turnReceivedAt: now(),
+              status: 'seated',
+            });
+            break;
+          }
           clearConnectTimers();
           set({
             update: u,

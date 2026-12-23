@@ -51,7 +51,7 @@ export function PriceButton({
             {es.shop.priceVerb}
           </Text>
           <Text variant="button" tone="primaryFg" center>
-            {`$${price}`}
+            {price === 0 ? es.shop.free : `$${price}`}
           </Text>
         </>
       )}

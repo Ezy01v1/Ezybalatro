@@ -67,6 +67,9 @@ export interface GameStore {
   skipPack(): void;
   reroll(): RunErrorCode | null;
   leaveShop(): void;
+  startBlind(): void;
+  /** Gives up the blind on offer. Returns the tag won, if any. */
+  skipBlind(): string | null;
   moveJoker(from: number, to: number): void;
   abandon(): void;
   dismissRoundSummary(): void;
@@ -279,8 +282,18 @@ export const useGame = create<GameStore>((set, get) => {
     },
 
     leaveShop() {
-      if (dispatch({ type: 'leaveShop' }).ok) set({ dealCount: get().dealCount + 1 });
+      dispatch({ type: 'leaveShop' });
+    },
+
+    startBlind() {
+      if (dispatch({ type: 'startBlind' }).ok) set({ dealCount: get().dealCount + 1 });
       resort();
+    },
+
+    skipBlind() {
+      const result = dispatch({ type: 'skipBlind' });
+      const skipped = result.ok ? result.events.find((e) => e.type === 'blindSkipped') : undefined;
+      return skipped?.type === 'blindSkipped' ? skipped.tagId : null;
     },
 
     moveJoker(from, to) {

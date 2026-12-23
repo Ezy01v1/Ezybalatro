@@ -53,7 +53,11 @@ describe('TableRuntime timers', () => {
 
       // Heads-up the big blind acts first on the flop: same seat, fresh clock.
       expect(h.runtime.snapshot('p1').view.hand?.street).toBe('flop');
-      expect(h.runtime.snapshot('p1').turn).toEqual({ seat: 1, endsInMs: turnTimeoutMs });
+      expect(h.runtime.snapshot('p1').turn).toEqual({
+        seat: 1,
+        endsInMs: turnTimeoutMs,
+        totalMs: turnTimeoutMs,
+      });
       expect((await h.runtime.act('p1', h.runtime.seq, { type: 'bet', amount: 20 })).ok).toBe(true);
 
       // p0 faces a bet: folds.
@@ -94,20 +98,40 @@ describe('TableRuntime timers', () => {
     it('turn.endsInMs counts down with the scheduler', async () => {
       const h = makeRuntime();
       await headsUpHand(h);
-      expect(h.runtime.snapshot('p0').turn).toEqual({ seat: 0, endsInMs: turnTimeoutMs });
+      expect(h.runtime.snapshot('p0').turn).toEqual({
+        seat: 0,
+        endsInMs: turnTimeoutMs,
+        totalMs: turnTimeoutMs,
+      });
       await h.scheduler.advance(5_000);
-      expect(h.runtime.snapshot('p1').turn).toEqual({ seat: 0, endsInMs: turnTimeoutMs - 5_000 });
+      expect(h.runtime.snapshot('p1').turn).toEqual({
+        seat: 0,
+        endsInMs: turnTimeoutMs - 5_000,
+        totalMs: turnTimeoutMs,
+      });
       await h.scheduler.advance(turnTimeoutMs - 5_000 - 1);
-      expect(h.runtime.snapshot('p1').turn).toEqual({ seat: 0, endsInMs: 1 });
+      expect(h.runtime.snapshot('p1').turn).toEqual({
+        seat: 0,
+        endsInMs: 1,
+        totalMs: turnTimeoutMs,
+      });
 
       // Acting at the last millisecond cancels p0's timer and gives p1 a full clock.
       expect((await h.runtime.act('p0', h.runtime.seq, { type: 'call' })).ok).toBe(true);
-      expect(h.runtime.snapshot('p1').turn).toEqual({ seat: 1, endsInMs: turnTimeoutMs });
+      expect(h.runtime.snapshot('p1').turn).toEqual({
+        seat: 1,
+        endsInMs: turnTimeoutMs,
+        totalMs: turnTimeoutMs,
+      });
       await h.scheduler.advance(1);
       expect(autoActs(h)).toHaveLength(0);
       await h.scheduler.advance(turnTimeoutMs - 2);
       expect(autoActs(h)).toHaveLength(0);
-      expect(h.runtime.snapshot('p1').turn).toEqual({ seat: 1, endsInMs: 1 });
+      expect(h.runtime.snapshot('p1').turn).toEqual({
+        seat: 1,
+        endsInMs: 1,
+        totalMs: turnTimeoutMs,
+      });
       await h.scheduler.advance(1);
       expect(autoActs(h)).toHaveLength(1);
 
@@ -116,6 +140,7 @@ describe('TableRuntime timers', () => {
       expect(last.type === 'update' && last.update.turn).toEqual({
         seat: 1,
         endsInMs: turnTimeoutMs,
+        totalMs: turnTimeoutMs,
       });
     });
 
@@ -126,7 +151,11 @@ describe('TableRuntime timers', () => {
       await h.scheduler.advance(turnTimeoutMs); // p0's timer fires and queues behind the call
       expect((await call).ok).toBe(true);
       expect(autoActs(h)).toHaveLength(0);
-      expect(h.runtime.snapshot('p1').turn).toEqual({ seat: 1, endsInMs: turnTimeoutMs });
+      expect(h.runtime.snapshot('p1').turn).toEqual({
+        seat: 1,
+        endsInMs: turnTimeoutMs,
+        totalMs: turnTimeoutMs,
+      });
       expect(h.logger.error).not.toHaveBeenCalled();
     });
 
@@ -182,6 +211,47 @@ describe('TableRuntime timers', () => {
       expect(ofType(eventsOf(h, 'p0'), 'playerSatOut')).toHaveLength(1);
       expect(h.logger.warn).not.toHaveBeenCalled();
       expect(h.logger.error).not.toHaveBeenCalled();
+    });
+
+    it('tells the table who is disconnected without moving seq', async () => {
+      const h = makeRuntime();
+      await headsUpHand(h);
+      const seq = h.runtime.seq;
+      const last = () => {
+        const m = h.messages.get('p0')!.at(-1)!;
+        if (m.type !== 'update') throw new Error('expected an update');
+        return m.update;
+      };
+      expect(last().disconnected).toEqual([]);
+
+      h.runtime.disconnected('p1');
+      expect(last()).toMatchObject({ seq, events: [], disconnected: [1] });
+      const count = h.messages.get('p0')!.length;
+      h.runtime.disconnected('p1'); // already known: nothing sent
+      expect(h.messages.get('p0')).toHaveLength(count);
+      // An action decided before the drop is still valid.
+      expect((await h.runtime.act('p0', seq, { type: 'call' })).ok).toBe(true);
+
+      h.runtime.reconnected('p1');
+      expect(last()).toMatchObject({ events: [], disconnected: [] });
+      const back = h.messages.get('p0')!.length;
+      h.runtime.reconnected('p1');
+      expect(h.messages.get('p0')).toHaveLength(back);
+    });
+
+    it('stays disconnected after the grace, until the seat is freed', async () => {
+      const h = makeRuntime();
+      await join(h, 'p0');
+      await join(h, 'p1');
+      await h.runtime.sitOut('p0');
+      h.runtime.disconnected('p1');
+      await h.scheduler.advance(disconnectGraceMs);
+      expect(statusOf(h.runtime, 'p1')).toBe('sitting_out');
+      expect(h.runtime.snapshot('p0').disconnected).toEqual([1]);
+      await h.runtime.leave('p1');
+      expect(h.runtime.snapshot('p0').disconnected).toEqual([]);
+      await join(h, 'p1');
+      expect(h.runtime.snapshot('p0').disconnected).toEqual([]);
     });
 
     it('a player who leaves loses the grace timer', async () => {

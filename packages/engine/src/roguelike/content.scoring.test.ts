@@ -199,9 +199,9 @@ describe('new jokers that read the context (5d)', () => {
     expect(lift('rising_tide', [], FLUSH, { ante: 1 }).mult).toBe(2);
   });
 
-  it('ensemble: ×(1 + 0.2 per other joker), nothing when alone', () => {
+  it('ensemble: ×(1 + 0.15 per other joker), nothing when alone', () => {
     expect(lift('ensemble', [], FLUSH).ratio).toBe(1);
-    expect(lift('ensemble', ['ember', 'ember'], FLUSH).ratio).toBeCloseTo(1.4, 10);
+    expect(lift('ensemble', ['ember', 'ember'], FLUSH).ratio).toBeCloseTo(1.3, 10);
   });
 
   it('level_scholar: ×(1 + 0.1 per level above 1)', () => {
