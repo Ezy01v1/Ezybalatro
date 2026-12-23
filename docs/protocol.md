@@ -67,15 +67,17 @@ interface TableUpdate {
   seq: number;
   events: HoldemEvent[];                      // lo ocurrido desde el update anterior
   view: TableView;                            // vista completa de ESTE jugador
-  turn: { seat: number; endsInMs: number } | null;
+  turn: { seat: number; endsInMs: number; totalMs?: number } | null;
   names: Record<string, string>;              // playerId → nombre visible
+  disconnected?: number[];                    // asientos sin conexión abierta
 }
 ```
 
 Se emite a cada usuario por separado, con su propia `viewFor`. Es la vista completa, no un diff: si se pierde un mensaje, el siguiente corrige. Tras reconectar, el snapshot llega con `events: []`.
 
 - `names` trae el nombre visible de cada jugador sentado: el apodo actual del perfil para humanos (un cambio por `PATCH /v1/me` aparece desde el siguiente update) y el nombre sin el prefijo `bot:` para bots. Un humano cuyo apodo el servidor aún no conoce no aparece.
-- `turn.endsInMs` es **relativo al momento en que llegó el update** (no depende del reloj del teléfono). El cliente cuenta desde que lo recibe.
+- `turn.endsInMs` es **relativo al momento en que llegó el update** (no depende del reloj del teléfono). El cliente cuenta desde que lo recibe. `turn.totalMs` es la duración completa del turno (`TURN_TIMEOUT_MS`), para dibujar la barra; si falta (servidor anterior a la 4d) el cliente asume 20 s.
+- `disconnected` lista los asientos cuyo jugador no tiene conexión abierta, también después de vencer la gracia y hasta que vuelva o se libere el asiento. Cuando alguien se desconecta o vuelve, el servidor envía un `table:update` con **el mismo `seq`** y `events: []`: el juego no cambió, así que una acción en vuelo sigue siendo válida. Si falta (servidor anterior), el cliente no marca a nadie.
 - `view.legal` es no nulo solo cuando es tu turno e incluye los montos permitidos:
 
 ```json
@@ -100,8 +102,9 @@ Se emite a cada usuario por separado, con su propia `viewFor`. Es la vista compl
       "awards": [], "showdown": [], "mucked": []
     }
   },
-  "turn": { "seat": 0, "endsInMs": 18400 },
-  "names": { "dev:ana": "ana", "bot:Tano": "Tano" }
+  "turn": { "seat": 0, "endsInMs": 18400, "totalMs": 20000 },
+  "names": { "dev:ana": "ana", "bot:Tano": "Tano" },
+  "disconnected": []
 }
 ```
 
@@ -140,6 +143,8 @@ Se responde por ack con `{ "type": "pong", "serverTime": 1790000000000 }` (neces
 Cada mesa tiene un contador `seq` que sube con cada cambio aplicado. `table:act` cita el `seq` del update sobre el que el jugador decidió; si no es el actual, el ack es `STALE_SEQ` y no cambia nada. Así se descartan los duplicados (un reintento llega con un `seq` viejo) y las acciones sobre vistas desactualizadas. Ante `STALE_SEQ`, espera el siguiente `table:update` (o usa `table:sync`) y decide de nuevo.
 
 **Los clientes deben indexar por `tableId`.** Un usuario que salió a mitad de mano y se volvió a sentar puede recibir `table:update` de dos mesas distintas hasta que la mano vieja se liquida. Cada mesa tiene su propio `seq`: guarda el último update por `tableId`, actúa sobre la mesa del último `quickSeat` y usa el `seq` de **esa** mesa.
+
+Un update con el **mismo** `seq` que el actual no trae jugadas nuevas, pero sí puede traer conexiones, reloj o el estado tras reconectar: el cliente lo adopta sin repetir eventos. Uno con `seq` menor se descarta.
 
 ## 5. Códigos de error
 

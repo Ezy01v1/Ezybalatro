@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Generates the placeholder sound effects as small WAV files (22.05 kHz, mono, 16-bit).
- * They are synthesized here from simple tones and noise, so they are original work released
+ * Generates the sound effects as small WAV files (44.1 kHz, mono, 16-bit).
+ * They are synthesized here from struck modes and filtered noise, so they are original work released
  * under CC0 (see assets/sfx/LICENSE.md). Re-run after changing a recipe:
  *   node apps/mobile/scripts/generate-sfx.mjs
  */
@@ -9,7 +9,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const RATE = 22050;
+const RATE = 44100;
 const outDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'assets', 'sfx');
 mkdirSync(outDir, { recursive: true });
 
@@ -20,37 +20,91 @@ const noise = () => {
   return noiseState / 0x3fffffff - 1;
 };
 
-/** A note: frequency glide from `f0` to `f1`, exponential decay, optional square-ish timbre. */
-function tone({ f0, f1 = f0, ms, gain = 0.5, decay = 6, harmonics = 0, start = 0 }) {
-  return { kind: 'tone', f0, f1, ms, gain, decay, harmonics, start };
-}
-function burst({ ms, gain = 0.3, decay = 18, start = 0 }) {
-  return { kind: 'noise', ms, gain, decay, start };
+// ---------------------------------------------------------------- voices
+// Every voice adds itself to `out` from `start` (ms). Decays are the time (ms) to fall by 60 dB.
+
+/** Struck object: a few sine modes, each with its own decay (wood, clay, glass, metal). */
+function strike({ f, modes, start = 0, gain = 1, glide = 1 }) {
+  return (out) => {
+    const from = Math.floor((start / 1000) * RATE);
+    for (const [ratio, level, decay] of modes) {
+      const n = Math.floor((decay / 1000) * RATE);
+      let phase = 0;
+      for (let i = 0; i < n && from + i < out.length; i++) {
+        const t = i / n;
+        phase += (2 * Math.PI * f * ratio * (1 + (glide - 1) * t)) / RATE;
+        const attack = Math.min(1, i / (RATE * 0.0012));
+        out[from + i] += Math.sin(phase) * attack * Math.exp(-6.9 * t) * level * gain;
+      }
+    }
+  };
 }
 
-function render(parts) {
-  const totalMs = Math.max(...parts.map((p) => p.start + p.ms));
-  const samples = new Float32Array(Math.ceil((totalMs / 1000) * RATE));
-  for (const p of parts) {
-    const offset = Math.floor((p.start / 1000) * RATE);
-    const length = Math.floor((p.ms / 1000) * RATE);
-    let phase = 0;
-    for (let i = 0; i < length; i++) {
-      const t = i / length;
-      const envelope = Math.min(1, i / (RATE * 0.003)) * Math.exp(-p.decay * t);
-      let value;
-      if (p.kind === 'noise') {
-        value = noise();
-      } else {
-        const freq = p.f0 + (p.f1 - p.f0) * t;
-        phase += (2 * Math.PI * freq) / RATE;
-        value = Math.sin(phase);
-        for (let h = 1; h <= p.harmonics; h++) value += Math.sin(phase * (2 * h + 1)) / (2 * h + 1);
-      }
-      samples[offset + i] += value * envelope * p.gain;
+/** Friction and air: noise through a band-pass that can sweep from `f0` to `f1`. */
+function brush({ f0, f1 = f0, q = 1.2, ms, start = 0, gain = 1, attack = 2 }) {
+  return (out) => {
+    const from = Math.floor((start / 1000) * RATE);
+    const n = Math.floor((ms / 1000) * RATE);
+    let low = 0;
+    let band = 0;
+    for (let i = 0; i < n && from + i < out.length; i++) {
+      const t = i / n;
+      // Chamberlin state-variable filter.
+      const cut = 2 * Math.sin((Math.PI * (f0 + (f1 - f0) * t)) / RATE);
+      low += cut * band;
+      band += cut * (noise() - low - band / q);
+      const envelope = Math.min(1, i / ((attack / 1000) * RATE)) * Math.exp(-6.9 * t);
+      out[from + i] += band * envelope * gain;
     }
+  };
+}
+
+const MARIMBA = [
+  [1, 1, 420],
+  [3.93, 0.28, 130],
+  [9.2, 0.1, 50],
+];
+const BELL = [
+  [1, 1, 620],
+  [2.01, 0.35, 420],
+  [3.01, 0.2, 260],
+  [5.43, 0.1, 120],
+];
+const CLAY = [
+  [1, 1, 45],
+  [1.47, 0.7, 34],
+  [2.09, 0.5, 26],
+  [0.31, 0.5, 40],
+];
+const METAL = [
+  [1, 1, 340],
+  [1.52, 0.7, 280],
+  [2.33, 0.5, 200],
+  [3.17, 0.3, 120],
+];
+const WOOD = [
+  [1, 1, 90],
+  [2.4, 0.5, 45],
+  [4.1, 0.25, 25],
+];
+const notes = (freqs, step, voice) => freqs.map((f, i) => strike({ f, start: i * step, ...voice }));
+
+/** Mixes the voices, adds a touch of room, fades the tail out and sets the peak level. */
+function render({ ms, voices, room = 0.12, peak = 0.6 }) {
+  const samples = new Float32Array(Math.ceil((ms / 1000) * RATE));
+  for (const voice of voices) voice(samples);
+  for (const [delayMs, level] of [
+    [23, room],
+    [37, room * 0.7],
+    [53, room * 0.45],
+  ]) {
+    const d = Math.floor((delayMs / 1000) * RATE);
+    for (let i = d; i < samples.length; i++) samples[i] += samples[i - d] * level;
   }
-  return samples;
+  const fade = Math.floor(RATE * 0.012);
+  for (let i = 0; i < fade; i++) samples[samples.length - 1 - i] *= i / fade;
+  const max = samples.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+  return samples.map((v) => (v / max) * peak);
 }
 
 function wav(samples) {
@@ -76,38 +130,91 @@ function wav(samples) {
 }
 
 const recipes = {
-  select: [tone({ f0: 1320, ms: 45, gain: 0.35, decay: 9 })],
-  deal: [burst({ ms: 60, gain: 0.25, decay: 22 }), tone({ f0: 300, f1: 180, ms: 60, gain: 0.15 })],
-  play: [
-    burst({ ms: 140, gain: 0.18, decay: 8 }),
-    tone({ f0: 260, f1: 520, ms: 140, gain: 0.2, decay: 4 }),
-  ],
-  chips: [tone({ f0: 880, ms: 70, gain: 0.3, decay: 10, harmonics: 1 })],
-  mult: [tone({ f0: 660, ms: 90, gain: 0.3, decay: 8, harmonics: 2 })],
-  joker: [
-    tone({ f0: 784, ms: 80, gain: 0.3, decay: 7, harmonics: 1 }),
-    tone({ f0: 1175, ms: 120, gain: 0.3, decay: 6, harmonics: 1, start: 70 }),
-  ],
-  win: [523, 659, 784, 1047].map((f, i) =>
-    tone({ f0: f, ms: 220, gain: 0.28, decay: 4, harmonics: 1, start: i * 90 }),
-  ),
-  lose: [440, 370, 311].map((f, i) =>
-    tone({ f0: f, f1: f * 0.97, ms: 260, gain: 0.28, decay: 3, start: i * 160 }),
-  ),
-  coin: [
-    tone({ f0: 1568, ms: 60, gain: 0.25, decay: 8 }),
-    tone({ f0: 2093, ms: 140, gain: 0.25, decay: 6, start: 50 }),
-  ],
-  // Table mode: a community card turning over, "your turn" chime, and a knock for check.
-  flip: [burst({ ms: 70, gain: 0.2, decay: 14 }), tone({ f0: 520, f1: 760, ms: 70, gain: 0.12 })],
-  turn: [
-    tone({ f0: 659, ms: 90, gain: 0.28, decay: 7, harmonics: 1 }),
-    tone({ f0: 880, ms: 140, gain: 0.28, decay: 6, harmonics: 1, start: 80 }),
-  ],
-  check: [tone({ f0: 180, f1: 120, ms: 80, gain: 0.4, decay: 9 }), burst({ ms: 25, gain: 0.15 })],
+  // Fingertip on a card.
+  select: {
+    ms: 70,
+    peak: 0.35,
+    voices: [strike({ f: 1150, modes: WOOD, gain: 0.6 }), brush({ f0: 4200, ms: 25, gain: 0.5 })],
+  },
+  // A card sliding off the deck and landing.
+  deal: {
+    ms: 170,
+    peak: 0.45,
+    voices: [
+      brush({ f0: 2200, f1: 5200, ms: 90, attack: 25, gain: 1.2 }),
+      brush({ f0: 1500, ms: 45, start: 85, gain: 1.4 }),
+      strike({ f: 190, modes: WOOD, start: 85, gain: 0.35 }),
+    ],
+  },
+  // Several cards put down on felt.
+  play: {
+    ms: 300,
+    peak: 0.55,
+    voices: [
+      ...[0, 45, 90].map((start) => brush({ f0: 2600, f1: 1700, ms: 60, start, attack: 8 })),
+      strike({ f: 130, modes: WOOD, start: 120, gain: 0.9, glide: 0.8 }),
+      brush({ f0: 900, ms: 70, start: 120, gain: 1.2 }),
+    ],
+  },
+  // Clay chips clicking together.
+  chips: {
+    ms: 150,
+    peak: 0.5,
+    voices: [
+      strike({ f: 3100, modes: CLAY }),
+      strike({ f: 3550, modes: CLAY, start: 38, gain: 0.75 }),
+      strike({ f: 2850, modes: CLAY, start: 66, gain: 0.5 }),
+    ],
+  },
+  mult: { ms: 380, voices: [strike({ f: 659, modes: MARIMBA })] },
+  joker: { ms: 560, voices: notes([784, 1175], 75, { modes: BELL }) },
+  win: {
+    ms: 1300,
+    room: 0.2,
+    peak: 0.65,
+    voices: [
+      ...notes([523, 659, 784, 1047], 95, { modes: MARIMBA }),
+      ...[523, 784, 1047, 1319].map((f) => strike({ f, modes: BELL, start: 400, gain: 0.5 })),
+    ],
+  },
+  lose: {
+    ms: 1100,
+    room: 0.2,
+    peak: 0.55,
+    voices: [
+      ...notes([392, 330, 262], 200, { modes: MARIMBA }),
+      strike({ f: 98, modes: MARIMBA, start: 400, gain: 0.8, glide: 0.94 }),
+    ],
+  },
+  coin: {
+    ms: 460,
+    peak: 0.5,
+    voices: [
+      strike({ f: 2350, modes: METAL, gain: 0.7 }),
+      strike({ f: 3140, modes: METAL, start: 70 }),
+    ],
+  },
+  // Table mode: a community card turning over, "your turn" chime, and a double knock for check.
+  flip: {
+    ms: 150,
+    peak: 0.45,
+    voices: [
+      brush({ f0: 1800, f1: 4800, ms: 60, attack: 15 }),
+      brush({ f0: 2300, ms: 40, start: 60, gain: 1.6 }),
+    ],
+  },
+  turn: { ms: 720, voices: notes([659, 880], 110, { modes: BELL }) },
+  check: {
+    ms: 280,
+    peak: 0.6,
+    voices: [
+      strike({ f: 210, modes: WOOD, glide: 0.85 }),
+      strike({ f: 200, modes: WOOD, start: 120, gain: 0.85, glide: 0.85 }),
+    ],
+  },
 };
 
-for (const [name, parts] of Object.entries(recipes)) {
-  writeFileSync(join(outDir, `${name}.wav`), wav(render(parts)));
+for (const [name, recipe] of Object.entries(recipes)) {
+  writeFileSync(join(outDir, `${name}.wav`), wav(render(recipe)));
   console.log(`assets/sfx/${name}.wav`);
 }

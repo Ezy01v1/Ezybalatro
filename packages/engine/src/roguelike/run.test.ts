@@ -46,6 +46,13 @@ function act(
   return result;
 }
 
+/** Leaves the shop and plays the blind on offer. */
+function nextBlind(state: RunState, content?: RunContent) {
+  const chosen = act(state, { type: 'leaveShop' }, content);
+  const started = act(chosen.state, { type: 'startBlind' }, content);
+  return { state: started.state, events: [...chosen.events, ...started.events] };
+}
+
 const errorOf = (state: RunState, action: RunAction) => {
   const result = runReducer(state, action);
   if (result.ok) throw new Error('Expected the action to be rejected');
@@ -224,7 +231,7 @@ describe('rounds, rewards and shop', () => {
     expect(state.money).toBe(before + Math.floor(soldCost / 2));
     expect(errorOf(state, { type: 'sellJoker', instanceId: 'j2' })).toBe('INVALID_JOKER');
 
-    state = act(state, { type: 'leaveShop' }).state;
+    state = nextBlind(state).state;
     expect([state.phase, state.blind, state.target, state.handsLeft]).toEqual([
       'blind',
       'big',
@@ -316,7 +323,7 @@ describe('rounds, rewards and shop', () => {
       content,
     ).state;
     state = act(state, { type: 'buy', offerIndex: 0 }, content).state; // the only joker in the pool
-    state = act(state, { type: 'leaveShop' }, content).state;
+    state = nextBlind(state, content).state;
     const before = state.money;
     const { events } = playFirst(state, 1, content);
     expect(events).toContainEqual({
@@ -351,7 +358,7 @@ describe('rounds, rewards and shop', () => {
     const content: RunContent = { ...DEFAULT_CONTENT, jokers: [custom] };
     let state = playFirst(createRun('hooks', EASY, content).state, 1, content).state;
     state = act(state, { type: 'buy', offerIndex: 0 }, content).state;
-    state = act(state, { type: 'leaveShop' }, content).state;
+    state = nextBlind(state, content).state;
     const money = state.money;
     state = act(
       state,
@@ -377,7 +384,7 @@ describe('progression', () => {
     while (state.status === 'in_progress') {
       seen.push(`${state.ante}-${state.blind}`);
       state = playFirst(state).state;
-      if (state.phase === 'shop') state = act(state, { type: 'leaveShop' }).state;
+      if (state.phase === 'shop') state = nextBlind(state).state;
     }
     expect(state.status).toBe('won');
     expect(seen).toHaveLength(24);
@@ -392,7 +399,7 @@ describe('progression', () => {
     let state = createRun('boss', EASY, content).state;
     for (let i = 0; i < 2; i++) {
       state = playFirst(state, 1, content).state;
-      state = act(state, { type: 'leaveShop' }, content).state;
+      state = nextBlind(state, content).state;
     }
     expect([state.blind, state.bossId, state.handsLeft, state.discardsLeft]).toEqual([
       'boss',
@@ -404,10 +411,8 @@ describe('progression', () => {
 
   it('buying in the shop does not change the cards dealt next (independent PRNG streams)', () => {
     const atShop = playFirst(createRun('streams', { ...EASY, startingMoney: 50 }).state).state;
-    const bought = act(act(atShop, { type: 'buy', offerIndex: 0 }).state, {
-      type: 'leaveShop',
-    }).state;
-    const skipped = act(atShop, { type: 'leaveShop' }).state;
+    const bought = nextBlind(act(atShop, { type: 'buy', offerIndex: 0 }).state).state;
+    const skipped = nextBlind(atShop).state;
     expect(bought.hand).toEqual(skipped.hand);
     expect(bought.drawPile).toEqual(skipped.drawPile);
   });
@@ -429,7 +434,7 @@ describe('MVP content and shop', () => {
     );
     state = act(first.state, { type: 'reroll' }).state;
     expect([state.money, state.rerollCost]).toEqual([money - 3 - 4, 5]);
-    state = act(state, { type: 'leaveShop' }).state;
+    state = nextBlind(state).state;
     state = playFirst(state).state;
     expect(state.rerollCost).toBe(3);
     const broke = { ...state, money: 2 };
@@ -470,7 +475,7 @@ describe('MVP content and shop', () => {
       let state = createRun('boss', EASY, content).state;
       for (let i = 0; i < 2; i++) {
         state = playFirst(state, 1, content).state;
-        state = act(state, { type: 'leaveShop' }, content).state;
+        state = nextBlind(state, content).state;
       }
       return { state, content };
     };
@@ -490,7 +495,7 @@ describe('MVP content and shop', () => {
 
   it('saved states carry the schema version', () => {
     expect(createRun('v').state.version).toBe(RUN_STATE_VERSION);
-    expect(RUN_STATE_VERSION).toBe(5);
+    expect(RUN_STATE_VERSION).toBe(6);
   });
 
   it('starts with an empty inventory and counters at 1', () => {
@@ -787,7 +792,7 @@ describe('applying and selling consumables', () => {
       const id = base.hand[0]!.id;
       const afterScrap = act(base, use('c1', id)).state;
       const shop = playFirst(afterScrap).state;
-      const next = act(shop, { type: 'leaveShop' }).state;
+      const next = nextBlind(shop).state;
       expect(next.hand.length + next.drawPile.length).toBe(51);
       expect(everywhere(next).some((c) => c.id === id)).toBe(false);
     });
@@ -875,7 +880,7 @@ describe('applying and selling consumables', () => {
       const { state: shop, events } = act(afterTwin, { type: 'play', cardIds: ['x1'] });
       expect(events.find((e) => e.type === 'handScored')).toMatchObject({ playedIds: ['x1'] });
       expect(shop.phase).toBe('shop');
-      const next = act(shop, { type: 'leaveShop' }).state;
+      const next = nextBlind(shop).state;
       expect(next.hand.length + next.drawPile.length).toBe(53);
       expect(next.hand).toHaveLength(next.handSize);
       expect(hasUniqueIds(piles(next))).toBe(true);
@@ -959,6 +964,7 @@ describe('save/load with card-changing consumables', () => {
       'twin',
     ]);
     state = step(state, { type: 'leaveShop' });
+    state = step(state, { type: 'startBlind' });
 
     const instanceOf = (id: string) =>
       state.consumables.find((c) => c.consumableId === id)!.instanceId;
@@ -1074,10 +1080,10 @@ describe('packs and vouchers in the shop', () => {
     ]);
   });
 
-  it('starts with no vouchers, no open pack and a pack stream, in state version 5', () => {
+  it('starts with no vouchers, no open pack and a pack stream, in state version 6', () => {
     const { state } = createRun('x');
-    expect(RUN_STATE_VERSION).toBe(5);
-    expect([state.version, state.vouchers, state.openPack]).toEqual([5, [], null]);
+    expect(RUN_STATE_VERSION).toBe(6);
+    expect([state.version, state.vouchers, state.openPack]).toEqual([6, [], null]);
     expect(state.rng.pack).toBeDefined();
   });
 });
@@ -1124,7 +1130,7 @@ describe('vouchers', () => {
       const bought = buyVoucher(state, content).state;
       expect(bought.config[key]).toBe(DEFAULT_RUN_CONFIG[key] + 1);
       expect(bought[left]).toBe(state[left]);
-      const next = act(bought, { type: 'leaveShop' }, content).state;
+      const next = nextBlind(bought, content).state;
       expect(next[left]).toBe(DEFAULT_RUN_CONFIG[key] + 1);
     }
   });
@@ -1151,7 +1157,7 @@ describe('vouchers', () => {
     const interestAfterNextWin = (id: string | null) => {
       const { state, content } = shopWith(id ?? 'extra_hand');
       const ready = id ? buyVoucher(state, content).state : state;
-      const playing = act(ready, { type: 'leaveShop' }, content).state;
+      const playing = nextBlind(ready, content).state;
       const won = playFirst(playing, 1, content);
       const paid = won.events.find((e) => e.type === 'roundWon');
       return paid?.type === 'roundWon' ? paid.interest : -1;
@@ -1190,6 +1196,7 @@ describe('vouchers', () => {
       { type: 'play', cardIds: [first] },
       { type: 'buy', offerIndex: VOUCHER_INDEX },
       { type: 'leaveShop' },
+      { type: 'startBlind' },
     ];
     const replayed = replayRun({ seed: 'vouchers', config, actions }, content).state;
     expect(replayed.config.hands).toBe(DEFAULT_RUN_CONFIG.hands + 1);
@@ -1200,7 +1207,7 @@ describe('vouchers', () => {
   it('never offers a bought voucher again', () => {
     const { state, content } = shopWith('extra_hand');
     const bought = buyVoucher(state, content).state;
-    const next = playFirst(act(bought, { type: 'leaveShop' }, content).state, 1, content).state;
+    const next = playFirst(nextBlind(bought, content).state, 1, content).state;
     expect(next.phase).toBe('shop');
     expect(next.shop.some((o) => o.kind === 'voucher')).toBe(false);
   });
@@ -1442,6 +1449,7 @@ describe('packs', () => {
       { type: 'buy', offerIndex: PACK_INDEX },
       pick(1),
       { type: 'leaveShop' },
+      { type: 'startBlind' },
     ];
     const once = replayRun({ seed: 'packs', config, actions }, content).state;
     const again = replayRun({ seed: 'packs', config, actions }, content).state;
@@ -1526,8 +1534,8 @@ describe('score stream', () => {
     expect(replayed.state).toEqual(played.state);
   });
 
-  it('the saved-run version is 5', () => {
-    expect(RUN_STATE_VERSION).toBe(5);
+  it('the saved-run version is 6', () => {
+    expect(RUN_STATE_VERSION).toBe(6);
   });
 });
 
@@ -1756,10 +1764,10 @@ describe('rarity weights', () => {
     joker('l1', 'legendary'),
   ];
 
-  it('the default weights are 60 / 30 / 9 / 1 and the version is 5', () => {
+  it('the default weights are 60 / 30 / 9 / 1 and the version is 6', () => {
     expect(WEIGHTS).toEqual({ common: 60, uncommon: 30, rare: 9, legendary: 1 });
-    expect(RUN_STATE_VERSION).toBe(5);
-    expect(createRun('v').state.version).toBe(5);
+    expect(RUN_STATE_VERSION).toBe(6);
+    expect(createRun('v').state.version).toBe(6);
   });
 
   it('a rarity with weight 0 is never drawn', () => {
@@ -1832,12 +1840,7 @@ describe('rarity weights', () => {
   it('a shop never offers an owned joker or the same joker twice, nor two legendaries', () => {
     const content: RunContent = {
       ...DEFAULT_CONTENT,
-      jokers: [
-        ...MIXED,
-        joker('l2', 'legendary'),
-        joker('c2', 'common'),
-        joker('c3', 'common'),
-      ],
+      jokers: [...MIXED, joker('l2', 'legendary'), joker('c2', 'common'), joker('c3', 'common')],
     };
     for (let i = 0; i < 50; i++) {
       const config = { ...EASY, startingMoney: 50, shopJokerOffers: 3 };
@@ -1875,8 +1878,11 @@ describe('rarity weights', () => {
       shopJokerOffers: 0,
       rarityWeights: { common: 0, uncommon: 0, rare: 1, legendary: 0 },
     };
-    const atShop = playFirst(createRun('pack-w', config as RunConfig, content).state, 1, content)
-      .state;
+    const atShop = playFirst(
+      createRun('pack-w', config as RunConfig, content).state,
+      1,
+      content,
+    ).state;
     const index = atShop.shop.findIndex((o) => o.kind === 'pack');
     const opened = act(atShop, { type: 'buy', offerIndex: index }, content).state.openPack!;
     expect(opened.items).toHaveLength(3);
@@ -1948,7 +1954,7 @@ describe('onBlindStart (5d)', () => {
   };
   const advance = (state: RunState, content: RunContent) => {
     const atShop = playFirst(state, 1, content).state;
-    return act(atShop, { type: 'leaveShop' }, content);
+    return nextBlind(atShop, content);
   };
 
   it('adds hands, discards and hand size for that blind only', () => {
@@ -1992,7 +1998,11 @@ describe('onBlindStart (5d)', () => {
   it('receives the ante and the kind of blind', () => {
     const calls: string[] = [];
     const content = contentWith([
-      starter('only_big', (ctx) => (ctx.ante === 1 && ctx.blind === 'big' ? { hands: 1 } : undefined), calls),
+      starter(
+        'only_big',
+        (ctx) => (ctx.ante === 1 && ctx.blind === 'big' ? { hands: 1 } : undefined),
+        calls,
+      ),
     ]);
     const big = advance(owning(['only_big'], content), content);
     expect(calls).toEqual(['1-big']);
@@ -2023,7 +2033,7 @@ describe('onBlindStart (5d)', () => {
     const owned = owning(['spy', 'plain'], content);
     const atShop = playFirst(owned, 1, content).state;
     expect(calls).toEqual([]);
-    const started = act(atShop, { type: 'leaveShop' }, content);
+    const started = nextBlind(atShop, content);
     expect(calls).toEqual(['1-big']);
     expect(started.state.handsLeft).toBe(EASY.hands + 1);
     const noHook = contentWith([{ id: 'plain', rarity: 'common', cost: 1 }]);
@@ -2043,7 +2053,7 @@ describe('boss rules (5d)', () => {
     ...rest,
   });
   const withBosses = (bosses: RunContent['bosses']): RunContent => ({ ...DEFAULT_CONTENT, bosses });
-  /** The shop before the boss blind of ante 1, ready to start it with `leaveShop`. */
+  /** The shop before the boss blind of ante 1, ready to start it with `nextBlind`. */
   const bossShop = (
     content: RunContent,
     patch: Partial<RunState> = {},
@@ -2057,7 +2067,7 @@ describe('boss rules (5d)', () => {
     content: RunContent,
     patch: Partial<RunState> = {},
     config: Partial<RunConfig> = {},
-  ) => act(bossShop(content, patch, config), { type: 'leaveShop' }, content).state;
+  ) => nextBlind(bossShop(content, patch, config), content).state;
   const firstCards = (state: RunState, n: number) => state.hand.slice(0, n).map((c) => c.id);
 
   it('draws regular bosses before the last ante and final ones on it', () => {
@@ -2069,7 +2079,7 @@ describe('boss rules (5d)', () => {
       for (let blind = 0; blind < 3; blind++) {
         const played = playFirst(state, 1, content).state;
         if (played.status !== 'in_progress') break;
-        state = act(played, { type: 'leaveShop' }, content).state;
+        state = nextBlind(played, content).state;
       }
     }
   });
@@ -2112,9 +2122,7 @@ describe('boss rules (5d)', () => {
     });
 
     it('maxCardsPlayable reports the cap only on the boss blind', () => {
-      expect(maxCardsPlayable(createRun('cap', EASY, gag).state, gag)).toBe(
-        EASY.maxCardsPerAction,
-      );
+      expect(maxCardsPlayable(createRun('cap', EASY, gag).state, gag)).toBe(EASY.maxCardsPerAction);
       expect(maxCardsPlayable(atBoss(gag), gag)).toBe(3);
     });
 
@@ -2211,19 +2219,25 @@ describe('content of phase 5d in a run', () => {
     config: RunConfig = REAL,
   ): RunState => {
     const atShop = owned(playFirst(createRun('real', config).state).state, ids);
-    return act({ ...atShop, blind, bossId: 'fog', ...patch }, { type: 'leaveShop' }).state;
+    return nextBlind({ ...atShop, blind, bossId: 'fog', ...patch }).state;
   };
   const stats = (s: RunState) => [s.handsLeft, s.discardsLeft, s.handSize];
   const base = [REAL.hands, REAL.discards, REAL.handSize];
 
   it('first_light gives +1 hand on a small blind only', () => {
-    expect(stats(startBlindOf(['first_light'], 'small'))).toEqual([REAL.hands + 1, base[1], base[2]]);
+    expect(stats(startBlindOf(['first_light'], 'small'))).toEqual([
+      REAL.hands + 1,
+      base[1],
+      base[2],
+    ]);
     expect(stats(startBlindOf(['first_light'], 'big'))).toEqual(base);
   });
 
   it('extra_pocket gives +1 card in hand on every blind', () => {
     for (const blind of ['small', 'big', 'boss'] as const)
-      expect(startBlindOf(['extra_pocket'], blind, { bossId: 'plain' }).handSize).toBe(REAL.handSize + 1);
+      expect(startBlindOf(['extra_pocket'], blind, { bossId: 'plain' }).handSize).toBe(
+        REAL.handSize + 1,
+      );
   });
 
   it('boss_breather gives +1 discard on the boss only', () => {
@@ -2269,7 +2283,7 @@ describe('content of phase 5d in a run', () => {
     let state = owned(createRun('snow', REAL).state, ['snowball']);
     state = act(state, { type: 'play', cardIds: [state.hand[0]!.id] }).state;
     expect(state.jokers[0]!.state).toEqual({ mult: 1 });
-    state = act(state, { type: 'leaveShop' }).state;
+    state = nextBlind(state).state;
     state = act(state, { type: 'play', cardIds: [state.hand[0]!.id] }).state;
     expect(state.jokers[0]!.state).toEqual({ mult: 2 });
   });
@@ -2290,14 +2304,18 @@ describe('content of phase 5d in a run', () => {
     const gag = startBlindOf([], 'boss', { bossId: 'gag' });
     expect(maxCardsPlayable(gag)).toBe(3);
     const collector = startBlindOf([], 'boss', { bossId: 'collector' });
-    const cost = act({ ...collector, money: 10, target: 1_000_000 }, {
-      type: 'play',
-      cardIds: [collector.hand[0]!.id],
-    });
+    const cost = act(
+      { ...collector, money: 10, target: 1_000_000 },
+      {
+        type: 'play',
+        cardIds: [collector.hand[0]!.id],
+      },
+    );
     expect(cost.state.money).toBe(9);
     const real = { ...EASY, anteTargets: DEFAULT_RUN_CONFIG.anteTargets };
-    expect(startBlindOf([], 'boss', { bossId: 'sovereign', config: real }).target).toBe(540);
-    expect(startBlindOf([], 'boss', { bossId: 'miser', config: real }).handsLeft).toBe(EASY.hands - 1);
+    expect(startBlindOf([], 'boss', { bossId: 'sovereign', config: real }).target).toBe(450);
+    const miser = startBlindOf([], 'boss', { bossId: 'miser', config: real });
+    expect([miser.target, miser.handsLeft]).toEqual([540, EASY.hands - 1]);
     const thorn = startBlindOf([], 'boss', { bossId: 'thorn' });
     for (const card of thorn.hand) expect(isCardDebuffed(thorn, card)).toBe(card.suit === 'h');
     const tide = startBlindOf([], 'boss', { bossId: 'low_tide' });

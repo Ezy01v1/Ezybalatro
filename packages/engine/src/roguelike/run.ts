@@ -1,5 +1,5 @@
 import { createStandardDeck, RANKS, shuffleDeck, SUITS, type Rank } from '../cards';
-import { HAND_CATEGORIES, type HandCategory } from '../hands/hand-category';
+import { categoryStrength, HAND_CATEGORIES, type HandCategory } from '../hands/hand-category';
 import { evaluatePlayedHand } from '../hands/played-hand';
 import { nextInt, type Rng } from '../rng';
 import { SeededRng, type SeededRngState } from '../seeded-rng';
@@ -20,6 +20,7 @@ import type {
   Rarity,
   RunCard,
   RunContent,
+  TagEffect,
   VoucherDefinition,
 } from './types';
 
@@ -60,11 +61,11 @@ export interface RunConfig {
 }
 
 /** Bumped when the saved shape of `RunState` changes; older saves are discarded. */
-export const RUN_STATE_VERSION = 5;
+export const RUN_STATE_VERSION = 6;
 
 export const DEFAULT_RUN_CONFIG: RunConfig = {
   antes: 8,
-  anteTargets: [250, 650, 1500, 3500, 7000, 12500, 20000, 32000],
+  anteTargets: [250, 750, 2200, 5800, 14000, 29000, 54000, 92000],
   blindTargetMultiplier: { small: 1, big: 1.4, boss: 1.8 },
   blindReward: { small: 3, big: 4, boss: 5 },
   moneyPerHandLeft: 1,
@@ -130,12 +131,17 @@ export interface RunState {
   readonly seed: string;
   readonly config: RunConfig;
   readonly status: RunStatus;
-  readonly phase: 'blind' | 'shop' | 'ended';
+  /** `blindSelect`: after the shop, play the next blind or skip it for its tag. */
+  readonly phase: 'blind' | 'shop' | 'blindSelect' | 'ended';
   readonly ante: number;
-  /** Current blind, or the next one while in the shop. */
+  /** Current blind, or the next one while in the shop or choosing. */
   readonly blind: BlindKind;
   /** Boss of the current ante (known from its small blind). */
   readonly bossId: string;
+  /** Tag offered for skipping each blind of this ante (null if the content has none left). */
+  readonly blindTags: { readonly small: string | null; readonly big: string | null };
+  /** Ids of the tags won that still wait for their moment (next shop or boss), oldest first. */
+  readonly tags: readonly string[];
   readonly target: number;
   readonly roundScore: number;
   /** Full deck composition. Each blind starts from a fresh shuffle of it. */
@@ -155,9 +161,13 @@ export interface RunState {
   readonly openPack: OpenPack | null;
   readonly handLevels: Readonly<Record<HandCategory, number>>;
   readonly handsPlayed: number;
+  /** Times each hand type was played in the run. */
+  readonly handPlays: Readonly<Record<HandCategory, number>>;
   readonly bestHandScore: number;
   readonly shop: readonly ShopOffer[];
   readonly rerollCost: number;
+  /** Rerolls left at $0 in this shop (from tags). Read the price with `nextRerollCost`. */
+  readonly freeRerolls: number;
   /** Independent PRNG sub-streams, so buying in the shop never changes the cards dealt later. */
   readonly rng: {
     readonly deck: SeededRngState;
@@ -167,6 +177,8 @@ export interface RunState {
     readonly pack: SeededRngState;
     /** Luck while scoring (`ctx.roll`): kept apart so a roll never moves the shop or the packs. */
     readonly score: SeededRngState;
+    /** Tags offered per ante, and the edition a tag gives. */
+    readonly tag: SeededRngState;
   };
   readonly nextJokerNumber: number;
   /** Next consumable instance id is `c<n>`. */
@@ -194,6 +206,10 @@ export type RunAction =
   | { readonly type: 'skipPack' }
   | { readonly type: 'reroll' }
   | { readonly type: 'leaveShop' }
+  /** Plays the blind on offer (`blindSelect`). */
+  | { readonly type: 'startBlind' }
+  /** Gives up the blind on offer, its reward and its shop, for its tag. Never the boss. */
+  | { readonly type: 'skipBlind' }
   /** Reorders the hand (the order matters for held-card effects). */
   | { readonly type: 'sortHand'; readonly by: 'rank' | 'suit' }
   | { readonly type: 'abandon' };
@@ -212,7 +228,8 @@ export type RunErrorCode =
   | 'INVALID_CONSUMABLE'
   | 'PACK_OPEN'
   | 'NO_PACK_OPEN'
-  | 'INVALID_PACK_ITEM';
+  | 'INVALID_PACK_ITEM'
+  | 'CANNOT_SKIP';
 
 export type RunEvent =
   | {
@@ -222,6 +239,14 @@ export type RunEvent =
       readonly target: number;
       readonly bossId: string | null;
     }
+  | {
+      readonly type: 'blindSkipped';
+      readonly ante: number;
+      readonly blind: BlindKind;
+      readonly tagId: string | null;
+    }
+  /** A tag paid (right after the skip, or when its shop or boss came). */
+  | { readonly type: 'tagUsed'; readonly tagId: string }
   | { readonly type: 'cardsDrawn'; readonly cardIds: readonly string[] }
   | {
       readonly type: 'handScored';
@@ -297,14 +322,25 @@ export interface RunLog {
 type Mutable<T> = { -readonly [K in keyof T]: T[K] };
 interface Draft extends Omit<
   Mutable<RunState>,
-  'drawPile' | 'hand' | 'jokers' | 'consumables' | 'vouchers' | 'handLevels' | 'shop' | 'rng'
+  | 'drawPile'
+  | 'hand'
+  | 'jokers'
+  | 'consumables'
+  | 'vouchers'
+  | 'tags'
+  | 'handLevels'
+  | 'handPlays'
+  | 'shop'
+  | 'rng'
 > {
   drawPile: RunCard[];
   hand: RunCard[];
   jokers: JokerInstance[];
   consumables: ConsumableInstance[];
   vouchers: string[];
+  tags: string[];
   handLevels: Record<HandCategory, number>;
+  handPlays: Record<HandCategory, number>;
   shop: ShopOffer[];
   rng: {
     deck: SeededRngState;
@@ -312,8 +348,13 @@ interface Draft extends Omit<
     boss: SeededRngState;
     pack: SeededRngState;
     score: SeededRngState;
+    tag: SeededRngState;
   };
 }
+
+/** The same number for every hand type. */
+const perHand = (n: number) =>
+  Object.fromEntries(HAND_CATEGORIES.map((h) => [h, n])) as Record<HandCategory, number>;
 
 const BLIND_ORDER: readonly BlindKind[] = ['small', 'big', 'boss'];
 
@@ -334,6 +375,8 @@ export function createRun(
     ante: 1,
     blind: 'small',
     bossId: '',
+    blindTags: { small: null, big: null },
+    tags: [],
     target: 0,
     roundScore: 0,
     deck: createStandardDeck(),
@@ -347,26 +390,27 @@ export function createRun(
     consumables: [],
     vouchers: [],
     openPack: null,
-    handLevels: Object.fromEntries(HAND_CATEGORIES.map((h) => [h, 1])) as Record<
-      HandCategory,
-      number
-    >,
+    handLevels: perHand(1),
+    handPlays: perHand(0),
     handsPlayed: 0,
     bestHandScore: 0,
     shop: [],
     rerollCost: config.rerollBaseCost,
+    freeRerolls: 0,
     rng: {
       deck: SeededRng.fromSeed(seed, 'deck').getState(),
       shop: SeededRng.fromSeed(seed, 'shop').getState(),
       boss: SeededRng.fromSeed(seed, 'boss').getState(),
       pack: SeededRng.fromSeed(seed, 'pack').getState(),
       score: SeededRng.fromSeed(seed, 'score').getState(),
+      tag: SeededRng.fromSeed(seed, 'tag').getState(),
     },
     nextJokerNumber: 1,
     nextConsumableNumber: 1,
     nextCardNumber: 1,
   };
-  pickBoss(d, content);
+  startAnte(d, content);
+  // The first blind starts right away: there is nothing to weigh before the first shop.
   startBlind(d, content, events);
   return { state: d, events };
 }
@@ -456,8 +500,15 @@ function apply(
     case 'leaveShop':
       if (d.phase !== 'shop') return err('INVALID_PHASE', 'Not in the shop');
       d.shop = [];
+      d.freeRerolls = 0;
+      d.phase = 'blindSelect';
+      return null;
+    case 'startBlind':
+      if (d.phase !== 'blindSelect') return err('INVALID_PHASE', 'Not choosing a blind');
       startBlind(d, content, events);
       return null;
+    case 'skipBlind':
+      return skipBlind(d, content, events);
     case 'abandon':
       d.status = 'abandoned';
       d.phase = 'ended';
@@ -503,6 +554,7 @@ function play(
     content,
   );
   d.rng.score = scoreRng.getState();
+  d.handPlays[result.handType] += 1;
   d.jokers = [...result.jokers];
   d.money += result.money;
   const bossCost = Math.min(boss?.handCost ?? 0, d.money);
@@ -584,7 +636,7 @@ function winRound(d: Draft, content: RunContent, events: RunEvent[]): void {
   if (d.blind === 'boss') {
     d.ante += 1;
     d.blind = 'small';
-    pickBoss(d, content);
+    startAnte(d, content);
   } else {
     d.blind = BLIND_ORDER[BLIND_ORDER.indexOf(d.blind) + 1]!;
   }
@@ -595,11 +647,7 @@ function startBlind(d: Draft, content: RunContent, events: RunEvent[]): void {
   const { config } = d;
   d.phase = 'blind';
   const boss = currentBoss(d, content);
-  d.target = roundTarget(
-    config.anteTargets[d.ante - 1]! *
-      config.blindTargetMultiplier[d.blind] *
-      (boss?.targetMultiplier ?? 1),
-  );
+  d.target = blindTarget(d, d.blind, content);
   d.roundScore = 0;
   // Jokers that prepare the blind, in slot order. Deltas add up on top of the boss rule and the
   // floors apply once at the end, so a boss plus a negative joker still leaves a playable blind.
@@ -621,6 +669,13 @@ function startBlind(d: Draft, content: RunContent, events: RunEvent[]): void {
       effect,
     });
   }
+  if (boss)
+    usePendingTags(d, content, events, (effect) => {
+      if (effect.op !== 'bossBoost') return false;
+      hands += effect.hands;
+      discards += effect.discards;
+      return true;
+    });
   d.handsLeft = Math.max(1, hands);
   d.discardsLeft = Math.max(0, discards);
   d.handSize = Math.max(1, handSize);
@@ -636,6 +691,57 @@ function startBlind(d: Draft, content: RunContent, events: RunEvent[]): void {
     bossId: boss?.id ?? null,
   });
   draw(d, events);
+}
+
+/** Draws what an ante has in store: its boss and the tags for skipping its small and big blinds. */
+function startAnte(d: Draft, content: RunContent): void {
+  pickBoss(d, content);
+  const rng = new SeededRng(d.rng.tag);
+  const [small, big] = drawDistinct(rng, content.tags, 2);
+  d.blindTags = { small: small?.id ?? null, big: big?.id ?? null };
+  d.rng.tag = rng.getState();
+}
+
+function skipBlind(d: Draft, content: RunContent, events: RunEvent[]): RunError | null {
+  if (d.phase !== 'blindSelect') return err('INVALID_PHASE', 'Not choosing a blind');
+  if (d.blind === 'boss') return err('CANNOT_SKIP', 'The boss blind cannot be skipped');
+  const tagId = d.blindTags[d.blind];
+  events.push({ type: 'blindSkipped', ante: d.ante, blind: d.blind, tagId });
+  d.blind = BLIND_ORDER[BLIND_ORDER.indexOf(d.blind) + 1]!;
+  if (tagId === null) return null;
+  d.tags.push(tagId);
+  // The ones that pay at once; the rest stay in `d.tags`.
+  usePendingTags(d, content, events, (effect) => {
+    switch (effect.op) {
+      case 'gainMoney':
+        d.money += effect.amount;
+        return true;
+      case 'levelUpMostPlayed':
+        d.handLevels[mostPlayedHand(d)] += effect.levels;
+        return true;
+      default:
+        return false;
+    }
+  });
+  return null;
+}
+
+/**
+ * Offers every waiting tag, oldest first, to `apply`; the ones it takes (returns true) are spent.
+ * Each moment of the run (skip, shop, boss) applies its own operations and leaves the rest.
+ */
+function usePendingTags(
+  d: Draft,
+  content: RunContent,
+  events: RunEvent[],
+  apply: (effect: TagEffect) => boolean,
+): void {
+  d.tags = d.tags.filter((id) => {
+    const tag = content.tags.find((t) => t.id === id);
+    if (!tag || !apply(tag.effect)) return true;
+    events.push({ type: 'tagUsed', tagId: id });
+    return false;
+  });
 }
 
 function pickBoss(d: Draft, content: RunContent): void {
@@ -736,14 +842,47 @@ function rollLootOffers(d: Draft, content: RunContent): ShopOffer[] {
 }
 
 function openShop(d: Draft, content: RunContent, events: RunEvent[]): void {
-  const offers = [...rollOffers(d, content), ...rollLootOffers(d, content)];
-  d.shop = offers;
+  d.shop = [...rollOffers(d, content), ...rollLootOffers(d, content)];
   d.rerollCost = d.config.rerollBaseCost;
+  d.freeRerolls = 0;
   d.phase = 'shop';
+  usePendingTags(d, content, events, (effect) => applyShopTag(d, effect, content));
+  const offers = [...d.shop];
   events.push({ type: 'shopOpened', offers });
   runRunHook(d, content, events, 'onShopEnter', (def, self) =>
     def.onShopEnter?.(self, { money: d.money }),
   );
+}
+
+/** The shop tags, on the offers just rolled. Returns whether the tag was spent. */
+function applyShopTag(d: Draft, effect: TagEffect, content: RunContent): boolean {
+  switch (effect.op) {
+    case 'freeRerolls':
+      d.freeRerolls += effect.count;
+      return true;
+    case 'freePack':
+      if (!content.packs.some((p) => p.id === effect.packId)) return false;
+      d.shop.push({ kind: 'pack', packId: effect.packId, price: 0, sold: false });
+      return true;
+    case 'shopDiscount':
+      d.shop = d.shop.map((offer) => ({
+        ...offer,
+        price: Math.ceil((offer.price * (100 - effect.percent)) / 100),
+      }));
+      return true;
+    case 'jokerEdition': {
+      const index = d.shop.findIndex((o) => o.kind === 'joker' && !o.edition);
+      const offer = d.shop[index];
+      if (offer?.kind !== 'joker' || content.editions.length === 0) return false;
+      const rng = new SeededRng(d.rng.tag);
+      const edition = content.editions[nextInt(rng, content.editions.length)]!;
+      d.rng.tag = rng.getState();
+      d.shop[index] = { ...offer, edition: edition.id };
+      return true;
+    }
+    default:
+      return false;
+  }
 }
 
 function buy(
@@ -966,14 +1105,16 @@ function applyVoucher(d: Draft, voucher: VoucherDefinition): void {
 
 function reroll(d: Draft, content: RunContent, events: RunEvent[]): RunError | null {
   if (d.phase !== 'shop') return err('INVALID_PHASE', 'Not in the shop');
-  if (d.money < d.rerollCost) return err('NOT_ENOUGH_MONEY', 'Not enough money');
-  d.money -= d.rerollCost;
-  d.rerollCost += d.config.rerollCostStep;
+  const cost = nextRerollCost(d);
+  if (d.money < cost) return err('NOT_ENOUGH_MONEY', 'Not enough money');
+  d.money -= cost;
+  if (d.freeRerolls > 0) d.freeRerolls -= 1;
+  else d.rerollCost += d.config.rerollCostStep;
   d.shop = [
     ...rollOffers(d, content),
     ...d.shop.filter((o) => o.kind === 'pack' || o.kind === 'voucher'),
   ];
-  events.push({ type: 'shopRerolled', offers: d.shop, money: d.money, nextCost: d.rerollCost });
+  events.push({ type: 'shopRerolled', offers: d.shop, money: d.money, nextCost: nextRerollCost(d) });
   return null;
 }
 
@@ -1209,8 +1350,38 @@ export function maxCardsPlayable(
   return cap === undefined ? state.config.maxCardsPerAction : Math.min(state.config.maxCardsPerAction, cap);
 }
 
+/** What the next reroll costs: $0 while there are free ones left. */
+export function nextRerollCost(state: Pick<RunState, 'rerollCost' | 'freeRerolls'>): number {
+  return state.freeRerolls > 0 ? 0 : state.rerollCost;
+}
+
+/** The hand type played most often in the run; a tie goes to the stronger hand. */
+export function mostPlayedHand(state: Pick<RunState, 'handPlays'>): HandCategory {
+  return HAND_CATEGORIES.reduce((best, hand) =>
+    state.handPlays[hand] > state.handPlays[best] ||
+    (state.handPlays[hand] === state.handPlays[best] &&
+      categoryStrength(hand) > categoryStrength(best))
+      ? hand
+      : best,
+  );
+}
+
+/** Target of a blind of the current ante (the boss's own multiplier included). */
+export function blindTarget(
+  state: Pick<RunState, 'config' | 'ante' | 'bossId'>,
+  blind: BlindKind,
+  content: RunContent = DEFAULT_CONTENT,
+): number {
+  const boss = blind === 'boss' ? content.bosses.find((b) => b.id === state.bossId) : undefined;
+  return roundTarget(
+    state.config.anteTargets[state.ante - 1]! *
+      state.config.blindTargetMultiplier[blind] *
+      (boss?.targetMultiplier ?? 1),
+  );
+}
+
 function currentBoss(d: Draft | RunState, content: RunContent): BossDefinition | undefined {
-  return d.blind === 'boss' && d.phase !== 'shop'
+  return d.blind === 'boss' && d.phase !== 'shop' && d.phase !== 'blindSelect'
     ? content.bosses.find((b) => b.id === d.bossId)
     : undefined;
 }
@@ -1299,7 +1470,9 @@ function toDraft(state: RunState): Draft {
     jokers: [...state.jokers],
     consumables: [...state.consumables],
     vouchers: [...state.vouchers],
+    tags: [...state.tags],
     handLevels: { ...state.handLevels },
+    handPlays: { ...state.handPlays },
     shop: [...state.shop],
     rng: { ...state.rng },
   };

@@ -1,6 +1,8 @@
 import type { JokerInstance } from '@naipes/engine';
+import { StyleSheet, View } from 'react-native';
 import { EDITION_TEXTS, es, JOKER_TEXTS, RARITY_TEXTS } from '@/i18n/es';
 import { rarityOf } from '@/components/shared/RarityTag';
+import { JokerArt } from '@/components/shared/JokerArt';
 import { Button, Text } from '@/ui/primitives';
 import { Sheet } from '@/components/shared/Sheet';
 
@@ -19,6 +21,11 @@ export function JokerDetailSheet({
     : null;
   return (
     <Sheet visible={!!joker} title={text?.name ?? ''} onClose={onClose} testID="joker-detail">
+      {joker ? (
+        <View style={styles.art}>
+          <JokerArt jokerId={joker.jokerId} size={96} />
+        </View>
+      ) : null}
       <Text variant="body" center>
         {text?.description}
       </Text>
@@ -47,3 +54,5 @@ export function JokerDetailSheet({
     </Sheet>
   );
 }
+
+const styles = StyleSheet.create({ art: { alignItems: 'center' } });

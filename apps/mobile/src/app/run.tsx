@@ -1,4 +1,5 @@
 import { Redirect, router } from 'expo-router';
+import { BlindSelectScreen } from '@/components/roguelike/BlindSelectScreen';
 import { GameScreen } from '@/components/roguelike/GameScreen';
 import { RoundWonSheet } from '@/components/roguelike/RoundWonSheet';
 import { RunOverScreen } from '@/components/roguelike/RunOverScreen';
@@ -32,6 +33,8 @@ export default function RunRoute() {
   }
 
   if (run.phase === 'shop' && !playback && !roundSummary) return <ShopScreen run={run} />;
+
+  if (run.phase === 'blindSelect') return <BlindSelectScreen run={run} />;
 
   return (
     <>

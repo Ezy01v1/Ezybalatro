@@ -28,6 +28,7 @@ export function HeroSeat({
             width={sizes.heroCard.w}
             height={sizes.heroCard.h}
             enter="deal"
+            highlight={hero.bestIds}
           />
         ) : (
           <View style={{ height: sizes.heroCard.h }} />

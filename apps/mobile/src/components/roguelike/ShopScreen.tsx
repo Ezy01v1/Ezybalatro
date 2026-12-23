@@ -4,11 +4,13 @@ import {
   jokerFits,
   jokerSellValue,
   jokerSlotsFor,
+  nextRerollCost,
   type RunState,
   type ShopOffer,
 } from '@naipes/engine';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
+import { JokerArt } from '@/components/shared/JokerArt';
 import { RarityTag, rarityOf } from '@/components/shared/RarityTag';
 import { playSound } from '@/feedback/feedback';
 import { formatMoney } from '@/game/format';
@@ -34,6 +36,7 @@ import { JokerDetailSheet } from './JokerDetailSheet';
 import { JokerRail } from './JokerRail';
 import { OfferRow } from './OfferRow';
 import { PackSheet } from './PackSheet';
+import { TagPills } from './TagPills';
 import { VoucherPills } from './VoucherPills';
 
 type BasicOffer = Extract<ShopOffer, { kind: 'joker' | 'consumable' }>;
@@ -130,7 +133,12 @@ function OfferCard({
         : null;
   return (
     <View style={[styles.offer, offer.sold && styles.offerSold]} testID={`offer-${index}`}>
-      <Text variant="subtitle">{text.name}</Text>
+      <View style={styles.offerTitle}>
+        {offer.kind === 'joker' ? <JokerArt jokerId={offer.jokerId} size={44} /> : null}
+        <Text variant="subtitle" style={styles.offerName}>
+          {text.name}
+        </Text>
+      </View>
       {offer.kind === 'joker' && (rarityOf(offer.jokerId) ?? 'common') !== 'common' ? (
         <RarityTag rarity={rarityOf(offer.jokerId)!} testID={`offer-rarity-${index}`} />
       ) : null}
@@ -225,6 +233,7 @@ export function ShopScreen({ run }: { run: RunState }) {
         onBuy={onBuy}
       />
     ));
+  const rerollCost = nextRerollCost(run);
   const nextLabel =
     run.blind === 'boss' ? es.shop.nextBoss(BOSS_TEXTS[run.bossId]?.name ?? '') : es.shop.next;
 
@@ -283,9 +292,13 @@ export function ShopScreen({ run }: { run: RunState }) {
           <Button
             testID="reroll-button"
             variant="secondary"
-            label={es.shop.reroll(run.rerollCost)}
-            inactive={run.money < run.rerollCost}
-            onPress={run.money < run.rerollCost ? undefined : () => reroll()}
+            label={
+              run.freeRerolls > 0
+                ? es.shop.freeRerolls(run.freeRerolls)
+                : es.shop.reroll(rerollCost)
+            }
+            inactive={run.money < rerollCost}
+            onPress={run.money < rerollCost ? undefined : () => reroll()}
           />
           <Text variant="caption" tone="muted">
             {es.shop.rerollScope}
@@ -308,6 +321,7 @@ export function ShopScreen({ run }: { run: RunState }) {
           </>
         ) : null}
         <VoucherPills voucherIds={run.vouchers} />
+        <TagPills tagIds={run.tags} />
       </ScrollView>
       <View style={styles.footer}>
         <Button
@@ -373,6 +387,8 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   offerSold: { opacity: 0.55 },
+  offerTitle: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  offerName: { flex: 1 },
   rerollRow: { gap: spacing.xs },
   trayHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   // Reserved so the notice never makes the offers jump.

@@ -21,6 +21,10 @@ export function isTableUpdate(x: unknown): x is TableUpdate {
   if (!Array.isArray(x.events)) return false;
   if (x.turn !== null) {
     if (!isRecord(x.turn) || !isNumber(x.turn.seat) || !isNumber(x.turn.endsInMs)) return false;
+    if (x.turn.totalMs !== undefined && !isNumber(x.turn.totalMs)) return false;
+  }
+  if (x.disconnected !== undefined) {
+    if (!Array.isArray(x.disconnected) || !x.disconnected.every(isNumber)) return false;
   }
   return isRecord(x.names);
 }

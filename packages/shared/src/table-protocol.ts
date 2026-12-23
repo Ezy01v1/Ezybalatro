@@ -45,9 +45,12 @@ export interface TableUpdate {
   seq: number;
   events: readonly HoldemEvent[];
   view: TableView;
-  turn: { seat: number; endsInMs: number } | null;
+  /** `totalMs`: full length of a turn (absent from servers older than phase 4d). */
+  turn: { seat: number; endsInMs: number; totalMs?: number } | null;
   /** Display names keyed by playerId (public information). */
   names: Record<string, string>;
+  /** Seats whose player has no open connection (absent from servers older than phase 4d). */
+  disconnected?: readonly number[];
 }
 
 export interface TableClosed {

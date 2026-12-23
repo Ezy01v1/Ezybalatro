@@ -10,6 +10,7 @@ import {
   jokerSlotsFor,
   maxCardsPlayable,
   nextInt,
+  nextRerollCost,
   replayRun,
   runReducer,
   shuffle,
@@ -123,10 +124,17 @@ function randomAction(rng: Rng, state: RunState): RunAction {
       return { type: 'moveJoker', from: 0, to: state.jokers.length - 1 };
     if (roll < 55 && state.jokers.length > 0)
       return { type: 'sellJoker', instanceId: state.jokers[0]!.instanceId };
-    if (roll < 62 && state.money >= state.rerollCost) return { type: 'reroll' };
+    if (roll < 62 && state.money >= nextRerollCost(state)) return { type: 'reroll' };
     if (roll < 80 && state.consumables.length > 0)
       return consumableAction(rng, state) ?? { type: 'leaveShop' };
     return { type: 'leaveShop' };
+  }
+  if (state.phase === 'blindSelect') {
+    if (roll < 20 && state.consumables.length > 0) {
+      const action = consumableAction(rng, state);
+      if (action) return action;
+    }
+    return { type: state.blind !== 'boss' && roll < 55 ? 'skipBlind' : 'startBlind' };
   }
   if (roll > 95) return { type: 'sortHand', by: roll % 2 === 0 ? 'rank' : 'suit' };
   if (roll > 65 && state.consumables.length > 0) {
@@ -181,6 +189,7 @@ function playRandomRun(seed: string, config: RunConfig, saveLoadAt: number) {
     expect(state.openPack === null || state.phase === 'shop').toBe(true);
     expect(new Set(state.vouchers).size).toBe(state.vouchers.length);
     expect(new Set(state.consumables.map((c) => c.instanceId)).size).toBe(state.consumables.length);
+    expect(state.freeRerolls === 0 || state.phase === 'shop').toBe(true);
     expect(state.money).toBeGreaterThanOrEqual(0);
     expect(Number.isFinite(state.roundScore)).toBe(true);
   }
@@ -219,6 +228,7 @@ describe('run properties', () => {
     let repeatedPasses = 0;
     let editionSteps = 0;
     let luckyHands = 0;
+    const tagsUsed = new Set<string>();
     fc.assert(
       fc.property(fc.string(), fc.boolean(), fc.nat({ max: 60 }), (seed, gentle, saveLoadAt) => {
         const config = gentle ? GENTLE : DEFAULT_RUN_CONFIG;
@@ -232,6 +242,7 @@ describe('run properties', () => {
         const replay = replayRun({ seed, config, actions });
         const replayed = replay.state;
         for (const event of replay.events) {
+          if (event.type === 'tagUsed') tagsUsed.add(event.tagId);
           if (event.type !== 'handScored') continue;
           const passes = cardPasses(event);
           for (const count of passes.values())
@@ -260,6 +271,7 @@ describe('run properties', () => {
     expect(repeatedPasses).toBeGreaterThan(0);
     expect(editionSteps).toBeGreaterThan(0);
     expect(luckyHands).toBeGreaterThan(0);
+    expect(tagsUsed.size).toBe(DEFAULT_CONTENT.tags.length);
   }, 60_000);
 
   it('the same seed and actions give the same events', () => {

@@ -1,5 +1,6 @@
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
+import Svg, { Path } from 'react-native-svg';
 import { useEnterStyle, useTimerStyle } from './animations';
 import { formatNumber } from '@/game/format';
 import { es } from '@/i18n/es';
@@ -17,8 +18,8 @@ export function seatA11yLabel(seat: SeatModel): string {
   else if (seat.state === 'folded') parts.push(t.folded);
   else if (seat.state === 'allIn') parts.push(t.allIn);
   else if (seat.state === 'sittingOut') parts.push(t.sittingOut);
-  else if (seat.state === 'disconnected') parts.push(t.disconnected);
   else if (seat.state === 'winner' && seat.won !== null) parts.push(t.wins(formatNumber(seat.won)));
+  if (seat.offline) parts.push(t.disconnected);
   if (seat.isButton) parts.push(t.button);
   return parts.join(', ');
 }
@@ -90,11 +91,7 @@ export function SeatBadge({
             </View>
           ) : null}
           {seat.isButton ? <DealerButton /> : null}
-          {seat.state === 'disconnected' ? (
-            <Text variant="caption" tone="danger" style={styles.offline}>
-              ⦸
-            </Text>
-          ) : null}
+          {seat.offline ? <OfflineMark /> : null}
         </View>
         <Text variant="caption" numberOfLines={1} style={styles.name}>
           {seat.name ?? '?'}
@@ -113,9 +110,31 @@ export function SeatBadge({
           </Text>
         ) : null}
         {seat.state === 'winner' && seat.won !== null ? <WinAmount amount={seat.won} /> : null}
-        {seat.cards ? <SmallCards cards={seat.cards} /> : null}
+        {seat.cards ? <SmallCards cards={seat.cards} highlight={seat.bestIds} /> : null}
       </View>
       <StreetBet amount={seat.streetBet} allIn={seat.state === 'allIn'} />
+    </View>
+  );
+}
+
+/** Crossed-out signal bars over the avatar: the player has no connection. */
+function OfflineMark() {
+  return (
+    <View
+      style={styles.offline}
+      testID="offline-mark"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <Svg width={14} height={14} viewBox="0 0 14 14">
+        <Path
+          d="M3 11V9M7 11V6M11 11V3"
+          stroke={colors.muted}
+          strokeWidth={2}
+          strokeLinecap="round"
+        />
+        <Path d="M1.5 2l11 10.5" stroke={colors.danger} strokeWidth={2} strokeLinecap="round" />
+      </Svg>
     </View>
   );
 }
@@ -221,7 +240,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  offline: { position: 'absolute', left: -4, top: -4 },
+  offline: {
+    position: 'absolute',
+    left: -6,
+    top: -4,
+    width: 20,
+    height: 20,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    borderColor: colors.danger,
+    backgroundColor: colors.bg,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   name: { maxWidth: 76 },
   numeric: { fontVariant: ['tabular-nums'] },
   bet: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs },

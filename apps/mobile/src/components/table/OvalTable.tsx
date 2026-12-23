@@ -45,7 +45,7 @@ export function OvalTable({ model }: { model: TableModel }) {
             {model.handLabel}
           </Text>
         ) : null}
-        <Board cards={model.board} />
+        <Board cards={model.board} highlight={model.winningIds} />
         <PotLabel pots={model.pots} winner={winner} />
       </View>
       {model.seats.map((seat, i) => {

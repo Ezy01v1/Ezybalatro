@@ -38,6 +38,7 @@ function makeUpdate(opts: {
   hand?: Partial<NonNullable<TableUpdate['view']['hand']>> | null;
   legal?: LegalActions | null;
   turn?: TableUpdate['turn'];
+  disconnected?: number[];
   events?: HoldemEvent[];
 }): TableUpdate {
   const maxSeats = opts.maxSeats ?? 6;
@@ -53,6 +54,7 @@ function makeUpdate(opts: {
     events: opts.events ?? [],
     turn: opts.turn ?? null,
     names,
+    ...(opts.disconnected ? { disconnected: opts.disconnected } : {}),
     view: {
       config: { maxSeats, smallBlind: 10, bigBlind: 20, minBuyIn: 400, maxBuyIn: 2000 },
       seats,
@@ -150,6 +152,57 @@ describe('seat states', () => {
     expect(m.handLabel).toBe('Full');
     expect(m.pots).toEqual({ main: 320, sides: [] });
   });
+  it('marks the winning five on the board and on the winner only', () => {
+    const TD = c('Td', 10, 'd');
+    const board = [KH, TD, c('2c', 2, 'c'), c('3c', 3, 'c'), c('Ks', 13, 's')];
+    const best = [KH, TD, c('Ks', 13, 's'), AH, c('Th', 10, 'h')];
+    const m = toTableModel(
+      makeUpdate({
+        occupied: [0, 1, 2],
+        hand: {
+          street: 'settled',
+          board,
+          players: [player(0), player(1), player(2)],
+          awards: [
+            { amount: 300, eligibleSeats: [0, 1, 2], winners: [{ seat: 1, amount: 300 }] },
+            { amount: 80, eligibleSeats: [0, 2], winners: [{ seat: 2, amount: 80 }] },
+          ],
+          // Seat 2 shows first but only wins the side pot: the main pot names the hand.
+          showdown: [
+            { seat: 2, holeCards: [AH, KH], category: 'pair', bestCards: [KH], value: 1 },
+            { seat: 1, holeCards: [AH, KH], category: 'two_pair', bestCards: best, value: 2 },
+          ],
+        },
+      }),
+      T,
+    );
+    expect(m.handLabel).toBe('Doble pareja');
+    expect([...m.winningIds!].sort()).toEqual(best.map((x) => x.id).sort());
+    expect(m.seats[0]?.bestIds?.has('Ah')).toBe(true);
+    expect([...(m.seats[1]?.bestIds ?? [])]).toEqual(['Kh']);
+    expect(m.hero?.bestIds).toBeNull();
+  });
+  it('no highlight when everybody else folded', () => {
+    const m = toTableModel(
+      makeUpdate({
+        hand: {
+          street: 'settled',
+          players: [player(0), player(1, { folded: true })],
+          awards: [{ amount: 30, eligibleSeats: [0], winners: [{ seat: 0, amount: 30 }] }],
+        },
+      }),
+      T,
+    );
+    expect(m.winningIds).toBeNull();
+    expect(m.hero).toMatchObject({ state: 'winner', bestIds: null });
+  });
+  it('offline is independent of the seat state, and absent on old servers', () => {
+    const turn = { seat: 1, endsInMs: 5000 };
+    const on = toTableModel(makeUpdate({ hand: {}, turn, disconnected: [1] }), T);
+    expect(on.seats[0]).toMatchObject({ state: 'turn', offline: true });
+    const old = toTableModel(makeUpdate({ hand: {}, turn }), T);
+    expect(old.seats[0]).toMatchObject({ state: 'turn', offline: false });
+  });
   it('royal flush label', () => {
     const m = toTableModel(
       makeUpdate({
@@ -208,6 +261,9 @@ describe('board, pots and timer', () => {
       low: true,
     });
     expect(toTableModel(u, { receivedAt: 0, now: 99999 }).timer?.fraction).toBe(0);
+    // The server says how long a turn is.
+    const long = makeUpdate({ turn: { seat: 1, endsInMs: 10000, totalMs: 40000 } });
+    expect(toTableModel(long, { receivedAt: 0, now: 0 }).timer?.fraction).toBe(0.25);
   });
 });
 

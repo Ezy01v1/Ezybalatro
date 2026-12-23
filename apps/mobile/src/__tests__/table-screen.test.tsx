@@ -113,6 +113,15 @@ describe('TableScreen', () => {
     expect(screen.getByText('Bote 40')).toBeTruthy();
   });
 
+  it('marks a disconnected rival, and clears it with an update of the same seq', async () => {
+    const { emit } = await setup();
+    await act(async () => emit({ type: 'update', update: { ...update(), disconnected: [1] } }));
+    expect(screen.getByTestId('offline-mark', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByLabelText('Sol, 2.000 fichas, su turno, desconectado')).toBeTruthy();
+    await act(async () => emit({ type: 'update', update: { ...update(), disconnected: [] } }));
+    expect(screen.queryByTestId('offline-mark', { includeHiddenElements: true })).toBeNull();
+  });
+
   it('my turn: bet through the selector', async () => {
     const { client, emit } = await setup();
     await act(async () => emit({ type: 'update', update: update({ myTurn: true }) }));

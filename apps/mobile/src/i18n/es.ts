@@ -99,6 +99,7 @@ export const es = {
     sidePot: (n: string) => `Lateral ${n}`,
     wins: (name: string, n: string) => `${name} gana ${n}`,
     you: 'Tú',
+    winningCardA11y: 'carta ganadora',
     amountA11y: 'Monto',
     decrease: 'Bajar monto',
     increase: 'Subir monto',
@@ -225,11 +226,29 @@ export const es = {
     vouchersOwned: (n: number) => `Tus vales · ${n}`,
     packPick: (size: number, picks: number) => `Elige ${picks} de ${size}`,
     priceVerb: 'Comprar',
+    free: 'Gratis',
+    freeRerolls: (n: number) => `Renovar gratis (${n})`,
     buyA11y: (name: string, price: number) => `Comprar ${name} por $${price}`,
     noJokerSlot: 'Sin espacio: vende un comodín',
     noConsumableSlot: 'Sin espacio: usa o vende un consumible',
     rerollScope: 'Solo cambia comodines y consumibles',
     voucherBought: (short: string) => `Vale comprado: ${short}`,
+  },
+  blindSelect: {
+    current: 'Ahora',
+    upcoming: 'Después',
+    past: 'Pasada',
+    targetA11y: (target: string) => `Objetivo ${target}`,
+    rewardA11y: (reward: string) => `Recompensa ${reward}`,
+    moneyA11y: (money: string) => `Dinero ${money}`,
+    skipFor: (name: string, description: string) => `Si la saltas: ${name}. ${description}`,
+    handNow: (description: string, hand: string) => `${description} Ahora es: ${hand}.`,
+    skipCost: 'Saltar te deja sin la recompensa y sin la tienda de esta ciega.',
+    skip: 'Saltar ciega',
+    skipConfirm: 'Confirmar: saltar ciega',
+    play: 'Jugar ciega',
+    tagWon: (name: string) => `Etiqueta: ${name}`,
+    pending: 'Etiquetas por usar',
   },
   packs: {
     pick: (n: number, left: number) => (n === left ? `Elige ${n}` : `Elige ${n} (quedan ${left})`),
@@ -422,8 +441,8 @@ export const JOKER_TEXTS: Record<string, { name: string; short: string; descript
   },
   wise_discard: {
     name: 'Descarte Sabio',
-    short: '+4/desc.',
-    description: 'Gana +4 fichas por cada carta descartada y las suma a cada mano.',
+    short: '+3/desc.',
+    description: 'Gana +3 fichas por cada carta descartada y las suma a cada mano.',
   },
   saver: { name: 'Ahorrista', short: '$5 → +1', description: '+1 mult por cada $5 que tengas.' },
   last_breath: {
@@ -528,12 +547,12 @@ export const JOKER_TEXTS: Record<string, { name: string; short: string; descript
   },
   ensemble: {
     name: 'Conjunto',
-    short: '×1,2/c.',
-    description: 'Multiplica el mult por 1 + 0,2 por cada otro comodín (con al menos 2).',
+    short: '×+0,15/c.',
+    description: 'Multiplica el mult por 1 + 0,15 por cada otro comodín (con al menos 2).',
   },
   level_scholar: {
     name: 'Erudito',
-    short: '×0,1/niv.',
+    short: '×+0,1/nv.',
     description: 'Multiplica el mult por 1 + 0,1 por cada nivel de la mano por encima de 1.',
   },
   snowball: {
@@ -763,11 +782,11 @@ export const BOSS_TEXTS: Record<string, { name: string; rule: string }> = {
   collector: { name: 'El Cobrador', rule: 'Cada mano que juegas te cuesta $1' },
   sovereign: {
     name: 'El Soberano',
-    rule: 'Figuras y ases no puntúan, una carta menos en la mano y objetivo ×1,2',
+    rule: 'Figuras y ases no puntúan y una carta menos en la mano',
   },
   miser: {
     name: 'El Avaro',
-    rule: 'Cada mano te cuesta $2, máximo 4 cartas y una mano menos',
+    rule: 'Cada mano cuesta $2, máximo 4 cartas, una mano menos y objetivo ×1,2',
   },
 };
 
@@ -781,6 +800,43 @@ export const PACK_TEXTS: Record<string, { name: string; description: string }> =
   pack_card: {
     name: 'Sobre de cartas',
     description: 'Cartas con mejora que se suman a tu mazo.',
+  },
+};
+
+/** Tags won by skipping a blind (ids come from the engine content). */
+export const TAG_TEXTS: Record<string, { name: string; description: string }> = {
+  advance: { name: 'Adelanto', description: '+$10 al momento.' },
+  masterclass: {
+    name: 'Clase Magistral',
+    description: 'Tu mano más jugada sube 2 niveles al momento.',
+  },
+  open_display: {
+    name: 'Vitrina Abierta',
+    description: '3 renovaciones gratis en la próxima tienda.',
+  },
+  half_fare: {
+    name: 'Media Tarifa',
+    description: 'La próxima tienda abre con todo a mitad de precio.',
+  },
+  cast_envelope: {
+    name: 'Sobre del Elenco',
+    description: 'Un sobre de comodines gratis en la próxima tienda.',
+  },
+  workshop_envelope: {
+    name: 'Sobre del Taller',
+    description: 'Un sobre de consumibles gratis en la próxima tienda.',
+  },
+  sealed_envelope: {
+    name: 'Sobre Sellado',
+    description: 'Un sobre de cartas gratis en la próxima tienda.',
+  },
+  artist_signature: {
+    name: 'Firma del Artista',
+    description: 'Un comodín de la próxima tienda trae edición sin costo extra.',
+  },
+  second_wind: {
+    name: 'Segundo Aire',
+    description: '+1 mano y +1 descarte contra el próximo jefe.',
   },
 };
 

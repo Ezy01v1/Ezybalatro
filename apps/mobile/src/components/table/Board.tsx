@@ -26,6 +26,7 @@ export function CardRow({
   height,
   gap = spacing.xs,
   enter = null,
+  highlight = null,
 }: {
   cards: (Card | null)[];
   width: number;
@@ -33,7 +34,13 @@ export function CardRow({
   gap?: number;
   /** How a face-up card appears when it mounts: dealt (staggered) or flipped. */
   enter?: Extract<EnterKind, 'deal' | 'flip'> | null;
+  /** At showdown: these cards get the brass edge and the others dim. Null: no highlight. */
+  highlight?: ReadonlySet<string> | null;
 }) {
+  const mark = (card: Card) => ({
+    dimmed: highlight !== null && !highlight.has(card.id),
+    winning: highlight?.has(card.id) ?? false,
+  });
   return (
     <View style={{ width: cards.length * width + (cards.length - 1) * gap, height }}>
       {cards.map((card, i) => (
@@ -44,11 +51,11 @@ export function CardRow({
           {card ? (
             enter ? (
               <EnterCard kind={enter} index={i}>
-                <PlayingCard card={card} width={width} height={height} x={0} />
+                <PlayingCard card={card} width={width} height={height} x={0} {...mark(card)} />
               </EnterCard>
             ) : (
               <View style={styles.lift}>
-                <PlayingCard card={card} width={width} height={height} x={0} />
+                <PlayingCard card={card} width={width} height={height} x={0} {...mark(card)} />
               </View>
             )
           ) : (
@@ -74,17 +81,35 @@ function EnterCard({
 }
 
 /** The 5 board slots in the center of the oval. */
-export function Board({ cards }: { cards: (Card | null)[] }) {
+export function Board({
+  cards,
+  highlight = null,
+}: {
+  cards: (Card | null)[];
+  highlight?: ReadonlySet<string> | null;
+}) {
   return (
     <View testID="board">
-      <CardRow cards={cards} width={sizes.boardCard.w} height={sizes.boardCard.h} enter="flip" />
+      <CardRow
+        cards={cards}
+        width={sizes.boardCard.w}
+        height={sizes.boardCard.h}
+        enter="flip"
+        highlight={highlight}
+      />
     </View>
   );
 }
 
 /** A rival's shown cards at showdown. */
-export function SmallCards({ cards }: { cards: Card[] }) {
-  return <CardRow cards={cards} width={30} height={42} gap={2} />;
+export function SmallCards({
+  cards,
+  highlight = null,
+}: {
+  cards: Card[];
+  highlight?: ReadonlySet<string> | null;
+}) {
+  return <CardRow cards={cards} width={30} height={42} gap={2} highlight={highlight} />;
 }
 
 const styles = StyleSheet.create({

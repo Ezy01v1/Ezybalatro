@@ -208,6 +208,29 @@ export type PackItem =
       readonly enhancement: string;
     };
 
+/**
+ * What a tag gives. `gainMoney` and `levelUpMostPlayed` pay at once; the shop ones wait for the next
+ * shop and `bossBoost` for the next boss blind.
+ */
+export type TagEffect =
+  | { readonly op: 'gainMoney'; readonly amount: number }
+  | { readonly op: 'levelUpMostPlayed'; readonly levels: number }
+  /** The first `count` rerolls of the next shop cost nothing (and do not raise the price). */
+  | { readonly op: 'freeRerolls'; readonly count: number }
+  /** The next shop also offers this pack for $0. */
+  | { readonly op: 'freePack'; readonly packId: string }
+  /** What the next shop has on sale when it opens costs `percent` % less (rounded up). */
+  | { readonly op: 'shopDiscount'; readonly percent: number }
+  /** The first joker of the next shop without an edition gets a random one, with no surcharge. */
+  | { readonly op: 'jokerEdition' }
+  | { readonly op: 'bossBoost'; readonly hands: number; readonly discards: number };
+
+/** The prize for skipping a small or big blind. One per blind, known before deciding. */
+export interface TagDefinition {
+  readonly id: string;
+  readonly effect: TagEffect;
+}
+
 export type BlindKind = 'small' | 'big' | 'boss';
 
 /** Boss rule as data. */
@@ -248,5 +271,6 @@ export interface RunContent {
   readonly consumables: readonly ConsumableDefinition[];
   readonly packs: readonly PackDefinition[];
   readonly vouchers: readonly VoucherDefinition[];
+  readonly tags: readonly TagDefinition[];
   readonly handTypes: Readonly<Record<HandCategory, HandTypeStats>>;
 }

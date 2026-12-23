@@ -1,6 +1,7 @@
 import type { OpenPack, RunState } from '@naipes/engine';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { JokerArt } from '@/components/shared/JokerArt';
 import { CardFace } from '@/components/shared/CardFace';
 import { Sheet } from '@/components/shared/Sheet';
 import { haptics, playSound } from '@/feedback/feedback';
@@ -47,12 +48,15 @@ function describe(item: PackItem): { name: string; description: string; note?: s
 /** The small picture at the left of an option. Each kind has its own shape, not just its own color. */
 function Thumb({ item }: { item: PackItem }) {
   if (item.kind === 'card') return <CardFace card={item} size="pack" />;
-  const short =
-    item.kind === 'joker'
-      ? (JOKER_TEXTS[item.jokerId]?.short ?? item.jokerId)
-      : (CONSUMABLE_TEXTS[item.consumableId]?.short ?? item.consumableId);
+  if (item.kind === 'joker')
+    return (
+      <View style={[styles.thumb, styles.jokerThumb]}>
+        <JokerArt jokerId={item.jokerId} size={44} />
+      </View>
+    );
+  const short = CONSUMABLE_TEXTS[item.consumableId]?.short ?? item.consumableId;
   return (
-    <View style={[styles.thumb, item.kind === 'joker' ? styles.jokerThumb : styles.ticketThumb]}>
+    <View style={[styles.thumb, styles.ticketThumb]}>
       <Text
         variant="caption"
         center
