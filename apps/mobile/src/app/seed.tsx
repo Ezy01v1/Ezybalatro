@@ -1,10 +1,12 @@
+import { buildRunConfig, DIFFICULTIES, STARTING_DECKS } from '@naipes/engine';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { SetupPicker } from '@/components/menu/SetupPicker';
 import { ArtWindow } from '@/components/shared/ArtWindow';
 import { SEED_PACKET } from '@/components/shared/menu-drawings';
 import { PixelArt } from '@/components/shared/pixel-art';
-import { normalizeSeed } from '@/game/seed';
+import { normalizeSeed, parseShareCode } from '@/game/seed';
 import { useGame } from '@/game/store';
 import { es } from '@/i18n/es';
 import {
@@ -24,11 +26,24 @@ export default function SeedScreen() {
   const startRun = useGame((s) => s.startRun);
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [picked, setPicked] = useState({
+    deckId: STARTING_DECKS[0]!.id,
+    difficultyId: DIFFICULTIES[0]!.id,
+  });
+  // Read on every render, never written back: a code typed by hand is a valid one halfway through.
+  const code = parseShareCode(text);
+  const setup = code ?? picked;
+
+  const pick = (change: Partial<typeof picked>) => {
+    // The choice wins over the one in the code, so the code stops applying.
+    if (code) setText(code.seed);
+    setPicked({ deckId: setup.deckId, difficultyId: setup.difficultyId, ...change });
+  };
 
   const submit = () => {
-    const seed = normalizeSeed(text);
+    const seed = code?.seed ?? normalizeSeed(text);
     if (!seed) return setError(es.seed.empty);
-    startRun(seed);
+    startRun(seed, buildRunConfig(setup.deckId, setup.difficultyId));
     router.replace('/run');
   };
 
@@ -63,7 +78,7 @@ export default function SeedScreen() {
               placeholderTextColor={colors.muted}
               autoCapitalize="characters"
               autoCorrect={false}
-              maxLength={32}
+              maxLength={64}
               returnKeyType="go"
               onSubmitEditing={submit}
               style={styles.input}
@@ -78,9 +93,22 @@ export default function SeedScreen() {
               </Text>
             )}
           </Panel>
-          <Button testID="seed-start" label={es.seed.start} onPress={submit} />
-          <Button variant="ghost" label={es.seed.back} onPress={() => router.back()} />
+          <SetupPicker
+            deckId={setup.deckId}
+            difficultyId={setup.difficultyId}
+            onDeck={(deckId) => pick({ deckId })}
+            onDifficulty={(difficultyId) => pick({ difficultyId })}
+          />
         </ScrollView>
+        <View style={styles.footer}>
+          <Button
+            variant="ghost"
+            label={es.seed.back}
+            onPress={() => router.back()}
+            style={styles.half}
+          />
+          <Button testID="seed-start" label={es.seed.start} onPress={submit} style={styles.half} />
+        </View>
       </KeyboardAvoidingView>
     </Screen>
   );
@@ -88,10 +116,16 @@ export default function SeedScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  body: { flexGrow: 1, padding: layout.gutter, gap: spacing.lg },
-  // The middle of the free space: with the keyboard open the list scrolls to the field.
-  art: { flexGrow: 1, justifyContent: 'center' },
+  body: { padding: layout.gutter, gap: spacing.lg },
+  art: { alignItems: 'center' },
   field: { padding: spacing.md, gap: spacing.sm },
+  footer: {
+    flexDirection: 'row',
+    gap: spacing.md,
+    paddingHorizontal: layout.gutter,
+    paddingVertical: spacing.sm,
+  },
+  half: { flex: 1 },
   input: {
     ...typography.title,
     color: colors.fg,

@@ -3,6 +3,7 @@ import * as Clipboard from 'expo-clipboard';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { formatNumber } from '@/game/format';
+import { shareCode } from '@/game/seed';
 import { isDailySeed } from '@/daily/daily';
 import { DECK_TEXTS, DIFFICULTY_TEXTS, es } from '@/i18n/es';
 import { layout, palette, spacing } from '@/theme/tokens';
@@ -92,7 +93,7 @@ export function RunOverScreen({
             variant="secondary"
             label={copied ? es.runOver.copied : es.runOver.copySeed}
             onPress={() => {
-              void Clipboard.setStringAsync(run.seed).then(() => setCopied(true));
+              void Clipboard.setStringAsync(shareCode(run)).then(() => setCopied(true));
             }}
           />
         </Panel>
