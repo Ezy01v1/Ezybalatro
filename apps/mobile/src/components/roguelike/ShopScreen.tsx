@@ -25,6 +25,7 @@ import {
   VOUCHER_TEXTS,
 } from '@/i18n/es';
 import { colors, layout, radii, spacing } from '@/theme/tokens';
+import { HelpButton } from '@/ui/HelpButton';
 import { Notice } from '@/ui/Notice';
 import { Button, DecoRule, Screen, Text } from '@/ui/primitives';
 import { useArmed } from '@/ui/useArmed';
@@ -178,7 +179,7 @@ function OfferCard({
   );
 }
 
-export function ShopScreen({ run }: { run: RunState }) {
+export function ShopScreen({ run, onHelp }: { run: RunState; onHelp?: () => void }) {
   const buy = useGame((s) => s.buy);
   const reroll = useGame((s) => s.reroll);
   const sellJoker = useGame((s) => s.sellJoker);
@@ -243,9 +244,12 @@ export function ShopScreen({ run }: { run: RunState }) {
         <Text variant="display" accessibilityRole="header">
           {es.shop.title}
         </Text>
-        <Text variant="numeric" tone="money">
-          {formatMoney(run.money)}
-        </Text>
+        <View style={styles.headerRight}>
+          <Text variant="numeric" tone="money">
+            {formatMoney(run.money)}
+          </Text>
+          {onHelp ? <HelpButton onPress={onHelp} /> : null}
+        </View>
       </View>
       <DecoRule style={styles.rule} />
       <ScrollView contentContainerStyle={styles.content}>
@@ -369,10 +373,11 @@ export function ShopScreen({ run }: { run: RunState }) {
 }
 
 const styles = StyleSheet.create({
+  headerRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'baseline',
+    alignItems: 'center',
     paddingHorizontal: layout.gutter,
     paddingTop: spacing.md,
   },

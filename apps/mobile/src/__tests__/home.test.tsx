@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import HomeScreen from '@/app/index';
 import { useGame } from '@/game/store';
+import { useSettings } from '@/settings/settings';
 import { colors } from '@/theme/tokens';
 
 const flat = (style: unknown) => Object.assign({}, ...[style].flat(Infinity).filter(Boolean));
@@ -38,6 +39,7 @@ beforeEach(() => {
   mockMe = { data: { balance: 10000 }, isPending: false };
   mockKnown = null;
   useGame.getState().exitRun();
+  useSettings.getState().set({ tutorialDone: true });
 });
 
 describe('HomeScreen', () => {
@@ -100,11 +102,24 @@ describe('HomeScreen', () => {
     expect(screen.getByTestId('balance-value').props.children).toBe('—');
   });
 
-  it('opens the profile from the gear', async () => {
+  it('the very first run opens the tutorial; with a run in progress it never does', async () => {
+    useSettings.getState().set({ tutorialDone: false });
+    const view = await render(<HomeScreen />);
+    await fireEvent.press(screen.getByTestId('new-run'));
+    expect(mockPush).toHaveBeenLastCalledWith('/tutorial');
+    expect(useGame.getState().run).toBeNull();
+    await view.unmount();
+    useGame.getState().startRun('SAVED-2');
+    await render(<HomeScreen />);
+    await fireEvent.press(screen.getByTestId('new-run'));
+    expect(mockPush).toHaveBeenLastCalledWith('/run');
+  });
+
+  it('opens the settings from the gear', async () => {
     await render(<HomeScreen />);
     expect(screen.getByTestId('settings').props.accessibilityState.disabled).toBe(false);
     await fireEvent.press(screen.getByTestId('settings'));
-    expect(mockPush).toHaveBeenCalledWith('/profile');
+    expect(mockPush).toHaveBeenCalledWith('/settings');
   });
 
   it('opens the table and refreshes the balance when coming back', async () => {

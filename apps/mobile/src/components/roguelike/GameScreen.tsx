@@ -38,7 +38,7 @@ import { useScoringPlayback } from './useScoringPlayback';
 /** How long "Solo puedes elegir 3" replaces the instruction. */
 const LIMIT_HINT_MS = 1500;
 
-export function GameScreen({ run }: { run: RunState }) {
+export function GameScreen({ run, onHelp }: { run: RunState; onHelp?: () => void }) {
   const selected = useGame((s) => s.selected);
   const playback = useGame((s) => s.playback);
   const pendingRun = useGame((s) => s.pendingRun);
@@ -150,6 +150,7 @@ export function GameScreen({ run }: { run: RunState }) {
         bossId={(beaten?.blind ?? run.blind) === 'boss' ? run.bossId : null}
         money={run.money}
         onOpenLevels={() => setLevelsOpen(true)}
+        onHelp={onHelp}
       />
       <ScoreHeader
         score={beaten?.roundScore ?? displayScore}
