@@ -1,92 +1,115 @@
 import { HAND_CATEGORIES, handBase } from '@naipes/engine';
 import { router } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
+import { HandExample } from '@/components/shared/HandExample';
 import { formatNumber } from '@/game/format';
-import { es, HAND_EXAMPLES, HAND_NAMES, HELP_SECTIONS } from '@/i18n/es';
-import { colors, layout, radii, spacing } from '@/theme/tokens';
-import { Button, DecoRule, Screen, Text } from '@/ui/primitives';
+import { es, HAND_NAMES, HELP_SECTIONS } from '@/i18n/es';
+import { layout, outlineWidth, palette, spacing } from '@/theme/tokens';
+import { Button, Screen, Text } from '@/ui/primitives';
+import { SurfaceContext } from '@/ui/surface';
 
 /** What each hand is worth at level 1. The numbers come from the engine. */
 function HandTable() {
-  return (
-    <View style={styles.table}>
-      {[...HAND_CATEGORIES].reverse().map((hand) => {
-        const { chips, mult } = handBase(hand, 1);
-        return (
-          <View
-            key={hand}
-            style={styles.hand}
-            accessible
-            accessibilityLabel={es.game.previewA11y(
-              HAND_NAMES[hand],
-              formatNumber(chips),
-              formatNumber(mult),
-            )}
-          >
-            <View style={styles.handText}>
-              <Text variant="bodyMedium">{HAND_NAMES[hand]}</Text>
-              <Text variant="caption" tone="muted">
-                {HAND_EXAMPLES[hand]}
-              </Text>
-            </View>
-            <Text variant="bodyMedium" tone="chips">
-              {formatNumber(chips)}
-            </Text>
-            <Text tone="muted">{es.game.times}</Text>
-            <Text variant="bodyMedium" tone="mult" style={styles.mult}>
-              {formatNumber(mult)}
-            </Text>
-          </View>
-        );
-      })}
-    </View>
-  );
+  return [...HAND_CATEGORIES].reverse().map((hand) => {
+    const { chips, mult } = handBase(hand, 1);
+    return (
+      <View
+        key={hand}
+        style={[styles.box, styles.hand]}
+        accessible
+        accessibilityLabel={es.game.previewA11y(
+          HAND_NAMES[hand],
+          formatNumber(chips),
+          formatNumber(mult),
+        )}
+      >
+        <View style={styles.handTop}>
+          <Text variant="bodyMedium" style={styles.handName}>
+            {HAND_NAMES[hand]}
+          </Text>
+          <Text variant="caption" style={[styles.value, styles.chips]}>
+            {formatNumber(chips)}
+          </Text>
+          <Text variant="caption">{es.game.times}</Text>
+          <Text variant="caption" style={[styles.value, styles.mult]}>
+            {formatNumber(mult)}
+          </Text>
+        </View>
+        <HandExample hand={hand} />
+      </View>
+    );
+  });
 }
 
 /** Reference to read at any time, also in the middle of a run (which stays underneath). */
 export default function HelpScreen() {
   return (
     <Screen>
-      <ScrollView contentContainerStyle={styles.body}>
-        <Text variant="display" accessibilityRole="header">
-          {es.help.title}
-        </Text>
-        <DecoRule />
-        {HELP_SECTIONS.map((section) => (
-          <View key={section.id} style={styles.section} testID={`help-${section.id}`}>
-            <Text variant="subtitle" tone="primary" accessibilityRole="header">
-              {section.title}
-            </Text>
-            {section.items.map((item) => (
-              <Text key={item.text}>
-                {item.term ? <Text variant="bodyMedium">{`${item.term}: `}</Text> : null}
-                {item.text}
-              </Text>
+      <View style={styles.page}>
+        <SurfaceContext value="paper">
+          <Text variant="display" center accessibilityRole="header" style={styles.title}>
+            {es.help.title}
+          </Text>
+          <View style={styles.line} />
+          <ScrollView contentContainerStyle={styles.body} indicatorStyle="black">
+            {HELP_SECTIONS.map((section) => (
+              <View key={section.id} style={styles.section} testID={`help-${section.id}`}>
+                <View style={[styles.box, styles.text]}>
+                  <Text variant="subtitle" accessibilityRole="header">
+                    {section.title}
+                  </Text>
+                  {section.items.map((item) => (
+                    <Text key={item.text} tone="muted" style={styles.item}>
+                      {item.term ? (
+                        <Text variant="bodyMedium" style={styles.term}>{`${item.term}: `}</Text>
+                      ) : null}
+                      {item.text}
+                    </Text>
+                  ))}
+                </View>
+                {section.id === 'hands' ? <HandTable /> : null}
+              </View>
             ))}
-            {section.id === 'hands' ? <HandTable /> : null}
-          </View>
-        ))}
-      </ScrollView>
-      <View style={styles.footer}>
-        <Button testID="help-back" label={es.help.back} onPress={() => router.back()} />
+          </ScrollView>
+          <Button testID="help-back" label={es.help.back} onPress={() => router.back()} />
+        </SurfaceContext>
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  body: { padding: layout.gutter, paddingTop: spacing.xxl, gap: spacing.xl },
-  section: { gap: spacing.sm },
-  table: {
-    backgroundColor: colors.surface,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.md,
-    gap: spacing.sm,
+  // One big sheet of lottery paper.
+  page: {
+    flex: 1,
+    padding: layout.gutter,
+    gap: spacing.md,
+    backgroundColor: palette.cream,
+    borderWidth: outlineWidth,
+    borderColor: palette.goldDark,
   },
-  hand: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  handText: { flex: 1 },
-  mult: { minWidth: 20, textAlign: 'right' },
-  footer: { paddingHorizontal: layout.gutter, paddingVertical: spacing.sm },
+  title: { paddingTop: spacing.xs },
+  line: { height: outlineWidth, backgroundColor: palette.outline },
+  body: { gap: spacing.sm },
+  section: { gap: spacing.sm },
+  box: {
+    padding: spacing.sm,
+    backgroundColor: palette.paper,
+    borderWidth: outlineWidth,
+    borderColor: palette.outline,
+  },
+  text: { gap: spacing.xs },
+  item: { fontSize: 18, lineHeight: 20 },
+  term: { fontSize: 18, lineHeight: 20 },
+  hand: { gap: spacing.xs },
+  handTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  handName: { flex: 1 },
+  value: {
+    paddingHorizontal: 6,
+    borderWidth: outlineWidth,
+    borderColor: palette.outline,
+    color: palette.outline,
+  },
+  chips: { backgroundColor: palette.turquoise },
+  mult: { backgroundColor: palette.red },
 });

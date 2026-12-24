@@ -1,11 +1,31 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+} from 'react-native';
+import { ArtWindow } from '@/components/shared/ArtWindow';
+import { SEED_PACKET } from '@/components/shared/menu-drawings';
+import { PixelArt } from '@/components/shared/pixel-art';
 import { normalizeSeed } from '@/game/seed';
 import { useGame } from '@/game/store';
 import { es } from '@/i18n/es';
-import { colors, layout, radii, spacing, touchTarget, typography } from '@/theme/tokens';
-import { Button, DecoRule, Screen, Text } from '@/ui/primitives';
+import {
+  colors,
+  layout,
+  outlineWidth,
+  palette,
+  spacing,
+  touchTarget,
+  typography,
+} from '@/theme/tokens';
+import { Panel } from '@/ui/Panel';
+import { Button, Screen, Text } from '@/ui/primitives';
+import { ScreenTitle } from '@/ui/ScreenTitle';
 
 export default function SeedScreen() {
   const startRun = useGame((s) => s.startRun);
@@ -23,62 +43,68 @@ export default function SeedScreen() {
     <Screen>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.body}
+        style={styles.fill}
       >
-        <Text variant="display" accessibilityRole="header">
-          {es.seed.title}
-        </Text>
-        <DecoRule />
-        <View style={styles.field}>
-          <Text variant="bodyMedium" nativeID="seed-label">
-            {es.seed.label}
-          </Text>
-          <TextInput
-            testID="seed-input"
-            accessibilityLabelledBy="seed-label"
-            accessibilityLabel={es.seed.label}
-            value={text}
-            onChangeText={(value) => {
-              setText(value);
-              setError(null);
-            }}
-            placeholder={es.seed.placeholder}
-            placeholderTextColor={colors.muted}
-            autoCapitalize="characters"
-            autoCorrect={false}
-            maxLength={32}
-            returnKeyType="go"
-            onSubmitEditing={submit}
-            style={styles.input}
-          />
-          {error ? (
-            <Text variant="caption" tone="danger" accessibilityLiveRegion="assertive">
-              {error}
+        <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+          <ScreenTitle>{es.seed.title}</ScreenTitle>
+          <View style={styles.art}>
+            <ArtWindow large>
+              <PixelArt drawing={SEED_PACKET} width={144} />
+            </ArtWindow>
+          </View>
+          <Panel tone="cream" contentStyle={styles.field}>
+            <Text variant="caption" nativeID="seed-label">
+              {es.seed.label}
             </Text>
-          ) : (
-            <Text variant="caption" tone="muted">
-              {es.seed.help}
-            </Text>
-          )}
-        </View>
-        <Button testID="seed-start" label={es.seed.start} onPress={submit} />
-        <Button variant="ghost" label={es.seed.back} onPress={() => router.back()} />
+            <TextInput
+              testID="seed-input"
+              accessibilityLabelledBy="seed-label"
+              accessibilityLabel={es.seed.label}
+              value={text}
+              onChangeText={(value) => {
+                setText(value);
+                setError(null);
+              }}
+              placeholder={es.seed.placeholder}
+              placeholderTextColor={colors.muted}
+              autoCapitalize="characters"
+              autoCorrect={false}
+              maxLength={32}
+              returnKeyType="go"
+              onSubmitEditing={submit}
+              style={styles.input}
+            />
+            {error ? (
+              <Text variant="caption" tone="danger" accessibilityLiveRegion="assertive">
+                {error}
+              </Text>
+            ) : (
+              <Text variant="caption" tone="muted">
+                {es.seed.help}
+              </Text>
+            )}
+          </Panel>
+          <Button testID="seed-start" label={es.seed.start} onPress={submit} />
+          <Button variant="ghost" label={es.seed.back} onPress={() => router.back()} />
+        </ScrollView>
       </KeyboardAvoidingView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  body: { flex: 1, padding: layout.gutter, gap: spacing.lg, paddingTop: spacing.xxl },
-  field: { gap: spacing.xs },
+  fill: { flex: 1 },
+  body: { flexGrow: 1, padding: layout.gutter, gap: spacing.lg },
+  // The middle of the free space: with the keyboard open the list scrolls to the field.
+  art: { flexGrow: 1, justifyContent: 'center' },
+  field: { padding: spacing.md, gap: spacing.sm },
   input: {
-    ...typography.subtitle,
+    ...typography.title,
     color: colors.fg,
     minHeight: touchTarget,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.md,
-    backgroundColor: colors.surface,
+    borderWidth: outlineWidth,
+    borderColor: palette.outline,
+    backgroundColor: palette.night,
     paddingHorizontal: spacing.md,
   },
 });

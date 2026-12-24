@@ -61,7 +61,8 @@ describe('TutorialScreen', () => {
     await press('card-8c');
     await press('card-8h');
     at('chipsMult');
-    expect(screen.getByTestId('play-button').props.accessibilityState.disabled).toBe(true);
+    // A reading step: "Siguiente" takes the place of the play buttons.
+    expect(screen.queryByTestId('play-button')).toBeNull();
     await press('tutorial-next');
     at('playPair');
     expect(screen.getByTestId('discard-button').props.accessibilityState.disabled).toBe(true);
