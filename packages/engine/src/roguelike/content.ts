@@ -387,6 +387,10 @@ export const JOKERS: readonly JokerDefinition[] = [
     cost: 10,
     retriggers: (_self, ctx) => (ctx.handType === 'pair' || ctx.handType === 'two_pair' ? 1 : 0),
   },
+  // "Espejo": while scoring, does the same as the joker to its right.
+  { id: 'mirror', rarity: 'rare', cost: 10, copies: 'right' },
+  // "El Suplente": while scoring, does the same as the first joker of the row.
+  { id: 'understudy', rarity: 'rare', cost: 9, copies: 'first' },
   // "Arca de Guerra": +1 hand and +1 discard on the boss blind.
   {
     id: 'war_chest',

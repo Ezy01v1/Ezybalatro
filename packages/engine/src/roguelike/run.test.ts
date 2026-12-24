@@ -419,10 +419,10 @@ describe('progression', () => {
 });
 
 describe('MVP content and shop', () => {
-  it('ships 50 jokers and 13 bosses with unique ids', () => {
-    expect(DEFAULT_CONTENT.jokers).toHaveLength(50);
+  it('ships 52 jokers and 13 bosses with unique ids', () => {
+    expect(DEFAULT_CONTENT.jokers).toHaveLength(52);
     expect(DEFAULT_CONTENT.bosses).toHaveLength(13);
-    expect(new Set(DEFAULT_CONTENT.jokers.map((j) => j.id)).size).toBe(50);
+    expect(new Set(DEFAULT_CONTENT.jokers.map((j) => j.id)).size).toBe(52);
   });
 
   it('reroll costs more each time in the same shop and resets in the next one', () => {
@@ -1033,9 +1033,9 @@ describe('packs and vouchers in the shop', () => {
         .map((o) =>
           o.kind === 'joker' ? o.jokerId : o.kind === 'consumable' ? o.consumableId : o.kind,
         );
-    // Re-recorded in 5c (catalog of 27 jokers) and 5d (rarity weights). The consumables did not
+    // Re-recorded in 5c (catalog of 27 jokers), 5d (rarity weights) and with the copying jokers (8 rares). The consumables did not
     // move: they are drawn after.
-    expect(ids('shop')).toEqual(['grand_prism', 'boss_breather', 'charge', 'study_two_pair']);
+    expect(ids('shop')).toEqual(['war_chest', 'boss_breather', 'charge', 'study_two_pair']);
     expect(ids('E2E-9')).toEqual(['tip_jar', 'thin_deck', 'study_pair', 'paint_h']);
     // The Maestro flow buys offer 0 with what the first blind pays: it must be a joker it can afford.
     const state = atShop('E2E-9');

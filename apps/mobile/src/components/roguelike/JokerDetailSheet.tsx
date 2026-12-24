@@ -1,13 +1,26 @@
-import type { JokerInstance } from '@naipes/engine';
+import { copiedJoker, JOKERS, type JokerInstance } from '@naipes/engine';
 import { StyleSheet, View } from 'react-native';
 import { ArtWindow } from '@/components/shared/ArtWindow';
 import { EditionStrip, editionColor } from '@/components/shared/EditionTag';
+import { useGame } from '@/game/store';
 import { es, JOKER_TEXTS, RARITY_TEXTS } from '@/i18n/es';
 import { RarityTag, rarityOf } from '@/components/shared/RarityTag';
 import { JokerArt } from '@/components/shared/JokerArt';
 import { Button, Text } from '@/ui/primitives';
 import { Sheet } from '@/components/shared/Sheet';
 import { spacing } from '@/theme/tokens';
+
+/** For a joker that copies: who it is copying now, given the order of the row. */
+function useCopying(joker: JokerInstance | null): string | null {
+  const jokers = useGame((s) => s.run?.jokers);
+  if (!joker || !jokers || !JOKERS.find((j) => j.id === joker.jokerId)?.copies) return null;
+  const index = jokers.findIndex((j) => j.instanceId === joker.instanceId);
+  if (index < 0) return null;
+  const copied = copiedJoker(jokers, index);
+  return copied
+    ? es.game.copying(JOKER_TEXTS[copied.jokerId]?.name ?? copied.jokerId)
+    : es.game.copyingNobody;
+}
 
 export function JokerDetailSheet({
   joker,
@@ -22,6 +35,7 @@ export function JokerDetailSheet({
   const text = joker
     ? (JOKER_TEXTS[joker.jokerId] ?? { name: joker.jokerId, description: '' })
     : null;
+  const copying = useCopying(joker);
   const rarity = joker ? rarityOf(joker.jokerId) : undefined;
   return (
     <Sheet
@@ -49,6 +63,11 @@ export function JokerDetailSheet({
       <Text variant="body" center>
         {text?.description}
       </Text>
+      {copying ? (
+        <Text variant="bodyMedium" center testID="joker-detail-copying">
+          {copying}
+        </Text>
+      ) : null}
       {joker?.edition ? (
         <EditionStrip edition={joker.edition} testID="joker-detail-edition" />
       ) : null}

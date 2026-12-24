@@ -6,6 +6,7 @@ import type {
   BlindKind,
   Effect,
   HandContext,
+  JokerDefinition,
   JokerEffect,
   JokerInstance,
   RunCard,
@@ -81,6 +82,35 @@ export interface ScoreResult {
   readonly money: number;
 }
 
+/**
+ * The joker that `jokers[index]` acts as while scoring: itself, or whoever it copies, following
+ * copies of copies. Null when a copy ends on nobody (nothing to its right, or two copying each other).
+ */
+export function copiedJoker(
+  jokers: readonly JokerInstance[],
+  index: number,
+  content: RunContent = DEFAULT_CONTENT,
+): JokerInstance | null {
+  return resolveCopy(jokers, index, (id) => content.jokers.find((j) => j.id === id));
+}
+
+function resolveCopy(
+  jokers: readonly JokerInstance[],
+  index: number,
+  defOf: (jokerId: string) => JokerDefinition | undefined,
+): JokerInstance | null {
+  let at = index;
+  // One jump per joker at most: a longer chain is a loop.
+  for (let jumps = 0; jumps <= jokers.length; jumps++) {
+    const joker = jokers[at];
+    if (!joker) return null;
+    const copies = defOf(joker.jokerId)?.copies;
+    if (!copies) return joker;
+    at = copies === 'right' ? at + 1 : 0;
+  }
+  return null;
+}
+
 /** Chips and mult of a hand type at a level (level 1 = base values). */
 export function handBase(
   handType: RunHand,
@@ -110,6 +140,7 @@ export function scoreHand(input: ScoreInput, content: RunContent = DEFAULT_CONTE
   const level = input.handLevels[handType];
   const debuffed = input.isDebuffed ?? (() => false);
   const jokerDefs = new Map(content.jokers.map((j) => [j.id, j]));
+  const defOf = (id: string) => jokerDefs.get(id);
   const enhancementDefs = new Map(content.enhancements.map((e) => [e.id, e]));
   const editionDefs = new Map(content.editions.map((e) => [e.id, e]));
   const jokers = input.jokers.map((j) => ({ ...j }));
@@ -158,15 +189,26 @@ export function scoreHand(input: ScoreInput, content: RunContent = DEFAULT_CONTE
     repeat = 0,
   ) => {
     jokers.forEach((joker, i) => {
-      const def = jokerDefs.get(joker.jokerId);
-      if (!def) return;
-      const effect: JokerEffect | undefined =
-        hook === 'onHandScored'
-          ? def.onHandScored?.(joker, ctx())
-          : hook === 'onCardScored'
-            ? def.onCardScored?.(joker, ctx(), card!)
-            : def.onCardHeld?.(joker, ctx(), card!);
-      if (effect?.state) jokers[i] = { ...joker, state: effect.state };
+      if (!jokerDefs.has(joker.jokerId)) return;
+      const self = resolveCopy(jokers, i, defOf);
+      const def = self ? jokerDefs.get(self.jokerId) : undefined;
+      let effect: JokerEffect | undefined =
+        !self || !def
+          ? undefined
+          : hook === 'onHandScored'
+            ? def.onHandScored?.(self, ctx())
+            : hook === 'onCardScored'
+              ? def.onCardScored?.(self, ctx(), card!)
+              : def.onCardHeld?.(self, ctx(), card!);
+      if (effect?.state) {
+        if (self === joker) jokers[i] = { ...joker, state: effect.state };
+        else {
+          // Growing belongs to the copied joker, on its own turn.
+          const bonus = { ...effect, state: undefined };
+          delete bonus.state;
+          effect = Object.keys(bonus).length > 0 ? bonus : undefined;
+        }
+      }
       apply(
         {
           kind: 'joker',
@@ -195,9 +237,10 @@ export function scoreHand(input: ScoreInput, content: RunContent = DEFAULT_CONTE
     const count = (n: number | undefined) =>
       n === undefined || Number.isNaN(n) ? 0 : Math.max(0, Math.floor(n));
     let total = 0;
-    for (const joker of jokers) {
-      total += count(jokerDefs.get(joker.jokerId)?.retriggers?.(joker, ctx(), card));
-    }
+    jokers.forEach((_, i) => {
+      const self = resolveCopy(jokers, i, defOf);
+      if (self) total += count(jokerDefs.get(self.jokerId)?.retriggers?.(self, ctx(), card));
+    });
     const own = card.enhancement ? enhancementDefs.get(card.enhancement) : undefined;
     total += count(own?.retriggers?.(card, ctx()));
     return Math.min(MAX_RETRIGGERS, total);
