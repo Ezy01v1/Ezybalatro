@@ -1,4 +1,4 @@
-import { RUN_STATE_VERSION, type RunState } from '@naipes/engine';
+import { RUN_STATE_VERSION, upgradeRun, type RunState } from '@naipes/engine';
 import Storage from 'expo-sqlite/kv-store';
 
 const RUN_KEY = 'roguelike.run';
@@ -27,7 +27,9 @@ export function loadRun(): LoadResult {
       clearRun();
       return { status: 'corrupt' };
     }
-    return run.status === 'in_progress' ? { status: 'ok', run } : (clearRun(), { status: 'none' });
+    return run.status === 'in_progress'
+      ? { status: 'ok', run: upgradeRun(run) }
+      : (clearRun(), { status: 'none' });
   } catch {
     clearRun();
     return { status: 'corrupt' };

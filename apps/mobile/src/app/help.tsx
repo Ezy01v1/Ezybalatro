@@ -1,16 +1,19 @@
-import { HAND_CATEGORIES, handBase } from '@naipes/engine';
+import { handBase, isSecretHand, RUN_HANDS } from '@naipes/engine';
 import { router } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { HandExample } from '@/components/shared/HandExample';
 import { formatNumber } from '@/game/format';
 import { es, HAND_NAMES, HELP_SECTIONS } from '@/i18n/es';
+import { useProgress } from '@/progress/store';
 import { layout, outlineWidth, palette, spacing } from '@/theme/tokens';
 import { Button, Screen, Text } from '@/ui/primitives';
 import { SurfaceContext } from '@/ui/surface';
 
 /** What each hand is worth at level 1. The numbers come from the engine. */
 function HandTable() {
-  return [...HAND_CATEGORIES].reverse().map((hand) => {
+  const plays = useProgress((s) => s.progress.handPlays);
+  const known = RUN_HANDS.filter((hand) => !isSecretHand(hand) || plays[hand] > 0);
+  return known.reverse().map((hand) => {
     const { chips, mult } = handBase(hand, 1);
     return (
       <View

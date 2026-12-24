@@ -1,4 +1,4 @@
-import type { HandCategory, Suit } from '@naipes/engine';
+import type { RunHand, Suit } from '@naipes/engine';
 import { StyleSheet, View } from 'react-native';
 import { HAND_EXAMPLES } from '@/i18n/es';
 import { colors, outlineWidth, typography } from '@/theme/tokens';
@@ -8,14 +8,14 @@ import { SuitIcon } from './SuitIcon';
 const SUIT_OF: Record<string, Suit> = { '♠': 's', '♥': 'h', '♦': 'd', '♣': 'c' };
 
 /** "8♣︎ 8♥︎" → the rank and the suit of each card. */
-export const exampleCards = (hand: HandCategory) =>
+export const exampleCards = (hand: RunHand) =>
   HAND_EXAMPLES[hand].split(' ').map((card) => {
     const [, rank, suit] = /^(\w+)([♠♥♦♣])/.exec(card)!;
     return { rank: rank!, suit: SUIT_OF[suit!]! };
   });
 
 /** Example cards of a hand, tiny. Put them inside an `accessible` row that says which hand it is. */
-export function HandExample({ hand }: { hand: HandCategory }) {
+export function HandExample({ hand }: { hand: RunHand }) {
   return (
     <View testID={`example-${hand}`} style={styles.row}>
       {exampleCards(hand).map(({ rank, suit }, i) => (

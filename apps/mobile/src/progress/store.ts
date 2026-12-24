@@ -1,4 +1,4 @@
-import { HAND_CATEGORIES, type HandCategory, type RunEvent, type RunState } from '@naipes/engine';
+import { RUN_HANDS, type RunHand, type RunEvent, type RunState } from '@naipes/engine';
 import Storage from 'expo-sqlite/kv-store';
 import { create } from 'zustand';
 import { abandon, advance, EMPTY_PROGRESS, type Progress } from './progress';
@@ -9,8 +9,8 @@ const count = (value: unknown) =>
   typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : 0;
 const ids = (value: unknown) =>
   Array.isArray(value) ? [...new Set(value.filter((v): v is string => typeof v === 'string'))] : [];
-const isHand = (value: unknown): value is HandCategory =>
-  (HAND_CATEGORIES as readonly unknown[]).includes(value);
+const isHand = (value: unknown): value is RunHand =>
+  (RUN_HANDS as readonly unknown[]).includes(value);
 
 /**
  * Reads the saved progress field by field. Unlike a run it is never thrown away: whatever is
@@ -36,8 +36,8 @@ export function loadProgress(): Progress {
       count(best?.score) > 0 && isHand(best?.type)
         ? { score: count(best?.score), type: best.type }
         : null,
-    handPlays: Object.fromEntries(HAND_CATEGORIES.map((h) => [h, count(plays[h])])) as Record<
-      HandCategory,
+    handPlays: Object.fromEntries(RUN_HANDS.map((h) => [h, count(plays[h])])) as Record<
+      RunHand,
       number
     >,
     jokers: ids(raw.jokers),

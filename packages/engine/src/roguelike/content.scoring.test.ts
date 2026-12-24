@@ -1,22 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_CONTENT,
-  HAND_CATEGORIES,
+  RUN_HANDS,
   MAX_RETRIGGERS,
   SeededRng,
   parseCards,
   scoreHand,
-  type HandCategory,
+  type RunHand,
   type JokerInstance,
   type RunCard,
   type ScoreInput,
 } from '../index';
 import { nextInt } from '../rng';
 
-const LEVEL_1 = Object.fromEntries(HAND_CATEGORIES.map((h) => [h, 1])) as Record<
-  HandCategory,
-  number
->;
+const LEVEL_1 = Object.fromEntries(RUN_HANDS.map((h) => [h, 1])) as Record<RunHand, number>;
 const joker = (jokerId: string, n = 1): JokerInstance => ({
   instanceId: `j${n}`,
   jokerId,

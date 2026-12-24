@@ -1,4 +1,4 @@
-import type { HandCategory, ScoreStep } from '@naipes/engine';
+import type { RunHand, ScoreStep } from '@naipes/engine';
 import { es } from '@/i18n/es';
 import { motion } from '@/theme/tokens';
 import { formatMult, formatNumber } from './format';
@@ -20,7 +20,7 @@ export interface PlaybackStep {
 }
 
 export interface Playback {
-  readonly handType: HandCategory;
+  readonly handType: RunHand;
   readonly playedIds: readonly string[];
   readonly scoringIds: readonly string[];
   readonly steps: readonly PlaybackStep[];
@@ -51,7 +51,7 @@ function labelFor(step: ScoreStep): { label: string; tone: StepTone; repeat?: nu
 
 /** Turns the engine's score steps into what the UI animates. No rules here: only presentation. */
 export function buildPlayback(event: {
-  readonly handType: HandCategory;
+  readonly handType: RunHand;
   readonly playedIds: readonly string[];
   readonly scoringIds: readonly string[];
   readonly steps: readonly ScoreStep[];

@@ -15,8 +15,14 @@ export {
   parseCards,
   shuffleDeck,
 } from './cards';
-export type { HandCategory } from './hands/hand-category';
-export { HAND_CATEGORIES, categoryStrength } from './hands/hand-category';
+export type { HandCategory, RunHand, SecretHand } from './hands/hand-category';
+export {
+  HAND_CATEGORIES,
+  RUN_HANDS,
+  SECRET_HANDS,
+  categoryStrength,
+  isSecretHand,
+} from './hands/hand-category';
 export type { EvaluatedHand } from './hands/poker-hand';
 export { bestHand, compareHands, evaluateFive } from './hands/poker-hand';
 export type { PlayedHand } from './hands/played-hand';
@@ -80,6 +86,7 @@ export {
   previewPlay,
   replayRun,
   runReducer,
+  upgradeRun,
 } from './roguelike/run';
 
 export type { DifficultyDefinition, StartingDeckDefinition } from './roguelike/modes';

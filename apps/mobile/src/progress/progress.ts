@@ -1,4 +1,4 @@
-import { HAND_CATEGORIES, type HandCategory, type RunEvent, type RunState } from '@naipes/engine';
+import { RUN_HANDS, type RunHand, type RunEvent, type RunState } from '@naipes/engine';
 
 /**
  * What the player has achieved across runs. Pure: the run's states and events go in, the new totals
@@ -12,8 +12,8 @@ export interface Progress {
   readonly streak: number;
   readonly bestStreak: number;
   readonly bestAnte: number;
-  readonly bestHand: { readonly score: number; readonly type: HandCategory } | null;
-  readonly handPlays: Readonly<Record<HandCategory, number>>;
+  readonly bestHand: { readonly score: number; readonly type: RunHand } | null;
+  readonly handPlays: Readonly<Record<RunHand, number>>;
   /** Ids of the jokers owned at least once, and of those owned at the end of a won run. */
   readonly jokers: readonly string[];
   readonly jokersWon: readonly string[];
@@ -29,7 +29,7 @@ export const EMPTY_PROGRESS: Progress = {
   bestStreak: 0,
   bestAnte: 0,
   bestHand: null,
-  handPlays: Object.fromEntries(HAND_CATEGORIES.map((h) => [h, 0])) as Record<HandCategory, number>,
+  handPlays: Object.fromEntries(RUN_HANDS.map((h) => [h, 0])) as Record<RunHand, number>,
   jokers: [],
   jokersWon: [],
   bosses: [],
@@ -86,7 +86,7 @@ export function abandon(progress: Progress, run: RunState): Progress {
 export const runsPlayed = (p: Progress) => p.won + p.lost + p.abandoned;
 
 /** Hand type played most often, or null before the first hand. */
-export function favoriteHand(p: Progress): HandCategory | null {
-  const best = HAND_CATEGORIES.reduce((a, b) => (p.handPlays[b] > p.handPlays[a] ? b : a));
+export function favoriteHand(p: Progress): RunHand | null {
+  const best = RUN_HANDS.reduce((a, b) => (p.handPlays[b] > p.handPlays[a] ? b : a));
   return p.handPlays[best] > 0 ? best : null;
 }

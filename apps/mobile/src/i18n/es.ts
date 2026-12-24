@@ -1,4 +1,4 @@
-import { HAND_CATEGORIES, type HandCategory, type Rank, type Suit } from '@naipes/engine';
+import { RUN_HANDS, type HandCategory, type RunHand, type Rank, type Suit } from '@naipes/engine';
 
 // Suit characters inside text carry U+FE0E (text presentation): without it Android draws ♥ and ♦
 // with the red color-emoji font. Cards use SVG suits (SuitIcon) instead of text.
@@ -429,7 +429,7 @@ export const DIFFICULTY_TEXTS: Record<string, { name: string; description: strin
   },
 };
 
-export const HAND_NAMES: Record<HandCategory, string> = {
+export const HAND_NAMES: Record<RunHand, string> = {
   high_card: 'Carta alta',
   pair: 'Par',
   two_pair: 'Doble par',
@@ -439,10 +439,13 @@ export const HAND_NAMES: Record<HandCategory, string> = {
   full_house: 'Full',
   four_of_a_kind: 'Póker',
   straight_flush: 'Escalera de color',
+  five_of_a_kind: 'Repóker',
+  flush_house: 'Full de color',
+  flush_five: 'Repóker de color',
 };
 
 /** One example per hand, for the help screen. */
-export const HAND_EXAMPLES: Record<HandCategory, string> = {
+export const HAND_EXAMPLES: Record<RunHand, string> = {
   high_card: 'A♠︎',
   pair: '8♣︎ 8♥︎',
   two_pair: 'K♠︎ K♦︎ 5♥︎ 5♣︎',
@@ -452,6 +455,9 @@ export const HAND_EXAMPLES: Record<HandCategory, string> = {
   full_house: 'Q♠︎ Q♥︎ Q♦︎ 4♣︎ 4♠︎',
   four_of_a_kind: '9♠︎ 9♥︎ 9♦︎ 9♣︎',
   straight_flush: '6♠︎ 7♠︎ 8♠︎ 9♠︎ 10♠︎',
+  five_of_a_kind: '9♠︎ 9♥︎ 9♦︎ 9♣︎ 9♠︎',
+  flush_house: 'Q♥︎ Q♥︎ Q♥︎ 4♥︎ 4♥︎',
+  flush_five: '9♠︎ 9♠︎ 9♠︎ 9♠︎ 9♠︎',
 };
 
 export type TutorialStepId =
@@ -516,7 +522,13 @@ export const HELP_SECTIONS: readonly {
   {
     id: 'hands',
     title: 'Las manos',
-    items: [{ text: 'Fichas × mult de cada mano en el nivel 1. Los estudios suben su nivel.' }],
+    items: [
+      { text: 'Fichas × mult de cada mano en el nivel 1. Los estudios suben su nivel.' },
+      {
+        term: 'Manos secretas',
+        text: 'hay tres que un mazo normal no puede formar. Aparecen aquí cuando las juegas.',
+      },
+    ],
   },
   {
     id: 'modes',
@@ -888,18 +900,25 @@ export const ENHANCEMENT_TEXTS: Record<
   },
 };
 
+/** Names too long for a consumable slot. */
+const STUDY_SHORT: Partial<Record<RunHand, string>> = {
+  straight_flush: 'Esc. color',
+  flush_house: 'Full color',
+  flush_five: 'Rep. color',
+};
+
 /** Consumable names and effects (ids come from the engine content). `kind` groups them in the sheet. */
 export const CONSUMABLE_TEXTS: Record<
   string,
   { name: string; kind: string; short: string; description: string }
 > = {
   ...Object.fromEntries(
-    HAND_CATEGORIES.map((hand) => [
+    RUN_HANDS.map((hand) => [
       `study_${hand}`,
       {
         name: `Estudio: ${HAND_NAMES[hand]}`,
         kind: 'Estudio',
-        short: hand === 'straight_flush' ? 'Esc. color' : HAND_NAMES[hand],
+        short: STUDY_SHORT[hand] ?? HAND_NAMES[hand],
         description: `Sube un nivel la mano ${HAND_NAMES[hand]}: más fichas y más mult.`,
       },
     ]),

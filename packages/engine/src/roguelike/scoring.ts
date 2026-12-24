@@ -1,14 +1,22 @@
 import { nextInt, type Rng } from '../rng';
 import { evaluatePlayedHand } from '../hands/played-hand';
-import type { HandCategory } from '../hands/hand-category';
+import type { RunHand } from '../hands/hand-category';
 import { CARD_CHIPS, DEFAULT_CONTENT } from './content';
-import type { BlindKind, Effect, HandContext, JokerEffect, JokerInstance, RunCard, RunContent } from './types';
+import type {
+  BlindKind,
+  Effect,
+  HandContext,
+  JokerEffect,
+  JokerInstance,
+  RunCard,
+  RunContent,
+} from './types';
 
 /** Extra passes one scoring card can get, however many jokers and enhancements ask for them. */
 export const MAX_RETRIGGERS = 3;
 
 export type ScoreSource =
-  | { readonly kind: 'base'; readonly handType: HandCategory; readonly level: number }
+  | { readonly kind: 'base'; readonly handType: RunHand; readonly level: number }
   /** `repeat` is present only on the extra passes (1 = the first repeat). */
   | { readonly kind: 'card'; readonly cardId: string; readonly repeat?: number }
   | {
@@ -42,7 +50,7 @@ export interface ScoreInput {
   readonly held: readonly RunCard[];
   /** In slot order (left to right). */
   readonly jokers: readonly JokerInstance[];
-  readonly handLevels: Readonly<Record<HandCategory, number>>;
+  readonly handLevels: Readonly<Record<RunHand, number>>;
   /** Hands played in the run, this one included. */
   readonly handsPlayed: number;
   /** Hands left in the round after this one. */
@@ -60,7 +68,7 @@ export interface ScoreInput {
 }
 
 export interface ScoreResult {
-  readonly handType: HandCategory;
+  readonly handType: RunHand;
   readonly scoringCards: readonly RunCard[];
   readonly chips: number;
   readonly mult: number;
@@ -75,7 +83,7 @@ export interface ScoreResult {
 
 /** Chips and mult of a hand type at a level (level 1 = base values). */
 export function handBase(
-  handType: HandCategory,
+  handType: RunHand,
   level: number,
   content: RunContent = DEFAULT_CONTENT,
 ): { chips: number; mult: number } {

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { HAND_CATEGORIES } from '../hands/hand-category';
+import { RUN_HANDS } from '../hands/hand-category';
 import { CONSUMABLES, DEFAULT_CONTENT, EDITIONS, ENHANCEMENTS, PACKS, VOUCHERS } from './content';
 
 const CARD_OPS = ['enhanceCards', 'changeSuit', 'shiftRank', 'destroyCards', 'duplicateCard'];
 
 describe('consumables content', () => {
-  it('has 22 entries (9 studies + 13 card consumables)', () => {
-    expect(CONSUMABLES).toHaveLength(22);
+  it('has 25 entries (12 studies + 13 card consumables)', () => {
+    expect(CONSUMABLES).toHaveLength(25);
   });
 
   it('has unique ids', () => {
@@ -36,12 +36,12 @@ describe('consumables content', () => {
     }
   });
 
-  it('has one study per hand category, exactly once', () => {
+  it('has one study per hand type, exactly once', () => {
     const levelled = CONSUMABLES.flatMap((c) =>
       c.ops.flatMap((op) => (op.op === 'levelUpHand' ? [op.hand] : [])),
     );
-    expect([...levelled].sort()).toEqual([...HAND_CATEGORIES].sort());
-    for (const hand of HAND_CATEGORIES) {
+    expect([...levelled].sort()).toEqual([...RUN_HANDS].sort());
+    for (const hand of RUN_HANDS) {
       const study = CONSUMABLES.find((c) => c.id === `study_${hand}`);
       expect(study).toMatchObject({ cost: 3, targets: null, ops: [{ op: 'levelUpHand', hand }] });
     }

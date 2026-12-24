@@ -33,7 +33,7 @@ Fecha: 2026-11-24 · Estado del código: `packages/engine/src/roguelike/` en la 
 | 9 | **Repeticiones** (retrigger) y comodines que copian a otros | Los hooks se llaman una vez por carta; no hay repeticiones | Medio: habilita sinergias de comodines raros |
 | 10 | **Efectos de probabilidad** (cartas/comodines "de suerte") | El scoring es puro y sin RNG | Medio: hay que inyectar un sub-stream del RNG |
 | 11 | **Rareza legendaria** y comodines raros más fuertes | Solo común/poco común/raro | Bajo-medio |
-| 12 | **Manos secretas** (cinco iguales, casa de color, cinco de color; requieren cartas repetidas) | 9 tipos estándar | Bajo hasta tener cartas duplicadas (punto 1) |
+| 12 | **Manos secretas** (cinco iguales, casa de color, cinco de color; requieren cartas repetidas) | **Hecho (2026-12-24)** | Bajo hasta tener cartas duplicadas (punto 1) |
 | 13 | **Mazos distintos** al empezar (con ventajas/penalizaciones) | Un solo mazo | Medio |
 | 14 | **Dificultades** (apuestas más altas, jefes peores) y **modo infinito** tras ganar | No hay | Medio: sostiene a los jugadores que ya ganaron |
 | 15 | Colección/desbloqueos, desafíos, estadísticas | Solo la semilla y el fin de run | Bajo por ahora |
