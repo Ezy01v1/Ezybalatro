@@ -82,4 +82,7 @@ export {
   runReducer,
 } from './roguelike/run';
 
+export type { DifficultyDefinition, StartingDeckDefinition } from './roguelike/modes';
+export { DIFFICULTIES, STARTING_DECKS, buildRunConfig } from './roguelike/modes';
+
 export const ENGINE_VERSION = '0.0.0';

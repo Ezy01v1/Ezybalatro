@@ -70,15 +70,17 @@ export function advance(
       p = { ...p, bosses: add(p.bosses, [before.bossId]) };
   }
   if (before.status === 'in_progress' && after.status !== 'in_progress') {
-    p = after.status === 'abandoned' ? abandon(p, before) : finish(p, after.status);
+    if (after.status === 'abandoned') p = abandon(p, before);
+    // Endless mode only ends lost, but its run was already counted as won.
+    else if (!before.endless) p = finish(p, after.status);
     if (after.status === 'won') p = { ...p, jokersWon: add(p.jokersWon, owned) };
   }
   return p;
 }
 
-/** A run left behind (abandoned or replaced by a new one). Not counted if no hand was played. */
+/** A run left behind (abandoned or replaced by a new one). Not counted if no hand was played or it was already won. */
 export function abandon(progress: Progress, run: RunState): Progress {
-  return run.handsPlayed > 0 ? finish(progress, 'abandoned') : progress;
+  return run.handsPlayed > 0 && !run.endless ? finish(progress, 'abandoned') : progress;
 }
 
 export const runsPlayed = (p: Progress) => p.won + p.lost + p.abandoned;

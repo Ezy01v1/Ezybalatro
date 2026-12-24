@@ -11,6 +11,7 @@ import {
   type RunState,
 } from '@naipes/engine';
 import { create } from 'zustand';
+import { useDaily } from '@/daily/daily';
 import { useProgress } from '@/progress/store';
 import { clearRun, loadRun, saveRun } from './persistence';
 import { buildPlayback, type Playback } from './playback';
@@ -72,6 +73,8 @@ export interface GameStore {
   /** Gives up the blind on offer. Returns the tag won, if any. */
   skipBlind(): string | null;
   moveJoker(from: number, to: number): void;
+  /** Goes on with a won run, into its next shop. */
+  continueEndless(): void;
   abandon(): void;
   dismissRoundSummary(): void;
   exitRun(): void;
@@ -117,6 +120,7 @@ export const useGame = create<GameStore>((set, get) => {
     const result = runReducer(run, action);
     if (!result.ok) return { ok: false, code: result.error.code };
     useProgress.getState().record(run, result.state, result.events);
+    useDaily.getState().record(result.state);
     saveRun(result.state);
     set({ run: result.state });
     return { ok: true, events: result.events };
@@ -148,7 +152,10 @@ export const useGame = create<GameStore>((set, get) => {
     startRun(seed = randomSeed(), config = DEFAULT_RUN_CONFIG) {
       // While a hand is being counted, the run already moved on to its result.
       const left = get().pendingRun ?? get().run;
-      if (left?.status === 'in_progress') useProgress.getState().recordReplaced(left);
+      if (left?.status === 'in_progress') {
+        useProgress.getState().recordReplaced(left);
+        useDaily.getState().recordReplaced(left);
+      }
       const { state } = createRun(seed, config);
       saveRun(state);
       set({
@@ -194,6 +201,7 @@ export const useGame = create<GameStore>((set, get) => {
       const scored = result.events.find((e) => e.type === 'handScored');
       if (!scored || scored.type !== 'handScored') return;
       useProgress.getState().record(run, result.state, result.events);
+      useDaily.getState().record(result.state);
       saveRun(result.state);
       set({
         playback: buildPlayback(scored),
@@ -304,6 +312,11 @@ export const useGame = create<GameStore>((set, get) => {
 
     moveJoker(from, to) {
       if (from !== to) dispatch({ type: 'moveJoker', from, to });
+    },
+
+    continueEndless() {
+      // The summary of the last boss is gone with the "run won" screen.
+      if (dispatch({ type: 'continueEndless' }).ok) set({ roundSummary: null, saveStatus: 'ok' });
     },
 
     abandon() {
