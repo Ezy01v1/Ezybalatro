@@ -22,6 +22,8 @@ Fecha: 2026-12-24 · Rama: `feat/game-modes` · Estado: implementada, **pendient
 - **Desafío diario:** la semilla es `DIARIO-<día UTC>` y el mazo rota. El resultado se guarda en el teléfono (`roguelike.daily`). Empezar otra run lo da por abandonado. Quien escriba esa semilla a mano solo practica: no cuenta.
 - **Menú:** «Más modos» es un botón nuevo; «Jugar con semilla» se queda en el menú principal (decisión del usuario). «Nueva run» sigue empezando la run normal con un toque.
 
+- **Compartir una semilla:** «Copiar semilla» agrega el mazo y la dificultad si no son los normales (`CONDOR-115@SHORT.HARD`), y «Jugar con semilla» los lee al pegarla o deja elegirlos (`src/game/seed.ts`).
+
 ## Balance
 
 100 runs por fila con el bot de `pnpm sim:balance` (margen de ±9 puntos; meta de la run normal: 20–35 %). Para repetirlo: `pnpm sim:balance -- --deck short --difficulty hard`.

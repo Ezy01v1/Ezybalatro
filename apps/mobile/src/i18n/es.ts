@@ -206,7 +206,7 @@ export const es = {
     title: 'Jugar con semilla',
     label: 'Semilla',
     placeholder: 'LUNA-42',
-    help: 'La misma semilla reparte siempre las mismas cartas.',
+    help: 'La misma semilla, con el mismo mazo y dificultad, da siempre la misma partida. Si pegas una semilla copiada, se eligen solos.',
     start: 'Empezar',
     empty: 'Escribe una semilla para empezar.',
     back: 'Volver',
