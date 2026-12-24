@@ -113,7 +113,10 @@ function Stats({ progress: p }: { progress: Progress }) {
         <Stat
           label={t.bestAnte}
           value={formatNumber(p.bestAnte)}
-          detail={t.ofAntes(DEFAULT_RUN_CONFIG.antes)}
+          // Endless mode goes past the last level.
+          detail={
+            p.bestAnte <= DEFAULT_RUN_CONFIG.antes ? t.ofAntes(DEFAULT_RUN_CONFIG.antes) : undefined
+          }
           icon={FLAG}
         />
       </View>

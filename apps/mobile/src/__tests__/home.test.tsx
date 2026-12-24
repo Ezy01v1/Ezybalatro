@@ -43,10 +43,11 @@ beforeEach(() => {
 });
 
 describe('HomeScreen', () => {
-  it('offers a new run and a seeded run; no "continue" without a saved run', async () => {
+  it('offers a new run, a seeded run and the other modes; no "continue" without a saved run', async () => {
     await render(<HomeScreen />);
     expect(screen.getByRole('button', { name: /Nueva run/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Jugar con semilla/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Más modos/ })).toBeTruthy();
     expect(screen.queryByTestId('continue-run')).toBeNull();
   });
 
@@ -113,6 +114,14 @@ describe('HomeScreen', () => {
     await render(<HomeScreen />);
     await fireEvent.press(screen.getByTestId('new-run'));
     expect(mockPush).toHaveBeenLastCalledWith('/run');
+  });
+
+  it('opens the seed screen and the other modes', async () => {
+    await render(<HomeScreen />);
+    await fireEvent.press(screen.getByTestId('seeded-run'));
+    expect(mockPush).toHaveBeenLastCalledWith('/seed');
+    await fireEvent.press(screen.getByTestId('open-modes'));
+    expect(mockPush).toHaveBeenLastCalledWith('/modes');
   });
 
   it('opens the settings from the gear', async () => {

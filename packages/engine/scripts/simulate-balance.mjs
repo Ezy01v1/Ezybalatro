@@ -17,6 +17,7 @@
  *   [--workers n]   threads (default: all cores but one)
  *   [--config '{"anteTargets":[...]}']   overrides of DEFAULT_RUN_CONFIG, to try numbers out
  *   [--no-skip]     never skips a blind
+ *   [--deck id] [--difficulty id]   starting deck and difficulty (roguelike/modes.ts)
  * (run `pnpm build:packages` first, or use `pnpm sim:balance` from the root).
  */
 import { createRequire } from 'node:module';
@@ -25,8 +26,7 @@ import { isMainThread, parentPort, Worker, workerData } from 'node:worker_thread
 
 const require = createRequire(import.meta.url);
 const engine = require('../dist/index.js');
-const { createRun, runReducer, scoreHand, isCardDebuffed, DEFAULT_RUN_CONFIG, DEFAULT_CONTENT } =
-  engine;
+const { createRun, runReducer, scoreHand, isCardDebuffed, DEFAULT_CONTENT } = engine;
 
 const args = isMainThread ? process.argv.slice(2) : workerData.args;
 const arg = (name, fallback) => {
@@ -37,7 +37,10 @@ const RUNS = Number(arg('runs', 300));
 const PREFIX = arg('seed-prefix', 'sim');
 const JSON_OUT = args.includes('--json');
 const SKIPS = !args.includes('--no-skip');
-const CONFIG = { ...DEFAULT_RUN_CONFIG, ...JSON.parse(arg('config', '{}')) };
+const CONFIG = {
+  ...engine.buildRunConfig(arg('deck', 'classic'), arg('difficulty', 'normal')),
+  ...JSON.parse(arg('config', '{}')),
+};
 
 /** Every combination of 1..5 cards, as arrays of indices. */
 function combinations(n, maxK) {

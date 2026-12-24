@@ -20,6 +20,7 @@ export const es = {
     continueHint: (ante: number) => `Vas en el nivel ${ante}`,
     newRun: 'Nueva run',
     seededRun: 'Jugar con semilla',
+    modes: 'Más modos',
     corruptSave: 'No pudimos recuperar tu run anterior. Puedes empezar una nueva.',
   },
   menu: {
@@ -185,6 +186,21 @@ export const es = {
       straight_flush: 'Escalera de color',
     } satisfies Record<HandCategory, string>,
     royalFlush: 'Escalera real',
+  },
+  modes: {
+    title: 'Más modos',
+    daily: 'Desafío diario',
+    dailyHelp: 'La misma semilla para todos y un solo intento. Cambia a medianoche UTC.',
+    dailyDeck: (name: string) => `Mazo de hoy: ${name}`,
+    dailyStart: 'Jugar el de hoy',
+    dailyWon: (best: string) => `¡Lo ganaste! Mejor mano: ${best}. Mañana hay otro.`,
+    dailyDone: (ante: number, best: string) =>
+      `Llegaste al nivel ${ante}. Mejor mano: ${best}. Mañana hay otro.`,
+    replaces: 'Empezar aquí reemplaza tu run en curso.',
+    deck: 'Mazo',
+    difficulty: 'Dificultad',
+    start: 'Empezar',
+    back: 'Volver',
   },
   seed: {
     title: 'Jugar con semilla',
@@ -368,6 +384,8 @@ export const es = {
   runOver: {
     won: '¡Run ganada!',
     lost: 'Fin de la run',
+    endless: 'Seguir en infinito',
+    endlessOver: 'Fin del infinito',
     reached: (ante: number) => `Llegaste al nivel ${ante}`,
     bestHand: 'Mejor mano',
     seed: 'Semilla',
@@ -378,6 +396,38 @@ export const es = {
     home: 'Inicio',
   },
 } as const;
+
+/** Starting decks and difficulties, by id. The numbers live in the engine (roguelike/modes.ts). */
+export const DECK_TEXTS: Record<string, { name: string; description: string }> = {
+  classic: { name: 'Clásico', description: 'Las 52 cartas de siempre.' },
+  short: { name: 'Baraja Corta', description: '40 cartas: sin 2, 3 ni 4. Un descarte menos.' },
+  savings: {
+    name: 'Alcancía',
+    description:
+      'Empiezas con $12 más y ganas hasta $1 más de interés. Una carta menos en la mano.',
+  },
+  toolbox: {
+    name: 'Caja de Herramientas',
+    description: 'Un espacio y una oferta más de consumibles. Un descarte menos.',
+  },
+  big_cast: {
+    name: 'Gran Elenco',
+    description: 'Un espacio más de comodín y $6 más al empezar. Una mano menos.',
+  },
+};
+
+export const DIFFICULTY_TEXTS: Record<string, { name: string; description: string }> = {
+  normal: { name: 'Normal', description: 'Los objetivos de siempre.' },
+  hard: { name: 'Difícil', description: 'Objetivos 30 % más altos.' },
+  harder: {
+    name: 'Muy difícil',
+    description: 'Objetivos 30 % más altos y la ciega chica no paga.',
+  },
+  extreme: {
+    name: 'Extrema',
+    description: 'Objetivos 60 % más altos, la ciega chica no paga y un descarte menos.',
+  },
+};
 
 export const HAND_NAMES: Record<HandCategory, string> = {
   high_card: 'Carta alta',
@@ -467,6 +517,16 @@ export const HELP_SECTIONS: readonly {
     id: 'hands',
     title: 'Las manos',
     items: [{ text: 'Fichas × mult de cada mano en el nivel 1. Los estudios suben su nivel.' }],
+  },
+  {
+    id: 'modes',
+    title: 'Más modos',
+    items: [
+      { term: 'Desafío diario', text: 'una run igual para todos, con un solo intento al día.' },
+      { term: 'Mazos', text: 'cada uno te da algo y te quita algo durante toda la run.' },
+      { term: 'Dificultad', text: 'objetivos más altos y menos ayudas.' },
+      { term: 'Infinito', text: 'al ganar puedes seguir jugando: los objetivos crecen sin parar.' },
+    ],
   },
   {
     id: 'shop',

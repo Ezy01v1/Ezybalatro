@@ -1,27 +1,47 @@
-import type { RunState } from '@naipes/engine';
+import { DIFFICULTIES, STARTING_DECKS, type RunState } from '@naipes/engine';
 import * as Clipboard from 'expo-clipboard';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { formatNumber } from '@/game/format';
-import { es } from '@/i18n/es';
+import { isDailySeed } from '@/daily/daily';
+import { DECK_TEXTS, DIFFICULTY_TEXTS, es } from '@/i18n/es';
 import { layout, palette, spacing } from '@/theme/tokens';
 import { FerrisWheel } from '@/components/shared/FerrisWheel';
 import { Chip, Panel } from '@/ui/Panel';
 import { Button, Screen, Text } from '@/ui/primitives';
+
+/** How the run was set up, or null for the standard one. */
+function setupLabel(run: RunState): string | null {
+  if (isDailySeed(run.seed)) return es.modes.daily;
+  const { deckId, difficultyId } = run.config.setup ?? {};
+  const names = [
+    deckId !== STARTING_DECKS[0]!.id && deckId ? DECK_TEXTS[deckId]?.name : null,
+    difficultyId !== DIFFICULTIES[0]!.id && difficultyId
+      ? DIFFICULTY_TEXTS[difficultyId]?.name
+      : null,
+  ].filter(Boolean);
+  return names.length > 0 ? names.join(' · ') : null;
+}
 
 export function RunOverScreen({
   run,
   onNewRun,
   onReplay,
   onHome,
+  onEndless,
 }: {
   run: RunState;
   onNewRun: () => void;
   onReplay: () => void;
   onHome: () => void;
+  /** Offered on a run just won. */
+  onEndless: () => void;
 }) {
   const [copied, setCopied] = useState(false);
-  const won = run.status === 'won';
+  const canGoOn = run.status === 'won';
+  // An endless run always ends lost, but it was won before.
+  const won = canGoOn || !!run.endless;
+  const setup = setupLabel(run);
   return (
     <Screen style={styles.screen} background="plum">
       <View style={styles.body} testID="run-over">
@@ -35,11 +55,16 @@ export function RunOverScreen({
             center
             accessibilityRole="header"
           >
-            {won ? es.runOver.won : es.runOver.lost}
+            {canGoOn ? es.runOver.won : run.endless ? es.runOver.endlessOver : es.runOver.lost}
           </Text>
         </Chip>
         <Chip style={styles.reached}>
           <Text center>{es.runOver.reached(run.ante)}</Text>
+          {setup ? (
+            <Text variant="caption" center testID="run-setup">
+              {setup}
+            </Text>
+          ) : null}
         </Chip>
         <View style={styles.gap} />
         <Panel tone="tin" contentStyle={styles.stat}>
@@ -73,7 +98,14 @@ export function RunOverScreen({
         </Panel>
       </View>
       <View style={styles.actions}>
-        <Button label={es.runOver.newRun} onPress={onNewRun} />
+        {canGoOn ? (
+          <Button testID="go-endless" label={es.runOver.endless} onPress={onEndless} />
+        ) : null}
+        <Button
+          variant={canGoOn ? 'secondary' : 'primary'}
+          label={es.runOver.newRun}
+          onPress={onNewRun}
+        />
         <View style={styles.actionRow}>
           <Button
             variant="secondary"

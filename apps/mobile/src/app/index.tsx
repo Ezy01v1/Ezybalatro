@@ -110,6 +110,12 @@ export default function HomeScreen() {
               style={canContinue && styles.seeded}
             />
           </View>
+          <Button
+            testID="open-modes"
+            variant="ghost"
+            label={es.home.modes}
+            onPress={() => router.push('/modes')}
+          />
         </ModeCard>
 
         <ModeCard tone="cream" title={es.menu.tableTitle} hint={es.menu.tableHint}>

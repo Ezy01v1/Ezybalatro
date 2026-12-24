@@ -24,7 +24,7 @@ import type {
   VoucherDefinition,
 } from './types';
 
-/** Numbers only, so a config can be stored with the run and replayed. */
+/** Plain data only, so a config can be stored with the run and replayed. */
 export interface RunConfig {
   readonly antes: number;
   /** Base target per ante (index 0 = ante 1). */
@@ -58,6 +58,10 @@ export interface RunConfig {
   readonly editionOneIn: number;
   /** Relative chance of each rarity when the shop or a joker pack draws a joker. */
   readonly rarityWeights: Readonly<Record<Rarity, number>>;
+  /** Ranks the deck starts without. */
+  readonly removedRanks?: readonly Rank[];
+  /** What the player chose (`buildRunConfig`), to show it and to start another run like this one. */
+  readonly setup?: { readonly deckId: string; readonly difficultyId: string };
 }
 
 /** Bumped when the saved shape of `RunState` changes; older saves are discarded. */
@@ -131,6 +135,8 @@ export interface RunState {
   readonly seed: string;
   readonly config: RunConfig;
   readonly status: RunStatus;
+  /** Set once a won run goes on past its last ante. It can only end lost or abandoned. */
+  readonly endless?: true;
   /** `blindSelect`: after the shop, play the next blind or skip it for its tag. */
   readonly phase: 'blind' | 'shop' | 'blindSelect' | 'ended';
   readonly ante: number;
@@ -210,6 +216,8 @@ export type RunAction =
   | { readonly type: 'startBlind' }
   /** Gives up the blind on offer, its reward and its shop, for its tag. Never the boss. */
   | { readonly type: 'skipBlind' }
+  /** Goes on after winning, with targets that grow faster every ante. Only on a won run. */
+  | { readonly type: 'continueEndless' }
   /** Reorders the hand (the order matters for held-card effects). */
   | { readonly type: 'sortHand'; readonly by: 'rank' | 'suit' }
   | { readonly type: 'abandon' };
@@ -379,7 +387,7 @@ export function createRun(
     tags: [],
     target: 0,
     roundScore: 0,
-    deck: createStandardDeck(),
+    deck: createStandardDeck().filter((c) => !config.removedRanks?.includes(c.rank)),
     drawPile: [],
     hand: [],
     handSize: config.handSize,
@@ -421,7 +429,8 @@ export function runReducer(
   action: RunAction,
   content: RunContent = DEFAULT_CONTENT,
 ): RunResult {
-  if (state.status !== 'in_progress') return fail('RUN_OVER', 'The run is over');
+  const goesOn = state.status === 'won' && action.type === 'continueEndless';
+  if (state.status !== 'in_progress' && !goesOn) return fail('RUN_OVER', 'The run is over');
   const d = toDraft(state);
   const events: RunEvent[] = [];
   const error = apply(d, action, content, events);
@@ -509,6 +518,12 @@ function apply(
       return null;
     case 'skipBlind':
       return skipBlind(d, content, events);
+    case 'continueEndless':
+      if (d.status !== 'won') return err('INVALID_PHASE', 'The run is not won yet');
+      d.status = 'in_progress';
+      d.endless = true;
+      nextBlind(d, content, events);
+      return null;
     case 'abandon':
       d.status = 'abandoned';
       d.phase = 'ended';
@@ -627,12 +642,17 @@ function winRound(d: Draft, content: RunContent, events: RunEvent[]): void {
   d.money += blindReward + handsLeftBonus + interest;
   events.push({ type: 'roundWon', blindReward, handsLeftBonus, interest, money: d.money });
 
-  if (d.blind === 'boss' && d.ante === config.antes) {
+  if (d.blind === 'boss' && d.ante === config.antes && !d.endless) {
     d.status = 'won';
     d.phase = 'ended';
     events.push({ type: 'runWon' });
     return;
   }
+  nextBlind(d, content, events);
+}
+
+/** Moves on to the next blind (or ante) and opens the shop before it. */
+function nextBlind(d: Draft, content: RunContent, events: RunEvent[]): void {
   if (d.blind === 'boss') {
     d.ante += 1;
     d.blind = 'small';
@@ -746,9 +766,9 @@ function usePendingTags(
 
 function pickBoss(d: Draft, content: RunContent): void {
   const rng = new SeededRng(d.rng.boss);
-  // The last ante gets a final boss, the others a regular one; with none of the wanted tier,
-  // any boss will do (content without tiers keeps working).
-  const wanted = d.ante === d.config.antes ? 'final' : 'regular';
+  // The last ante (and every 8th one in endless mode) gets a final boss, the others a regular
+  // one; with none of the wanted tier, any boss will do (content without tiers keeps working).
+  const wanted = d.ante % d.config.antes === 0 ? 'final' : 'regular';
   const ofTier = content.bosses.filter((b) => (b.tier ?? 'regular') === wanted);
   const pool = ofTier.length > 0 ? ofTier : content.bosses;
   d.bossId = pool[nextInt(rng, pool.length)]!.id;
@@ -1114,7 +1134,12 @@ function reroll(d: Draft, content: RunContent, events: RunEvent[]): RunError | n
     ...rollOffers(d, content),
     ...d.shop.filter((o) => o.kind === 'pack' || o.kind === 'voucher'),
   ];
-  events.push({ type: 'shopRerolled', offers: d.shop, money: d.money, nextCost: nextRerollCost(d) });
+  events.push({
+    type: 'shopRerolled',
+    offers: d.shop,
+    money: d.money,
+    nextCost: nextRerollCost(d),
+  });
   return null;
 }
 
@@ -1347,7 +1372,9 @@ export function maxCardsPlayable(
   content: RunContent = DEFAULT_CONTENT,
 ): number {
   const cap = currentBoss(state, content)?.maxCardsPlayed;
-  return cap === undefined ? state.config.maxCardsPerAction : Math.min(state.config.maxCardsPerAction, cap);
+  return cap === undefined
+    ? state.config.maxCardsPerAction
+    : Math.min(state.config.maxCardsPerAction, cap);
 }
 
 /** What the next reroll costs: $0 while there are free ones left. */
@@ -1366,6 +1393,17 @@ export function mostPlayedHand(state: Pick<RunState, 'handPlays'>): HandCategory
   );
 }
 
+/** Past the last ante each target is this many times the one before, and the step itself grows. */
+const ENDLESS_GROWTH = 1.7;
+const ENDLESS_GROWTH_STEP = 0.2;
+
+function anteTarget(config: RunConfig, ante: number): number {
+  let target = config.anteTargets[Math.min(ante, config.antes) - 1]!;
+  for (let over = 0; over < ante - config.antes; over++)
+    target *= ENDLESS_GROWTH + ENDLESS_GROWTH_STEP * over;
+  return target;
+}
+
 /** Target of a blind of the current ante (the boss's own multiplier included). */
 export function blindTarget(
   state: Pick<RunState, 'config' | 'ante' | 'bossId'>,
@@ -1374,7 +1412,7 @@ export function blindTarget(
 ): number {
   const boss = blind === 'boss' ? content.bosses.find((b) => b.id === state.bossId) : undefined;
   return roundTarget(
-    state.config.anteTargets[state.ante - 1]! *
+    anteTarget(state.config, state.ante) *
       state.config.blindTargetMultiplier[blind] *
       (boss?.targetMultiplier ?? 1),
   );
@@ -1491,7 +1529,7 @@ function fail(code: RunErrorCode, message: string): RunResult {
 }
 
 /** Readable targets: exact below 100, multiples of 10 below 1.000, of 50 below 10.000, of 100 above. */
-function roundTarget(value: number): number {
+export function roundTarget(value: number): number {
   const step = value < 100 ? 1 : value < 1000 ? 10 : value < 10000 ? 50 : 100;
   return Math.max(step, Math.round(value / step) * step);
 }
