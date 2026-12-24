@@ -212,9 +212,7 @@ describe('shop: using and selling consumables', () => {
 
     // First tap arms; closing the sheet disarms.
     await press('consumable-sell');
-    expect(screen.getByTestId('consumable-sell')).toHaveTextContent(
-      contains(`Confirmar venta $${value}`),
-    );
+    expect(screen.getByTestId('consumable-sell')).toHaveTextContent(contains(`¿Vender $${value}?`));
     expect(useGame.getState().run!.consumables).toHaveLength(2);
     await fireEvent.press(screen.getByText('Cerrar'));
     await press('consumable-slot-1');

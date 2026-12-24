@@ -4,10 +4,13 @@ import { ActionBar, BlindBar, HandPreview, ScoreHeader } from '@/components/rogu
 import { HandFan } from '@/components/roguelike/HandFan';
 import { ScoringStage } from '@/components/roguelike/ScoringStage';
 import { useScoringPlayback } from '@/components/roguelike/useScoringPlayback';
+import { ArtWindow } from '@/components/shared/ArtWindow';
 import { JokerArt } from '@/components/shared/JokerArt';
+import { ARROW_DOWN, PARROT } from '@/components/shared/menu-drawings';
+import { PixelArt } from '@/components/shared/pixel-art';
 import { haptics, playSound } from '@/feedback/feedback';
 import { es, JOKER_TEXTS, TUTORIAL_TEXTS } from '@/i18n/es';
-import { layout, spacing } from '@/theme/tokens';
+import { layout, palette, spacing } from '@/theme/tokens';
 import { useTutorial } from '@/tutorial/useTutorial';
 import { Panel } from '@/ui/Panel';
 import { Button, Screen, Text } from '@/ui/primitives';
@@ -36,6 +39,7 @@ export function TutorialScreen({
 
   const inShop = run.phase !== 'blind';
   const last = step.id === 'done';
+  const reading = step.kind === 'read' && !last;
   const preview = previewPlay(run, selected);
   const played = playback ? run.hand.filter((c) => playback.playedIds.includes(c.id)) : [];
   const inHand = playback ? run.hand.filter((c) => !playback.playedIds.includes(c.id)) : run.hand;
@@ -48,6 +52,14 @@ export function TutorialScreen({
 
   return (
     <Screen>
+      <View style={styles.top}>
+        <Text variant="caption" style={styles.step}>
+          {t.progress(tutorial.number, tutorial.total)}
+        </Text>
+        {last ? null : (
+          <Button testID="tutorial-leave" variant="ghost" label={t.skip} onPress={onLeave} />
+        )}
+      </View>
       <BlindBar ante={1} blind="small" bossId={null} money={run.money} />
       {inShop ? null : (
         <ScoreHeader
@@ -55,25 +67,17 @@ export function TutorialScreen({
           target={run.target}
         />
       )}
-      <Panel
-        tone="cream"
-        style={styles.coach}
-        contentStyle={styles.coachBody}
-        testID={`tutorial-${step.id}`}
-      >
-        <Text variant="caption" tone="muted">
-          {t.progress(tutorial.number, tutorial.total)}
-        </Text>
-        <Text accessibilityLiveRegion="polite">{TUTORIAL_TEXTS[step.id]}</Text>
-        {step.kind === 'read' && !last ? (
-          <Button testID="tutorial-next" label={t.next} onPress={tutorial.read} />
-        ) : null}
-      </Panel>
-
       <ScrollView contentContainerStyle={styles.stage}>
         {inShop && joker ? (
-          <View style={styles.offer} testID="tutorial-offer">
-            <JokerArt jokerId={joker.jokerId} size={72} />
+          <Panel
+            tone="cream"
+            style={styles.offer}
+            contentStyle={styles.offerBody}
+            testID="tutorial-offer"
+          >
+            <ArtWindow>
+              <JokerArt jokerId={joker.jokerId} size={96} />
+            </ArtWindow>
             <Text variant="subtitle" center>
               {JOKER_TEXTS[joker.jokerId]?.name}
             </Text>
@@ -81,12 +85,13 @@ export function TutorialScreen({
               {JOKER_TEXTS[joker.jokerId]?.description}
             </Text>
             {joker.sold ? (
-              <Text variant="bodyMedium" tone="success">
+              <Text variant="bodyMedium" center>
                 {es.shop.bought}
               </Text>
             ) : (
               <Button
                 testID="tutorial-buy"
+                variant="buy"
                 label={es.shop.buy(joker.price)}
                 inactive={step.kind !== 'buy'}
                 onPress={() => {
@@ -96,7 +101,7 @@ export function TutorialScreen({
                 }}
               />
             )}
-          </View>
+          </Panel>
         ) : playback && view ? (
           <>
             <HandPreview
@@ -122,6 +127,24 @@ export function TutorialScreen({
         )}
       </ScrollView>
 
+      {/* Out of the way while the hand is counted: low screens need the room. */}
+      {playback ? null : (
+        <Panel tone="cream" style={styles.coach} testID={`tutorial-${step.id}`}>
+          <View style={styles.coachRow}>
+            <ArtWindow>
+              <PixelArt drawing={PARROT} width={48} />
+            </ArtWindow>
+            <Text accessibilityLiveRegion="polite" style={styles.coachText}>
+              {TUTORIAL_TEXTS[step.id]}
+            </Text>
+          </View>
+        </Panel>
+      )}
+      {/* Always takes its height: the hand must not jump between steps. */}
+      <View style={styles.arrow}>
+        {step.kind === 'select' ? <PixelArt drawing={ARROW_DOWN} width={20} /> : null}
+      </View>
+
       {inShop ? null : (
         <>
           <View style={styles.hand}>
@@ -138,42 +161,64 @@ export function TutorialScreen({
               }}
             />
           </View>
-          <ActionBar
-            handsLeft={run.handsLeft}
-            discardsLeft={run.discardsLeft}
-            selectedCount={selected.length}
-            maxPlay={maxCardsPlayable(run)}
-            busy={!!playback || (step.kind !== 'play' && step.kind !== 'discard')}
-            only={step.kind === 'play' || step.kind === 'discard' ? step.kind : undefined}
-            onPlay={tutorial.play}
-            onDiscard={() => {
-              playSound('deal');
-              tutorial.discard();
-            }}
-          />
+          {reading ? null : (
+            <ActionBar
+              handsLeft={run.handsLeft}
+              discardsLeft={run.discardsLeft}
+              selectedCount={selected.length}
+              maxPlay={maxCardsPlayable(run)}
+              busy={!!playback || (step.kind !== 'play' && step.kind !== 'discard')}
+              only={step.kind === 'play' || step.kind === 'discard' ? step.kind : undefined}
+              onPlay={tutorial.play}
+              onDiscard={() => {
+                playSound('deal');
+                tutorial.discard();
+              }}
+            />
+          )}
         </>
       )}
 
-      <View style={styles.footer}>
-        {last && onStartRun ? (
-          <Button testID="tutorial-start-run" label={t.startRun} onPress={onStartRun} />
-        ) : null}
-        <Button
-          testID="tutorial-leave"
-          variant="ghost"
-          label={last ? t.finish : t.skip}
-          onPress={onLeave}
-        />
-      </View>
+      {/* Where the play buttons are, which do nothing in these steps. */}
+      {reading ? (
+        <View style={styles.footer}>
+          <Button testID="tutorial-next" label={t.next} onPress={tutorial.read} />
+        </View>
+      ) : null}
+      {last ? (
+        <View style={styles.footer}>
+          {onStartRun ? (
+            <Button testID="tutorial-start-run" label={t.startRun} onPress={onStartRun} />
+          ) : null}
+          <Button testID="tutorial-leave" variant="ghost" label={t.finish} onPress={onLeave} />
+        </View>
+      ) : null}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  coach: { marginHorizontal: layout.gutter, marginTop: spacing.md },
-  coachBody: { padding: spacing.md, gap: spacing.sm },
+  top: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: 48,
+    paddingHorizontal: layout.gutter,
+    marginTop: spacing.xs,
+  },
+  step: {
+    color: palette.cream,
+    backgroundColor: palette.teal,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+  },
   stage: { flexGrow: 1, justifyContent: 'center', paddingVertical: spacing.sm },
-  offer: { alignItems: 'center', gap: spacing.sm, paddingHorizontal: layout.gutter },
+  offer: { marginHorizontal: layout.gutter },
+  offerBody: { padding: spacing.md, gap: spacing.sm },
+  coach: { marginHorizontal: layout.gutter },
+  coachRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  coachText: { flex: 1 },
+  arrow: { height: 20, alignItems: 'center', justifyContent: 'flex-end' },
   hand: { paddingHorizontal: layout.gutter },
   footer: { paddingHorizontal: layout.gutter, paddingBottom: spacing.sm, gap: spacing.sm },
 });

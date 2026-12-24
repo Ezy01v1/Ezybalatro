@@ -1,7 +1,7 @@
 import { DEFAULT_CONTENT, type Rarity } from '@naipes/engine';
 import { StyleSheet, View } from 'react-native';
 import { RARITY_TEXTS } from '@/i18n/es';
-import { colors, layout, outlineWidth, palette, radii, spacing, typography } from '@/theme/tokens';
+import { layout, outlineWidth, palette, radii, spacing, typography } from '@/theme/tokens';
 import { Text } from '@/ui/primitives';
 
 /** Accent per rarity. The written label is always shown too: color is never the only cue. */
@@ -21,18 +21,26 @@ export function rarityOf(jokerId: string): Rarity | undefined {
   return DEFAULT_CONTENT.jokers.find((j) => j.id === jokerId)?.rarity;
 }
 
-/** The small label of a joker rarity ("Poco", "Raro", "Leg."). Decorative: the card reads its own text. */
-export function RarityTag({ rarity, testID }: { rarity: Rarity; testID?: string }) {
-  const color = rarityColor(rarity);
+/** The label of a joker rarity, filled with its color. Decorative: the card reads its own text. */
+export function RarityTag({
+  rarity,
+  label,
+  testID,
+}: {
+  rarity: Rarity;
+  /** Replaces the name ("Rareza: Raro"). */
+  label?: string;
+  testID?: string;
+}) {
   return (
-    <View testID={testID} style={[styles.tag, { borderColor: color }]}>
+    <View testID={testID} style={[styles.tag, { backgroundColor: rarityColor(rarity) }]}>
       <Text
         variant="caption"
         numberOfLines={1}
         maxFontSizeMultiplier={layout.fixedBoxFontScale}
-        style={[styles.text, { color }]}
+        style={styles.text}
       >
-        {RARITY_TEXTS[rarity]?.short ?? rarity}
+        {label ?? RARITY_TEXTS[rarity]?.name ?? rarity}
       </Text>
     </View>
   );
@@ -40,11 +48,10 @@ export function RarityTag({ rarity, testID }: { rarity: Rarity; testID?: string 
 
 const styles = StyleSheet.create({
   tag: {
-    alignSelf: 'flex-start',
-    backgroundColor: colors.bg,
     borderRadius: radii.sm,
     borderWidth: outlineWidth,
+    borderColor: palette.outline,
     paddingHorizontal: spacing.xs,
   },
-  text: typography.badge,
+  text: { ...typography.badge, color: palette.outline },
 });

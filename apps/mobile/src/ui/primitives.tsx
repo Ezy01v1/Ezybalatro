@@ -86,9 +86,12 @@ export interface ButtonProps extends Omit<PressableProps, 'style' | 'children'> 
   label: string;
   /** Secondary detail shown after the label ("Jugar mano 3"). */
   detail?: string;
-  /** `primary` (gold) is the one main action of a screen. */
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+  /** `primary` (gold) is the one main action of a screen; `buy` (turquoise) pays for an offer; `danger`
+   * (red edge) leads to something that cannot be undone and `destroy` (red) does it. */
+  variant?: 'primary' | 'buy' | 'secondary' | 'ghost' | 'danger' | 'destroy';
   style?: StyleProp<ViewStyle>;
+  /** For a label that is one symbol: it needs a bigger size than a word. */
+  glyph?: boolean;
   /** Visually and semantically disabled but still announced with a reason. */
   inactive?: boolean;
 }
@@ -98,6 +101,7 @@ export function Button({
   detail,
   variant = 'primary',
   style,
+  glyph,
   inactive,
   disabled,
   ...rest
@@ -121,7 +125,7 @@ export function Button({
         style,
       ]}
     >
-      <Text variant="button" center numberOfLines={1} style={{ color }}>
+      <Text variant={glyph ? 'display' : 'button'} center numberOfLines={1} style={{ color }}>
         {label}
         {detail ? <Text variant="button" style={{ color }}>{` ${detail}`}</Text> : null}
       </Text>
@@ -170,9 +174,11 @@ export function DecoRule({ style }: { style?: StyleProp<ViewStyle> }) {
 
 const LABEL_COLOR = {
   primary: palette.outline,
+  buy: palette.outline,
   secondary: palette.cream,
   ghost: palette.cream,
   danger: palette.red,
+  destroy: palette.outline,
 } as const;
 
 const styles = StyleSheet.create({
@@ -191,10 +197,12 @@ const styles = StyleSheet.create({
     boxShadow: shadows.hard,
   },
   primary: { backgroundColor: palette.gold },
+  buy: { backgroundColor: palette.turquoise },
   secondary: { backgroundColor: palette.plumHigh },
   ghost: { backgroundColor: palette.night, borderColor: palette.cream },
   ghostOnPaper: { backgroundColor: palette.cream, borderColor: palette.outline },
   danger: { backgroundColor: palette.night, borderColor: palette.red },
+  destroy: { backgroundColor: palette.red },
   pressed: { transform: [{ translateX: 2 }, { translateY: 2 }], boxShadow: shadows.small },
   inactive: {
     backgroundColor: palette.paper,

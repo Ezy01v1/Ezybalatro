@@ -159,7 +159,7 @@ describe('ShopScreen', () => {
     expect(screen.getByTestId('joker-detail')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('sell-button'));
     expect(useGame.getState().run!.jokers).toHaveLength(1);
-    expect(screen.getByTestId('sell-button')).toHaveTextContent(/Confirmar venta/);
+    expect(screen.getByTestId('sell-button')).toHaveTextContent(/¿Vender \$2\?/);
     await fireEvent.press(screen.getByTestId('sell-button'));
     expect(useGame.getState().run!.jokers).toHaveLength(0);
   });

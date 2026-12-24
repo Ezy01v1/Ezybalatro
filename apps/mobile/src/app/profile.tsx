@@ -6,13 +6,18 @@ import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { patchMe, useMe } from '@/api/me';
 import { queryClient } from '@/api/queryClient';
 import { deleteAccount } from '@/auth/account';
-import { ChipIcon } from '@/components/menu/BalanceBadge';
+import { CHIP, HUMMINGBIRD, WARNING } from '@/components/shared/menu-drawings';
+import { PixelArt } from '@/components/shared/pixel-art';
+import { Sheet } from '@/components/shared/Sheet';
 import { formatNumber } from '@/game/format';
 import { es } from '@/i18n/es';
-import { colors, layout, radii, spacing, touchTarget, typography } from '@/theme/tokens';
-import { Button, DecoRule, Screen, Text } from '@/ui/primitives';
+import { layout, outlineWidth, palette, spacing, touchTarget, typography } from '@/theme/tokens';
+import { Chip, Panel } from '@/ui/Panel';
+import { Button, Screen, Text } from '@/ui/primitives';
+import { ScreenTitle } from '@/ui/ScreenTitle';
 
-type SaveState = { kind: 'idle' } | { kind: 'saving' } | { kind: 'saved' } | { kind: 'error'; text: string };
+type SaveState =
+  { kind: 'idle' } | { kind: 'saving' } | { kind: 'saved' } | { kind: 'error'; text: string };
 type DeleteState =
   { kind: 'idle' } | { kind: 'confirm' } | { kind: 'deleting' } | { kind: 'error'; text: string };
 
@@ -68,10 +73,7 @@ export default function ProfileScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <Text variant="display" accessibilityRole="header">
-          {es.profile.title}
-        </Text>
-        <DecoRule />
+        <ScreenTitle>{es.profile.title}</ScreenTitle>
 
         {!online ? (
           <Text variant="caption" tone="danger" accessibilityLiveRegion="polite">
@@ -80,7 +82,7 @@ export default function ProfileScreen() {
         ) : null}
 
         {!profile ? (
-          <View style={styles.section}>
+          <Panel tone="night" contentStyle={styles.panel}>
             <Text tone="muted" accessibilityLiveRegion="polite">
               {me.isError ? es.profile.loadFailed : '…'}
             </Text>
@@ -93,30 +95,37 @@ export default function ProfileScreen() {
                 onPress={() => void me.refetch()}
               />
             ) : null}
-          </View>
+          </Panel>
         ) : (
           <>
-            <View style={styles.section}>
-              <Text variant="bodyMedium" nativeID="nickname-label">
-                {es.profile.nicknameLabel}
-              </Text>
-              <TextInput
-                testID="nickname-input"
-                accessibilityLabelledBy="nickname-label"
-                accessibilityLabel={es.profile.nicknameLabel}
-                value={nickname}
-                onChangeText={(value) => {
-                  setDraft(value);
-                  setSave({ kind: 'idle' });
-                }}
-                autoCapitalize="none"
-                autoCorrect={false}
-                maxLength={20}
-                editable={online && !deleting}
-                returnKeyType="done"
-                onSubmitEditing={() => changed && online && void onSave()}
-                style={styles.input}
-              />
+            <Panel tone="night" contentStyle={styles.panel}>
+              <View style={styles.identity}>
+                <View style={styles.avatar}>
+                  <PixelArt drawing={HUMMINGBIRD} width={72} />
+                </View>
+                <View style={styles.nickname}>
+                  <Text variant="subtitle" nativeID="nickname-label">
+                    {es.profile.nicknameLabel}
+                  </Text>
+                  <TextInput
+                    testID="nickname-input"
+                    accessibilityLabelledBy="nickname-label"
+                    accessibilityLabel={es.profile.nicknameLabel}
+                    value={nickname}
+                    onChangeText={(value) => {
+                      setDraft(value);
+                      setSave({ kind: 'idle' });
+                    }}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    maxLength={20}
+                    editable={online && !deleting}
+                    returnKeyType="done"
+                    onSubmitEditing={() => changed && online && void onSave()}
+                    style={styles.input}
+                  />
+                </View>
+              </View>
               {save.kind === 'error' ? (
                 <Text variant="caption" tone="danger" accessibilityLiveRegion="assertive">
                   {save.text}
@@ -136,72 +145,76 @@ export default function ProfileScreen() {
                 disabled={!changed || !online || save.kind === 'saving' || deleting}
                 onPress={() => void onSave()}
               />
-            </View>
+            </Panel>
 
-            <View style={styles.section}>
-              <Text variant="bodyMedium">{es.profile.balanceLabel}</Text>
-              <View style={styles.balanceRow}>
-                <ChipIcon size={20} />
-                <Text variant="numeric" testID="profile-balance">
-                  {formatNumber(profile.balance)}
+            <Panel tone="tin" contentStyle={styles.panel}>
+              <View style={styles.balance}>
+                <PixelArt drawing={CHIP} width={32} />
+                <Text variant="subtitle" style={styles.balanceLabel}>
+                  {es.profile.balanceLabel}
                 </Text>
+                <Chip>
+                  <Text variant="numeric" tone="money" testID="profile-balance">
+                    {formatNumber(profile.balance)}
+                  </Text>
+                </Chip>
               </View>
-              <Text variant="caption" tone="muted">
-                {es.profile.refill}
-              </Text>
-            </View>
+              <Text variant="caption">{es.profile.refill}</Text>
+            </Panel>
 
             {profile.isGuest ? (
-              <View style={styles.section}>
-                <Text variant="bodyMedium">{es.profile.guestTitle}</Text>
+              <Panel tone="paper" contentStyle={styles.panel}>
+                <Text variant="subtitle">{es.profile.guestTitle}</Text>
                 <Text variant="caption" tone="muted">
                   {es.profile.guestBody}
                 </Text>
-              </View>
+              </Panel>
             ) : null}
 
-            <View style={[styles.section, styles.danger]}>
-              <Text variant="bodyMedium" tone="danger">
-                {es.profile.deleteTitle}
-              </Text>
-              {del.kind === 'idle' || del.kind === 'error' ? (
-                <>
-                  {del.kind === 'error' ? (
-                    <Text variant="caption" tone="danger" accessibilityLiveRegion="assertive">
-                      {del.text}
-                    </Text>
-                  ) : null}
-                  <Button
-                    testID="delete-account"
-                    variant="ghost"
-                    label={es.profile.deleteAction}
-                    disabled={!online}
-                    onPress={() => setDel({ kind: 'confirm' })}
-                    style={styles.dangerButton}
-                  />
-                </>
-              ) : (
-                <>
-                  <Text variant="caption" accessibilityLiveRegion="polite">
-                    {es.profile.deleteWarning}
-                  </Text>
-                  <Button
-                    testID="delete-confirm"
-                    label={deleting ? es.profile.deleting : es.profile.deleteConfirm}
-                    disabled={deleting}
-                    onPress={() => void onDelete()}
-                    style={styles.confirmButton}
-                  />
-                  <Button
-                    testID="delete-cancel"
-                    variant="secondary"
-                    label={es.profile.deleteCancel}
-                    disabled={deleting}
-                    onPress={() => setDel({ kind: 'idle' })}
-                  />
-                </>
-              )}
+            <View style={styles.exit}>
+              {del.kind === 'error' ? (
+                <Text variant="caption" tone="danger" accessibilityLiveRegion="assertive">
+                  {del.text}
+                </Text>
+              ) : null}
+              <Button
+                testID="delete-account"
+                variant="danger"
+                label={es.profile.deleteAction}
+                disabled={!online}
+                onPress={() => setDel({ kind: 'confirm' })}
+              />
             </View>
+            <Sheet
+              visible={del.kind === 'confirm' || deleting}
+              title={es.profile.deleteTitle}
+              // Once it started there is nothing to cancel.
+              onClose={deleting ? undefined : () => setDel({ kind: 'idle' })}
+              testID="delete-sheet"
+              art={
+                <View style={styles.warning}>
+                  <PixelArt drawing={WARNING} width={56} />
+                </View>
+              }
+            >
+              <Text center accessibilityLiveRegion="polite">
+                {es.profile.deleteWarning}
+              </Text>
+              <Button
+                testID="delete-confirm"
+                variant="destroy"
+                label={deleting ? es.profile.deleting : es.profile.deleteConfirm}
+                disabled={deleting}
+                onPress={() => void onDelete()}
+              />
+              <Button
+                testID="delete-cancel"
+                variant="secondary"
+                label={es.profile.deleteCancel}
+                disabled={deleting}
+                onPress={() => setDel({ kind: 'idle' })}
+              />
+            </Sheet>
           </>
         )}
 
@@ -218,26 +231,31 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  body: { padding: layout.gutter, gap: spacing.lg, paddingTop: spacing.xl },
-  section: { gap: spacing.xs },
-  balanceRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  body: { flexGrow: 1, padding: layout.gutter, gap: spacing.lg },
+  panel: { padding: spacing.md, gap: spacing.sm },
+  identity: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.md },
+  avatar: {
+    width: 80,
+    height: 76,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: palette.plum,
+    borderWidth: outlineWidth,
+    borderColor: palette.gold,
+  },
+  nickname: { flex: 1, gap: spacing.xs },
   input: {
     ...typography.subtitle,
-    color: colors.fg,
+    color: palette.outline,
     minHeight: touchTarget,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.md,
-    backgroundColor: colors.surface,
+    borderWidth: outlineWidth,
+    borderColor: palette.outline,
+    backgroundColor: palette.cream,
     paddingHorizontal: spacing.md,
   },
-  danger: {
-    gap: spacing.sm,
-    padding: spacing.lg,
-    borderWidth: 1,
-    borderColor: colors.danger,
-    borderRadius: radii.md,
-  },
-  dangerButton: { borderColor: colors.danger },
-  confirmButton: { backgroundColor: colors.danger },
+  balance: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  balanceLabel: { flex: 1 },
+  // Away from the rest: the one thing here that cannot be undone.
+  exit: { flexGrow: 1, justifyContent: 'flex-end', gap: spacing.sm },
+  warning: { alignItems: 'center' },
 });

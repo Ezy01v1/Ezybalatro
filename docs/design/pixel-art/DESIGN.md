@@ -1,6 +1,6 @@
 # Diseño pixel art: Hojalata y lotería
 
-Resultado del encargo de [PROMPT.md](PROMPT.md). El usuario eligió el estilo C, «Hojalata y lotería», el 2026-12-23. Es la referencia visual para rehacer las pantallas. Implementado: partida (`01` a `09`).
+Resultado del encargo de [PROMPT.md](PROMPT.md). El usuario eligió el estilo C, «Hojalata y lotería», el 2026-12-23. Es la referencia visual para rehacer las pantallas. Implementado: partida (`01` a `09`), tienda (`10` a `16`) y menú (`17` a `26`).
 
 - Proyecto de Stitch: https://stitch.google.com/projects/6619034544671075206
 - `png/`: 42 imágenes a 2x (las pantallas miden 360x800; las láminas son más altas).
@@ -88,7 +88,6 @@ Mostrarlas solo a múltiplos enteros de su rejilla. Los otros 11 quedan disponib
 
 ## Pendiente al implementar
 
-- `16_tu_mazo`: las etiquetas Car, Dor y Vol usan 11 px, menos del mínimo de 13.
 - Los reversos detallados usan de 5 a 7 colores, no los 4 del encargo.
 - La ficha pequeña de Prisma en `02_jefe` conserva el dibujo antiguo; el bueno es el de `10_tienda` y `14_ficha_de_comodin`.
 - Nada se ha probado en un teléfono.
@@ -101,3 +100,13 @@ Mostrarlas solo a múltiplos enteros de su rejilla. Los otros 11 quedan disponib
 - **Mesa:** hay que conservar las apuestas de cada jugador, que faltan en `28` y `30`.
 - El abanico no gira las cartas, solo las sube y baja. Durante el conteo se quita la fila de herramientas para que quepan las cartas jugadas.
 - `06` y `07` muestran el puntaje de la mejor mano sin su nombre: la run no guarda qué mano fue.
+- **Tienda:** los consumibles y los sobres llevan también su descripción, que el diseño omite: hay que poder leer qué hacen antes de comprar. Lo que no se puede comprar conserva su botón, apagado, con el motivo al lado.
+- **Sobres** con los colores de `c6` (comodines ciruela, consumibles turquesa, cartas rojo), también en la tienda.
+- **Dibujos compartidos:** los 9 estudios usan el mismo libro, las mejoras el mismo yunque y los 6 vales el mismo boleto. Las tintas cambian de color según el palo.
+- **Cartas de sobre:** cara normal con su etiqueta, no las ilustraciones de `c3`.
+- `16_tu_mazo`: etiquetas a 15 px y nombre del palo con su cantidad. Las cartas que ya salieron llevan borde punteado, con su nota en la leyenda.
+- Confirmar una venta dice «¿Vender $6?»: el texto anterior no cabía en medio botón.
+- **Inicio:** el saldo se muestra siempre, también la primera vez. El nombre va «Naipes», sin mayúsculas forzadas.
+- **Tutorial:** conserva el puntaje, las fichas × mult y los botones, que el diseño `20` atenúa u omite: los textos hablan de ellos.
+- **Progreso:** la mejor mano no lleva cartas dibujadas, porque no se guarda cuáles fueron. Los jefes vencidos siguen mostrando su regla; sus dibujos llegan en el paso 5.
+- **Perfil:** el colibrí es un adorno fijo; todavía no se puede elegir avatar.

@@ -5,10 +5,15 @@ import {
   type RunState,
 } from '@naipes/engine';
 import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { ArtWindow } from '@/components/shared/ArtWindow';
+import { consumableDrawing } from '@/components/shared/item-drawings';
+import { PixelArt } from '@/components/shared/pixel-art';
 import { Sheet } from '@/components/shared/Sheet';
 import { haptics, playSound } from '@/feedback/feedback';
 import { useGame } from '@/game/store';
 import { CONSUMABLE_TEXTS, es, HAND_NAMES } from '@/i18n/es';
+import { spacing } from '@/theme/tokens';
 import { Button, Text } from '@/ui/primitives';
 import { useArmed } from '@/ui/useArmed';
 import { consumableErrorText } from './consumable-errors';
@@ -93,7 +98,19 @@ export function ConsumableSheet({
   };
 
   return (
-    <Sheet visible={!!instance} title={text?.name ?? ''} onClose={close} testID="consumable-detail">
+    <Sheet
+      visible={!!instance}
+      title={text?.name ?? ''}
+      onClose={close}
+      testID="consumable-detail"
+      art={
+        instance ? (
+          <ArtWindow large>
+            <PixelArt drawing={consumableDrawing(instance.consumableId)} width={96} />
+          </ArtWindow>
+        ) : null
+      }
+    >
       <Text variant="body" center>
         {text?.description}
       </Text>
@@ -125,13 +142,21 @@ export function ConsumableSheet({
           {error}
         </Text>
       ) : null}
-      <Button
-        testID="consumable-sell"
-        variant="secondary"
-        label={selling ? es.shop.sellConfirm(sellValue) : es.shop.sell(sellValue)}
-        onPress={sell}
-      />
-      <Button variant="ghost" label={es.game.close} onPress={close} />
+      <View style={styles.actions}>
+        <Button
+          testID="consumable-sell"
+          variant="secondary"
+          label={selling ? es.shop.sellConfirm(sellValue) : es.shop.sell(sellValue)}
+          onPress={sell}
+          style={styles.action}
+        />
+        <Button variant="ghost" label={es.game.close} onPress={close} style={styles.action} />
+      </View>
     </Sheet>
   );
 }
+
+const styles = StyleSheet.create({
+  actions: { flexDirection: 'row', gap: spacing.sm },
+  action: { flex: 1 },
+});

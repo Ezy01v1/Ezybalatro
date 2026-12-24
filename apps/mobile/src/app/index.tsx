@@ -1,15 +1,17 @@
 import { useNetInfo } from '@react-native-community/netinfo';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { invalidateMe, lastKnownBalance, useMe } from '@/api/me';
 import { BalanceBadge } from '@/components/menu/BalanceBadge';
+import { FairSign } from '@/components/menu/FairSign';
 import { ModeCard } from '@/components/menu/ModeCard';
 import { useGame } from '@/game/store';
 import { es } from '@/i18n/es';
 import { useSettings } from '@/settings/settings';
-import { colors, layout, spacing } from '@/theme/tokens';
-import { Button, DecoRule, Screen, Text } from '@/ui/primitives';
+import { layout, outlineWidth, palette, spacing, touchTarget } from '@/theme/tokens';
+import { Lights } from '@/ui/Awning';
+import { Button, Screen, Text } from '@/ui/primitives';
 
 export default function HomeScreen() {
   const run = useGame((s) => s.run);
@@ -46,40 +48,34 @@ export default function HomeScreen() {
   const showWelcome = balance == null && !loading;
 
   return (
-    <Screen>
+    <Screen background="plum">
+      <Lights />
       <View style={styles.top}>
         <BalanceBadge balance={balance} stale={!online && balance != null} />
-        <View style={styles.topRight}>
-          <Button
-            testID="open-progress"
-            variant="ghost"
-            label={es.progress.title}
-            onPress={() => router.push('/progress')}
-          />
-          <Button
-            testID="settings"
-            variant="ghost"
-            label={es.menu.settingsGlyph}
-            accessibilityLabel={es.menu.settings}
-            onPress={() => router.push('/settings')}
-            style={styles.gear}
-          />
-        </View>
+        <Button
+          testID="settings"
+          variant="secondary"
+          glyph
+          label={es.menu.settingsGlyph}
+          accessibilityLabel={es.menu.settings}
+          onPress={() => router.push('/settings')}
+          style={styles.gear}
+        />
       </View>
-      <View style={styles.header}>
-        <Text variant="display" tone="primary" center style={styles.title}>
-          {es.appName}
-        </Text>
-        <DecoRule style={styles.rule} />
-      </View>
-
-      <View style={styles.cards}>
-        <ModeCard title={es.home.roguelike} hint={es.menu.roguelikeHint}>
-          {canContinue ? (
-            <Text variant="caption" tone="muted">
-              {es.menu.runInProgress(run.ante)}
-            </Text>
-          ) : null}
+      <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
+        <FairSign name={es.appName} />
+        <ModeCard
+          tone="tin"
+          title={es.home.roguelike}
+          hint={es.menu.roguelikeHint}
+          badge={
+            canContinue ? (
+              <Text variant="caption" style={styles.inProgress}>
+                {es.menu.runInProgress(run.ante)}
+              </Text>
+            ) : undefined
+          }
+        >
           {saveStatus === 'corrupt' ? (
             <Text variant="caption" tone="danger" accessibilityLiveRegion="polite">
               {es.home.corruptSave}
@@ -93,31 +89,31 @@ export default function HomeScreen() {
               onPress={() => router.push('/run')}
             />
           ) : null}
-          <Button
-            testID="new-run"
-            variant={canContinue ? 'secondary' : 'primary'}
-            label={es.home.newRun}
-            onPress={() => {
-              // The very first run opens the tutorial, which can be skipped.
-              if (!tutorialDone && !canContinue) return router.push('/tutorial');
-              startRun();
-              router.push('/run');
-            }}
-          />
-          <Button
-            testID="seeded-run"
-            variant="ghost"
-            label={es.home.seededRun}
-            onPress={() => router.push('/seed')}
-          />
+          <View style={canContinue ? styles.row : styles.column}>
+            <Button
+              testID="new-run"
+              variant={canContinue ? 'secondary' : 'primary'}
+              label={es.home.newRun}
+              onPress={() => {
+                // The very first run opens the tutorial, which can be skipped.
+                if (!tutorialDone && !canContinue) return router.push('/tutorial');
+                startRun();
+                router.push('/run');
+              }}
+              style={canContinue && styles.newRun}
+            />
+            <Button
+              testID="seeded-run"
+              variant="ghost"
+              label={es.home.seededRun}
+              onPress={() => router.push('/seed')}
+              style={canContinue && styles.seeded}
+            />
+          </View>
         </ModeCard>
 
-        <ModeCard title={es.menu.tableTitle} hint={es.menu.tableHint}>
-          {showWelcome ? (
-            <Text variant="caption" tone="muted">
-              {es.menu.welcomeChips}
-            </Text>
-          ) : null}
+        <ModeCard tone="cream" title={es.menu.tableTitle} hint={es.menu.tableHint}>
+          {showWelcome ? <Text variant="caption">{es.menu.welcomeChips}</Text> : null}
           {!online ? (
             <Text variant="caption" tone="danger" accessibilityLiveRegion="polite">
               {es.menu.offline}
@@ -125,12 +121,20 @@ export default function HomeScreen() {
           ) : null}
           <Button
             testID="quick-table"
+            variant="buy"
             label={es.menu.quickTable}
             disabled={!online}
             onPress={() => router.push('/table')}
           />
         </ModeCard>
-      </View>
+        <Button
+          testID="open-progress"
+          variant="ghost"
+          label={es.progress.title}
+          onPress={() => router.push('/progress')}
+          style={styles.progress}
+        />
+      </ScrollView>
     </Screen>
   );
 }
@@ -138,15 +142,24 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   top: {
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: layout.gutter,
-    paddingTop: spacing.md,
+    paddingTop: spacing.xs,
+    // Over the wheel, which goes up behind it.
+    zIndex: 1,
   },
-  topRight: { flexDirection: 'row', gap: spacing.sm },
-  gear: { minWidth: 44, borderColor: colors.border },
-  header: { paddingHorizontal: layout.gutter, paddingTop: spacing.lg, gap: spacing.sm },
-  title: { fontSize: 48, lineHeight: 52 },
-  rule: { marginHorizontal: spacing.xxl },
-  cards: { paddingHorizontal: layout.gutter, paddingTop: spacing.xl, gap: spacing.lg },
+  gear: { width: touchTarget, paddingHorizontal: 0 },
+  body: { flexGrow: 1, paddingHorizontal: layout.gutter, gap: spacing.lg },
+  inProgress: {
+    color: palette.outline,
+    backgroundColor: palette.turquoise,
+    borderWidth: outlineWidth,
+    borderColor: palette.outline,
+    paddingHorizontal: spacing.sm,
+  },
+  row: { flexDirection: 'row', gap: spacing.sm },
+  column: { gap: spacing.sm },
+  newRun: { flex: 2, paddingHorizontal: spacing.xs },
+  seeded: { flex: 3, paddingHorizontal: spacing.xs },
+  progress: { marginBottom: spacing.md },
 });

@@ -1,44 +1,85 @@
 import { router } from 'expo-router';
-import { ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { BOOK, CHEVRON, PERSON, PHONE, REPEAT, SPEAKER } from '@/components/shared/menu-drawings';
+import { PixelArt, type PixelDrawing } from '@/components/shared/pixel-art';
 import { haptics, playSound } from '@/feedback/feedback';
 import { es } from '@/i18n/es';
 import { useSettings } from '@/settings/settings';
-import { colors, layout, spacing, touchTarget } from '@/theme/tokens';
-import { Button, DecoRule, Screen, Text } from '@/ui/primitives';
+import { layout, spacing } from '@/theme/tokens';
+import { Panel } from '@/ui/Panel';
+import { PixelSwitch } from '@/ui/PixelSwitch';
+import { Button, Screen, Text } from '@/ui/primitives';
+import { ScreenTitle } from '@/ui/ScreenTitle';
 
 const t = es.settings;
+const ICON = 24;
 
+/** The whole plate is the switch: easier to hit than the drawing. */
 function Toggle({
   testID,
+  icon,
   label,
   help,
   value,
   onChange,
 }: {
   testID: string;
+  icon: PixelDrawing;
   label: string;
   help: string;
   value: boolean;
   onChange: (value: boolean) => void;
 }) {
   return (
-    <View style={styles.row}>
-      <View style={styles.rowText}>
-        <Text variant="bodyMedium">{label}</Text>
-        <Text variant="caption" tone="muted">
-          {help}
+    <Pressable
+      testID={testID}
+      accessibilityRole="switch"
+      accessibilityLabel={label}
+      accessibilityHint={help}
+      accessibilityState={{ checked: value }}
+      onPress={() => onChange(!value)}
+    >
+      <Panel tone="tin" contentStyle={styles.toggle}>
+        <View style={styles.row}>
+          <PixelArt drawing={icon} width={ICON} />
+          <Text variant="title" style={styles.label}>
+            {label}
+          </Text>
+          <PixelSwitch on={value} />
+        </View>
+        <Text variant="caption">{help}</Text>
+      </Panel>
+    </Pressable>
+  );
+}
+
+function NavRow({
+  testID,
+  icon,
+  label,
+  path,
+}: {
+  testID: string;
+  icon: PixelDrawing;
+  label: string;
+  path: '/help' | '/tutorial' | '/profile';
+}) {
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={() => router.push(path)}
+      style={({ pressed }) => pressed && styles.pressed}
+    >
+      <Panel tone="paper" contentStyle={[styles.row, styles.nav]}>
+        <PixelArt drawing={icon} width={ICON} />
+        <Text variant="subtitle" style={styles.label}>
+          {label}
         </Text>
-      </View>
-      <Switch
-        testID={testID}
-        accessibilityLabel={label}
-        accessibilityHint={help}
-        value={value}
-        onValueChange={onChange}
-        trackColor={{ false: colors.border, true: colors.primary }}
-        thumbColor={colors.fg}
-      />
-    </View>
+        <PixelArt drawing={CHEVRON} width={12} />
+      </Panel>
+    </Pressable>
   );
 }
 
@@ -49,12 +90,10 @@ export default function SettingsScreen() {
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.body}>
-        <Text variant="display" accessibilityRole="header">
-          {t.title}
-        </Text>
-        <DecoRule />
+        <ScreenTitle>{t.title}</ScreenTitle>
         <Toggle
           testID="setting-sound"
+          icon={SPEAKER}
           label={t.sound}
           help={t.soundHelp}
           value={sound}
@@ -66,6 +105,7 @@ export default function SettingsScreen() {
         />
         <Toggle
           testID="setting-haptics"
+          icon={PHONE}
           label={t.haptics}
           help={t.hapticsHelp}
           value={vibration}
@@ -74,33 +114,23 @@ export default function SettingsScreen() {
             haptics.play();
           }}
         />
-        <DecoRule />
-        <Button
-          testID="open-help"
-          variant="secondary"
-          label={es.help.title}
-          onPress={() => router.push('/help')}
-        />
-        <Button
-          testID="open-tutorial"
-          variant="secondary"
-          label={t.repeatTutorial}
-          onPress={() => router.push('/tutorial')}
-        />
-        <Button
-          testID="open-profile"
-          variant="secondary"
-          label={t.profile}
-          onPress={() => router.push('/profile')}
-        />
-        <Button variant="ghost" label={t.back} onPress={() => router.back()} />
+        <NavRow testID="open-help" icon={BOOK} label={es.help.title} path="/help" />
+        <NavRow testID="open-tutorial" icon={REPEAT} label={t.repeatTutorial} path="/tutorial" />
+        <NavRow testID="open-profile" icon={PERSON} label={t.profile} path="/profile" />
       </ScrollView>
+      <View style={styles.footer}>
+        <Button label={t.back} onPress={() => router.back()} />
+      </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  body: { padding: layout.gutter, paddingTop: spacing.xxl, gap: spacing.lg },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: touchTarget },
-  rowText: { flex: 1 },
+  body: { padding: layout.gutter, gap: spacing.lg },
+  toggle: { padding: spacing.md, gap: spacing.sm },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  nav: { padding: spacing.md },
+  label: { flex: 1 },
+  pressed: { transform: [{ translateX: 2 }, { translateY: 2 }] },
+  footer: { paddingHorizontal: layout.gutter, paddingVertical: spacing.sm },
 });

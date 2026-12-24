@@ -1,36 +1,50 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { colors, radii, spacing } from '@/theme/tokens';
+import { spacing } from '@/theme/tokens';
+import { Panel } from '@/ui/Panel';
 import { Text } from '@/ui/primitives';
 
+/** One of the two games of the app: a tin plate (roguelike) or a lottery card (table). */
 export function ModeCard({
   title,
   hint,
+  badge,
+  tone,
   children,
 }: {
   title: string;
   hint: string;
+  /** Shown next to the title, instead of the hint. */
+  badge?: ReactNode;
+  tone: 'tin' | 'cream';
   children: ReactNode;
 }) {
   return (
-    <View style={styles.card}>
-      <Text variant="subtitle">{title}</Text>
-      <Text variant="caption" tone="muted">
-        {hint}
-      </Text>
+    <Panel tone={tone} contentStyle={styles.card}>
+      <View style={styles.title}>
+        <Text variant="title" accessibilityRole="header">
+          {title}
+        </Text>
+        {badge}
+      </View>
+      {badge ? null : (
+        <Text variant="caption" tone="muted">
+          {hint}
+        </Text>
+      )}
       <View style={styles.actions}>{children}</View>
-    </View>
+    </Panel>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    padding: spacing.lg,
+  card: { padding: spacing.md, gap: spacing.xxs },
+  title: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     gap: spacing.xs,
-    backgroundColor: colors.surface,
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
   },
   actions: { gap: spacing.sm, marginTop: spacing.sm },
 });
