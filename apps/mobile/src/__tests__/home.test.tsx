@@ -122,6 +122,12 @@ describe('HomeScreen', () => {
     expect(mockPush).toHaveBeenCalledWith('/settings');
   });
 
+  it('opens the progress screen', async () => {
+    await render(<HomeScreen />);
+    await fireEvent.press(screen.getByTestId('open-progress'));
+    expect(mockPush).toHaveBeenCalledWith('/progress');
+  });
+
   it('opens the table and refreshes the balance when coming back', async () => {
     await render(<HomeScreen />);
     expect(mockInvalidate).not.toHaveBeenCalled();

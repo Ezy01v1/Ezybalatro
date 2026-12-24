@@ -49,14 +49,22 @@ export default function HomeScreen() {
     <Screen>
       <View style={styles.top}>
         <BalanceBadge balance={balance} stale={!online && balance != null} />
-        <Button
-          testID="settings"
-          variant="ghost"
-          label={es.menu.settingsGlyph}
-          accessibilityLabel={es.menu.settings}
-          onPress={() => router.push('/settings')}
-          style={styles.gear}
-        />
+        <View style={styles.topRight}>
+          <Button
+            testID="open-progress"
+            variant="ghost"
+            label={es.progress.title}
+            onPress={() => router.push('/progress')}
+          />
+          <Button
+            testID="settings"
+            variant="ghost"
+            label={es.menu.settingsGlyph}
+            accessibilityLabel={es.menu.settings}
+            onPress={() => router.push('/settings')}
+            style={styles.gear}
+          />
+        </View>
       </View>
       <View style={styles.header}>
         <Text variant="display" tone="primary" center style={styles.title}>
@@ -135,6 +143,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: layout.gutter,
     paddingTop: spacing.md,
   },
+  topRight: { flexDirection: 'row', gap: spacing.sm },
   gear: { minWidth: 44, borderColor: colors.border },
   header: { paddingHorizontal: layout.gutter, paddingTop: spacing.lg, gap: spacing.sm },
   title: { fontSize: 48, lineHeight: 52 },
