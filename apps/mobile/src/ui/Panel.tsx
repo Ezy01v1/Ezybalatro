@@ -31,13 +31,8 @@ export function Panel({ tone, children, edge, style, contentStyle, ...rest }: Pa
   const inner = edge ?? base.edge;
   return (
     <View {...rest} style={[styles.outer, { backgroundColor: fill }, style]}>
-      <View
-        style={[
-          styles.inner,
-          inner ? { borderWidth: outlineWidth, borderColor: inner } : null,
-          contentStyle,
-        ]}
-      >
+      {inner ? <View style={[styles.edge, { borderColor: inner }]} /> : null}
+      <View style={[styles.inner, inner ? styles.insideEdge : null, contentStyle]}>
         <SurfaceContext value={surface}>{children}</SurfaceContext>
       </View>
       {tone === 'tin' ? RIVETS.map((at, i) => <View key={i} style={[styles.rivet, at]} />) : null}
@@ -67,8 +62,18 @@ export function Chip({
 }
 
 const styles = StyleSheet.create({
-  outer: { borderWidth: outlineWidth, borderColor: palette.outline, boxShadow: shadows.hard },
-  inner: { flexGrow: 1, padding: spacing.sm },
+  // A panel taller than its content (a minimum height, a row of panels) centers it. Never make the
+  // inner box grow instead: Yoga then stretches an auto-height panel to all the space on offer.
+  outer: {
+    justifyContent: 'center',
+    borderWidth: outlineWidth,
+    borderColor: palette.outline,
+    boxShadow: shadows.hard,
+  },
+  /** Drawn apart from the content, so it always goes all the way around the panel. */
+  edge: { ...StyleSheet.absoluteFill, borderWidth: outlineWidth, pointerEvents: 'none' },
+  inner: { padding: spacing.sm },
+  insideEdge: { margin: outlineWidth },
   rivet: {
     position: 'absolute',
     width: 4,
