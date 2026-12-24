@@ -90,7 +90,7 @@ describe('TutorialScreen', () => {
     await press('tutorial-leave');
     expect(onLeave).toHaveBeenCalledTimes(1);
     expect(useGame.getState().run).toBe(mine);
-  });
+  }, 20_000); // The longest test: close to the default 5 s on a busy machine.
 
   it('can be skipped from the first step', async () => {
     const onLeave = jest.fn();

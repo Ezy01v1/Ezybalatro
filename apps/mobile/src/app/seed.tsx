@@ -1,13 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  TextInput,
-  View,
-} from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { ArtWindow } from '@/components/shared/ArtWindow';
 import { SEED_PACKET } from '@/components/shared/menu-drawings';
 import { PixelArt } from '@/components/shared/pixel-art';
@@ -42,7 +35,8 @@ export default function SeedScreen() {
   return (
     <Screen>
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        // Android too: the app draws edge to edge, so the window no longer shrinks for the keyboard.
+        behavior="padding"
         style={styles.fill}
       >
         <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">

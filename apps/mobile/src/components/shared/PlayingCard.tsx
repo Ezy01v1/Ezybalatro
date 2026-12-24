@@ -62,6 +62,8 @@ export interface PlayingCardProps {
   pulseKey?: number;
   /** Position in the deal, for the staggered entrance. */
   dealIndex?: number;
+  /** No entering, leaving or sliding: for whoever animates the card from outside (the table). */
+  still?: boolean;
   onPress?: (cardId: string) => void;
 }
 
@@ -83,6 +85,7 @@ function PlayingCardComponent({
   winning = false,
   pulseKey = 0,
   dealIndex = 0,
+  still = false,
   onPress,
 }: PlayingCardProps) {
   const reduced = useReducedMotion();
@@ -121,9 +124,9 @@ function PlayingCardComponent({
   return (
     // Outer view: layout animations (deal in, leave, slide to a new place). Inner view: lift/pulse.
     <Animated.View
-      entering={entering}
-      exiting={reduced ? undefined : FadeOutUp.duration(200)}
-      layout={reduced ? undefined : LinearTransition.duration(200)}
+      entering={still ? undefined : entering}
+      exiting={still || reduced ? undefined : FadeOutUp.duration(200)}
+      layout={still || reduced ? undefined : LinearTransition.duration(200)}
       style={[styles.wrap, { left: x, width, height, top: layout.card.lift + y }]}
     >
       <Animated.View style={[styles.fill, animated]}>
