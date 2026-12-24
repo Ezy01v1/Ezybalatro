@@ -1,4 +1,4 @@
-import { findConsumable, type BlindKind, type HandCategory } from '@naipes/engine';
+import { findConsumable, type BlindKind, type RunHand } from '@naipes/engine';
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
@@ -122,7 +122,7 @@ export function HandPreview({
   mult,
   score,
 }: {
-  handType: HandCategory | null;
+  handType: RunHand | null;
   level?: number;
   chips?: number;
   mult?: number;

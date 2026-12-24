@@ -11,7 +11,7 @@ import type {
   TagDefinition,
   VoucherDefinition,
 } from './types';
-import { HAND_CATEGORIES, type HandCategory } from '../hands/hand-category';
+import { HAND_CATEGORIES, SECRET_HANDS, type RunHand } from '../hands/hand-category';
 
 /**
  * Roguelike content as data. Values are original and meant to be tuned with the balance simulation.
@@ -36,7 +36,7 @@ export const CARD_CHIPS: Readonly<Record<Rank, number>> = {
   14: 11,
 };
 
-export const HAND_TYPES: Readonly<Record<HandCategory, HandTypeStats>> = {
+export const HAND_TYPES: Readonly<Record<RunHand, HandTypeStats>> = {
   high_card: { chips: 5, mult: 1, chipsPerLevel: 10, multPerLevel: 1 },
   pair: { chips: 12, mult: 2, chipsPerLevel: 15, multPerLevel: 1 },
   two_pair: { chips: 24, mult: 2, chipsPerLevel: 20, multPerLevel: 1 },
@@ -46,11 +46,20 @@ export const HAND_TYPES: Readonly<Record<HandCategory, HandTypeStats>> = {
   full_house: { chips: 48, mult: 4, chipsPerLevel: 25, multPerLevel: 2 },
   four_of_a_kind: { chips: 70, mult: 7, chipsPerLevel: 30, multPerLevel: 3 },
   straight_flush: { chips: 110, mult: 8, chipsPerLevel: 40, multPerLevel: 4 },
+  five_of_a_kind: { chips: 130, mult: 11, chipsPerLevel: 35, multPerLevel: 3 },
+  flush_house: { chips: 140, mult: 12, chipsPerLevel: 40, multPerLevel: 4 },
+  flush_five: { chips: 170, mult: 15, chipsPerLevel: 50, multPerLevel: 4 },
 };
 
 const isFace = (rank: Rank) => rank >= 11 && rank <= 13;
-const hasPair = (type: string) =>
-  ['pair', 'two_pair', 'three_of_a_kind', 'full_house', 'four_of_a_kind'].includes(type);
+/** Hands that contain others: a flush house is also a flush, a full house, a trio and a pair. */
+const hasFour = (type: RunHand) =>
+  ['four_of_a_kind', 'five_of_a_kind', 'flush_five'].includes(type);
+const hasThree = (type: RunHand) =>
+  ['three_of_a_kind', 'full_house', 'flush_house'].includes(type) || hasFour(type);
+const hasPair = (type: RunHand) => ['pair', 'two_pair'].includes(type) || hasThree(type);
+const hasFlush = (type: RunHand) =>
+  ['flush', 'straight_flush', 'flush_house', 'flush_five'].includes(type);
 
 /**
  * MVP jokers (20). The first 5 are the reference set for each kind of effect: flat +mult, ×mult,
@@ -122,18 +131,14 @@ export const JOKERS: readonly JokerDefinition[] = [
     id: 'fan',
     rarity: 'common',
     cost: 5,
-    onHandScored: (_self, ctx) =>
-      ctx.handType === 'flush' || ctx.handType === 'straight_flush' ? { chips: 60 } : undefined,
+    onHandScored: (_self, ctx) => (hasFlush(ctx.handType) ? { chips: 60 } : undefined),
   },
   // "Trío Dinámico": ×2 mult with three of a kind, full house or four of a kind.
   {
     id: 'dynamic_trio',
     rarity: 'uncommon',
     cost: 7,
-    onHandScored: (_self, ctx) =>
-      ['three_of_a_kind', 'full_house', 'four_of_a_kind'].includes(ctx.handType)
-        ? { xMult: 2 }
-        : undefined,
+    onHandScored: (_self, ctx) => (hasThree(ctx.handType) ? { xMult: 2 } : undefined),
   },
   // "Minimalista": +12 mult when you play 3 cards or fewer.
   {
@@ -333,7 +338,8 @@ export const JOKERS: readonly JokerDefinition[] = [
     cost: 6,
     initialState: { mult: 0 },
     onRoundEnd: (self) => ({ state: { mult: (self.state.mult ?? 0) + 1 } }),
-    onHandScored: (self) => ((self.state.mult ?? 0) > 0 ? { mult: self.state.mult ?? 0 } : undefined),
+    onHandScored: (self) =>
+      (self.state.mult ?? 0) > 0 ? { mult: self.state.mult ?? 0 } : undefined,
   },
   // "Mano Llena": +30 chips when you play 5 cards.
   {
@@ -372,9 +378,7 @@ export const JOKERS: readonly JokerDefinition[] = [
     rarity: 'rare',
     cost: 8,
     onHandScored: (_self, ctx) =>
-      ctx.handType === 'four_of_a_kind' || ctx.handType === 'straight_flush'
-        ? { xMult: 4 }
-        : undefined,
+      hasFour(ctx.handType) || ctx.handType === 'straight_flush' ? { xMult: 4 } : undefined,
   },
   // "Doble Eco": with a pair or two pair, every scoring card is played once more.
   {
@@ -444,18 +448,20 @@ export const EDITIONS: readonly EditionDefinition[] = [
   { id: 'ample', cost: 4, extraJokerSlots: 1 },
 ];
 
+const study = (hand: RunHand): ConsumableDefinition => ({
+  id: `study_${hand}`,
+  cost: 3,
+  targets: null,
+  ops: [{ op: 'levelUpHand', hand }],
+});
+
 /**
- * Consumables (22): 9 studies (one per hand type, usable in the shop) and 13 that act on cards
+ * Consumables (25): 12 studies (one per hand type, usable in the shop) and 13 that act on cards
  * from the hand (usable during a blind). Comments: proposed es-419 name and effect.
  */
 export const CONSUMABLES: readonly ConsumableDefinition[] = [
   // "Estudio de <mano>": raises that hand type by one level. One per hand category.
-  ...HAND_CATEGORIES.map((hand): ConsumableDefinition => ({
-    id: `study_${hand}`,
-    cost: 3,
-    targets: null,
-    ops: [{ op: 'levelUpHand', hand }],
-  })),
+  ...HAND_CATEGORIES.map(study),
   // "Refuerzo": gives 1-2 cards the "Reforzada" enhancement.
   {
     id: 'reinforce',
@@ -512,6 +518,8 @@ export const CONSUMABLES: readonly ConsumableDefinition[] = [
   { id: 'scrap', cost: 2, targets: { min: 1, max: 2 }, ops: [{ op: 'destroyCards' }] },
   // "Gemelo": adds a copy of 1 card to the deck.
   { id: 'twin', cost: 4, targets: { min: 1, max: 1 }, ops: [{ op: 'duplicateCard' }] },
+  // Last, so that a run that never finds a secret hand is offered the same as before they existed.
+  ...SECRET_HANDS.map(study),
 ];
 
 /** The 13 bosses: 11 regular (drawn before the last ante) and 2 final (ante 8). */

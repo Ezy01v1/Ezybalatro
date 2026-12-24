@@ -1,9 +1,9 @@
 import type { Card } from '../cards';
-import type { HandCategory } from './hand-category';
+import type { RunHand } from './hand-category';
 import { groupByRank, isFlush, straightHigh } from './rank-groups';
 
 export interface PlayedHand<T extends Card = Card> {
-  readonly type: HandCategory;
+  readonly type: RunHand;
   /** Cards that score, in the order they were played (left to right). */
   readonly scoringCards: readonly T[];
 }
@@ -25,10 +25,14 @@ export function evaluatePlayedHand<T extends Card>(cards: readonly T[]): PlayedH
   const firstGroups = (count: number) =>
     inPlayOrder(groups.slice(0, count).flatMap((g) => g.cards));
 
+  const fullHouse = sizes[0] === 3 && sizes[1] === 2;
+  // The secret hands: only a deck with repeated cards can make them.
+  if (sizes[0] === 5)
+    return { type: flush ? 'flush_five' : 'five_of_a_kind', scoringCards: [...cards] };
+  if (fullHouse && flush) return { type: 'flush_house', scoringCards: [...cards] };
   if (straight && flush) return { type: 'straight_flush', scoringCards: [...cards] };
-  // A 5-of-a-kind (only possible with a modified deck) scores as four of a kind with its first 4 cards.
-  if (sizes[0]! >= 4) return { type: 'four_of_a_kind', scoringCards: firstGroups(1).slice(0, 4) };
-  if (sizes[0] === 3 && sizes[1] === 2) return { type: 'full_house', scoringCards: [...cards] };
+  if (sizes[0] === 4) return { type: 'four_of_a_kind', scoringCards: firstGroups(1) };
+  if (fullHouse) return { type: 'full_house', scoringCards: [...cards] };
   if (flush) return { type: 'flush', scoringCards: [...cards] };
   if (straight) return { type: 'straight', scoringCards: [...cards] };
   if (sizes[0] === 3) return { type: 'three_of_a_kind', scoringCards: firstGroups(1) };

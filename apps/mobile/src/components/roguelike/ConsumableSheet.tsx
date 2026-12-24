@@ -1,9 +1,4 @@
-import {
-  consumableSellValue,
-  findConsumable,
-  type HandCategory,
-  type RunState,
-} from '@naipes/engine';
+import { consumableSellValue, findConsumable, type RunHand, type RunState } from '@naipes/engine';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { ArtWindow } from '@/components/shared/ArtWindow';
@@ -77,7 +72,7 @@ export function ConsumableSheet({
     haptics.select();
     playSound('select');
     // The study's new level is read from the run the engine just produced.
-    let hand: HandCategory | undefined;
+    let hand: RunHand | undefined;
     for (const op of def.ops) if (op.op === 'levelUpHand') hand = op.hand;
     const level = hand ? useGame.getState().run?.handLevels[hand] : undefined;
     onUsed?.(

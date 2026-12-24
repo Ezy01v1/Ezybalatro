@@ -1,4 +1,4 @@
-import { HAND_CATEGORIES, handBase, type RunState } from '@naipes/engine';
+import { handBase, isSecretHand, RUN_HANDS, type RunState } from '@naipes/engine';
 import { StyleSheet, View } from 'react-native';
 import { formatNumber } from '@/game/format';
 import { useGame } from '@/game/store';
@@ -23,27 +23,30 @@ export function HandLevelsSheet({
   return (
     <Sheet visible={visible} title={es.game.handLevels} onClose={onClose}>
       <View style={styles.list}>
-        {[...HAND_CATEGORIES].reverse().map((hand) => {
-          const level = run.handLevels[hand];
-          const base = handBase(hand, level);
-          return (
-            <View key={hand} style={[styles.row, level > 1 && styles.raised]} accessible>
-              <Text numberOfLines={1} style={styles.name}>
-                {HAND_NAMES[hand]}
-              </Text>
-              <Text variant="caption" tone="muted">
-                {es.game.levelShort(level)}
-              </Text>
-              <View style={[styles.num, styles.chips]}>
-                <Text variant="subtitle">{formatNumber(base.chips)}</Text>
+        {/* A secret hand stays out of the list until it is played. */}
+        {RUN_HANDS.filter((h) => !isSecretHand(h) || run.handPlays[h] > 0)
+          .reverse()
+          .map((hand) => {
+            const level = run.handLevels[hand];
+            const base = handBase(hand, level);
+            return (
+              <View key={hand} style={[styles.row, level > 1 && styles.raised]} accessible>
+                <Text numberOfLines={1} style={styles.name}>
+                  {HAND_NAMES[hand]}
+                </Text>
+                <Text variant="caption" tone="muted">
+                  {es.game.levelShort(level)}
+                </Text>
+                <View style={[styles.num, styles.chips]}>
+                  <Text variant="subtitle">{formatNumber(base.chips)}</Text>
+                </View>
+                <Text variant="caption">×</Text>
+                <View style={[styles.num, styles.mult]}>
+                  <Text variant="subtitle">{formatNumber(base.mult)}</Text>
+                </View>
               </View>
-              <Text variant="caption">×</Text>
-              <View style={[styles.num, styles.mult]}>
-                <Text variant="subtitle">{formatNumber(base.mult)}</Text>
-              </View>
-            </View>
-          );
-        })}
+            );
+          })}
       </View>
       <Button label={es.game.close} onPress={onClose} />
       <Button

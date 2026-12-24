@@ -1,5 +1,5 @@
 import type { Card, Rank, Suit } from '../cards';
-import type { HandCategory } from '../hands/hand-category';
+import type { RunHand } from '../hands/hand-category';
 
 /** A card in a run's deck. Same rank/suit/id as a standard card, plus optional modifiers. */
 export interface RunCard extends Card {
@@ -30,7 +30,7 @@ export interface JokerEffect extends Effect {
 }
 
 export interface HandContext {
-  readonly handType: HandCategory;
+  readonly handType: RunHand;
   readonly played: readonly RunCard[];
   readonly scoring: readonly RunCard[];
   readonly held: readonly RunCard[];
@@ -141,7 +141,7 @@ export interface EnhancementDefinition {
 
 /** One operation of a consumable, applied in order. Adding a consumable never touches the reducer. */
 export type ConsumableOp =
-  | { readonly op: 'levelUpHand'; readonly hand: HandCategory }
+  | { readonly op: 'levelUpHand'; readonly hand: RunHand }
   | { readonly op: 'enhanceCards'; readonly enhancement: string }
   | { readonly op: 'changeSuit'; readonly suit: Suit }
   | { readonly op: 'shiftRank'; readonly delta: number }
@@ -272,5 +272,5 @@ export interface RunContent {
   readonly packs: readonly PackDefinition[];
   readonly vouchers: readonly VoucherDefinition[];
   readonly tags: readonly TagDefinition[];
-  readonly handTypes: Readonly<Record<HandCategory, HandTypeStats>>;
+  readonly handTypes: Readonly<Record<RunHand, HandTypeStats>>;
 }

@@ -1,5 +1,5 @@
 import { createStandardDeck, RANKS, shuffleDeck, SUITS, type Rank } from '../cards';
-import { categoryStrength, HAND_CATEGORIES, type HandCategory } from '../hands/hand-category';
+import { isSecretHand, RUN_HANDS, type RunHand } from '../hands/hand-category';
 import { evaluatePlayedHand } from '../hands/played-hand';
 import { nextInt, type Rng } from '../rng';
 import { SeededRng, type SeededRngState } from '../seeded-rng';
@@ -165,10 +165,10 @@ export interface RunState {
   readonly vouchers: readonly string[];
   /** Set while a bought pack is open. */
   readonly openPack: OpenPack | null;
-  readonly handLevels: Readonly<Record<HandCategory, number>>;
+  readonly handLevels: Readonly<Record<RunHand, number>>;
   readonly handsPlayed: number;
   /** Times each hand type was played in the run. */
-  readonly handPlays: Readonly<Record<HandCategory, number>>;
+  readonly handPlays: Readonly<Record<RunHand, number>>;
   readonly bestHandScore: number;
   readonly shop: readonly ShopOffer[];
   readonly rerollCost: number;
@@ -258,7 +258,7 @@ export type RunEvent =
   | { readonly type: 'cardsDrawn'; readonly cardIds: readonly string[] }
   | {
       readonly type: 'handScored';
-      readonly handType: HandCategory;
+      readonly handType: RunHand;
       readonly playedIds: readonly string[];
       readonly scoringIds: readonly string[];
       readonly steps: readonly ScoreStep[];
@@ -347,8 +347,8 @@ interface Draft extends Omit<
   consumables: ConsumableInstance[];
   vouchers: string[];
   tags: string[];
-  handLevels: Record<HandCategory, number>;
-  handPlays: Record<HandCategory, number>;
+  handLevels: Record<RunHand, number>;
+  handPlays: Record<RunHand, number>;
   shop: ShopOffer[];
   rng: {
     deck: SeededRngState;
@@ -362,7 +362,7 @@ interface Draft extends Omit<
 
 /** The same number for every hand type. */
 const perHand = (n: number) =>
-  Object.fromEntries(HAND_CATEGORIES.map((h) => [h, n])) as Record<HandCategory, number>;
+  Object.fromEntries(RUN_HANDS.map((h) => [h, n])) as Record<RunHand, number>;
 
 const BLIND_ORDER: readonly BlindKind[] = ['small', 'big', 'boss'];
 
@@ -452,6 +452,18 @@ export function replayRun(
     events.push(...result.events);
   }
   return { state, events };
+}
+
+/**
+ * A saved run may come from before some hand types existed: they start at level 1, never played.
+ * Everything else is the same shape (that is what `RUN_STATE_VERSION` promises).
+ */
+export function upgradeRun(run: RunState): RunState {
+  return {
+    ...run,
+    handLevels: { ...perHand(1), ...run.handLevels },
+    handPlays: { ...perHand(0), ...run.handPlays },
+  };
 }
 
 type RunError = { code: RunErrorCode; message: string };
@@ -810,6 +822,15 @@ function pickFromHand(d: Draft, cardIds: readonly string[]): RunCard[] | null {
  * Random jokers (not owned, no repeats), then distinct consumables. The jokers are drawn first so
  * the shop sub-stream order of the jokers never moves (saved seeds rely on it).
  */
+/** The study of a secret hand is only for whoever already played that hand in this run. */
+function availableConsumables(d: Draft, content: RunContent): ConsumableDefinition[] {
+  return content.consumables.filter((c) =>
+    c.ops.every(
+      (op) => op.op !== 'levelUpHand' || !isSecretHand(op.hand) || d.handPlays[op.hand] > 0,
+    ),
+  );
+}
+
 function rollOffers(d: Draft, content: RunContent): ShopOffer[] {
   const rng = new SeededRng(d.rng.shop);
   const owned = new Set(d.jokers.map((j) => j.jokerId));
@@ -817,7 +838,7 @@ function rollOffers(d: Draft, content: RunContent): ShopOffer[] {
   const offers: ShopOffer[] = [];
   for (const joker of drawJokers(rng, pool, d.config.shopJokerOffers, d.config.rarityWeights))
     offers.push({ kind: 'joker', jokerId: joker.id, price: joker.cost, sold: false });
-  const consumablePool = [...content.consumables];
+  const consumablePool = availableConsumables(d, content);
   for (let i = 0; i < d.config.shopConsumableOffers && consumablePool.length > 0; i++) {
     const [consumable] = consumablePool.splice(nextInt(rng, consumablePool.length), 1);
     offers.push({
@@ -1027,7 +1048,7 @@ function rollPackItems(d: Draft, pack: PackDefinition, content: RunContent): Pac
       break;
     }
     case 'consumable':
-      items = drawDistinct(rng, content.consumables, pack.size).map((c) => ({
+      items = drawDistinct(rng, availableConsumables(d, content), pack.size).map((c) => ({
         kind: 'consumable',
         consumableId: c.id,
       }));
@@ -1383,13 +1404,10 @@ export function nextRerollCost(state: Pick<RunState, 'rerollCost' | 'freeRerolls
 }
 
 /** The hand type played most often in the run; a tie goes to the stronger hand. */
-export function mostPlayedHand(state: Pick<RunState, 'handPlays'>): HandCategory {
-  return HAND_CATEGORIES.reduce((best, hand) =>
-    state.handPlays[hand] > state.handPlays[best] ||
-    (state.handPlays[hand] === state.handPlays[best] &&
-      categoryStrength(hand) > categoryStrength(best))
-      ? hand
-      : best,
+export function mostPlayedHand(state: Pick<RunState, 'handPlays'>): RunHand {
+  // Weakest first, so on a tie the later (stronger) hand wins.
+  return RUN_HANDS.reduce((best, hand) =>
+    state.handPlays[hand] >= state.handPlays[best] ? hand : best,
   );
 }
 
@@ -1450,7 +1468,7 @@ function sortCards(cards: readonly RunCard[], by: 'rank' | 'suit'): RunCard[] {
 }
 
 export interface PlayPreview {
-  readonly handType: HandCategory;
+  readonly handType: RunHand;
   readonly level: number;
   /** Base chips and mult of the hand type at its level (cards and jokers add more when played). */
   readonly chips: number;
