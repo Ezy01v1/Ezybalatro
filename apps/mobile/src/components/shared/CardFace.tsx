@@ -1,14 +1,14 @@
 import type { RunCard } from '@naipes/engine';
 import { StyleSheet, View } from 'react-native';
 import { RANK_LABELS } from '@/i18n/es';
-import { colors, layout, radii, spacing, typography } from '@/theme/tokens';
+import { colors, layout, outlineWidth, radii, spacing, typography } from '@/theme/tokens';
 import { Text } from '@/ui/primitives';
 import { EnhancementBadge } from './EnhancementBadge';
 import { SuitIcon } from './SuitIcon';
 
 const SIZES = {
   tile: { box: layout.deckTile, suit: layout.deckTile.suitSize },
-  pack: { box: layout.packThumb, suit: 18 },
+  pack: { box: layout.packThumb, suit: 21 },
 } as const;
 
 /**
@@ -49,7 +49,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xxs,
     backgroundColor: colors.card.face,
     borderRadius: radii.card,
-    borderWidth: 1,
+    borderWidth: outlineWidth,
     borderColor: colors.card.edge,
   },
 });

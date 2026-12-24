@@ -35,12 +35,12 @@ importers:
 
   apps/mobile:
     dependencies:
-      '@expo-google-fonts/barlow':
+      '@expo-google-fonts/jersey-15':
         specifier: ^0.4.1
         version: 0.4.1
-      '@expo-google-fonts/big-shoulders-display':
-        specifier: ^0.2.3
-        version: 0.2.3
+      '@expo-google-fonts/vt323':
+        specifier: ^0.4.1
+        version: 0.4.1
       '@naipes/engine':
         specifier: workspace:*
         version: link:../../packages/engine
@@ -923,15 +923,14 @@ packages:
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
-  '@expo-google-fonts/barlow@0.4.1':
-    resolution: {integrity: sha512-ARAwBvQFGxOt2dfoQRVDRZghaStrXTIyI7oBD6/J4z2Iyr+0ME2HJq13RFhTuagCFrT4iapzuKHwOR3iLrNJrA==}
-
-  '@expo-google-fonts/big-shoulders-display@0.2.3':
-    resolution: {integrity: sha512-inKhKz/42DhH27R7RyKc4Ff/bF4LmGzc3kwo+w0jKHw90K/ljQ+nkp1DwNx6y+/PfxhX30f6DwSy0CWZu7XZWg==}
-    deprecated: This font has been removed from Google Fonts and will no longer receive updates.
+  '@expo-google-fonts/jersey-15@0.4.1':
+    resolution: {integrity: sha512-Nebi0Vh+ns30PD0XNHRNy65ABs0oCWxpJbcj4wdth35vcZed0cbQE4pDg50c70VNpyRIw8aWPL4Zbf+NTaXlNQ==}
 
   '@expo-google-fonts/material-symbols@0.4.48':
     resolution: {integrity: sha512-aZztj44PyA/sj3TXSwwpLJwqMlTUJ49okbZJYURzEcuERxMQB0KbX7RrLBi8WJnuWz5HFOLlTRxORrJfNnUPNQ==}
+
+  '@expo-google-fonts/vt323@0.4.1':
+    resolution: {integrity: sha512-Mk1GmaJa3lAVJ4H7byGkuvAoB7snfYknMqMstMwTTmg3mofYiSZNmP/QrNPYsVeTh9HpA2cvXmZ+zuQD0UGPRQ==}
 
   '@expo/cli@57.0.27':
     resolution: {integrity: sha512-Jauk4chxmpVG5ElrMLTCwjFP20jbYU7PB4l3LYV8j+4e/3HU5jdl7qTQ4eVy1AaDUE9Ia2NCQ5A9kar2V1gaLg==}
@@ -8051,11 +8050,11 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
-  '@expo-google-fonts/barlow@0.4.1': {}
-
-  '@expo-google-fonts/big-shoulders-display@0.2.3': {}
+  '@expo-google-fonts/jersey-15@0.4.1': {}
 
   '@expo-google-fonts/material-symbols@0.4.48': {}
+
+  '@expo-google-fonts/vt323@0.4.1': {}
 
   '@expo/cli@57.0.27(@expo/dom-webview@57.0.1)(@expo/metro-runtime@57.0.16)(expo-constants@57.0.20)(expo-font@57.0.4)(expo-router@57.0.24)(expo@57.0.26)(react-dom@19.3.0(react@19.2.3))(react-native@0.86.3(@babel/core@7.29.7)(@react-native/jest-preset@0.86.3(@babel/core@7.29.7)(react@19.2.3))(@react-native/metro-config@0.86.3(@babel/core@7.29.7))(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)(typescript@6.0.3)':
     dependencies:
@@ -9689,7 +9688,9 @@ snapshots:
       metro-runtime: 0.84.6
     transitivePeerDependencies:
       - '@babel/core'
+      - bufferutil
       - supports-color
+      - utf-8-validate
 
   '@react-native/normalize-colors@0.86.3': {}
 

@@ -2,19 +2,26 @@ import { StyleSheet, View } from 'react-native';
 import { formatMoney } from '@/game/format';
 import type { RoundSummary } from '@/game/store';
 import { es } from '@/i18n/es';
-import { colors, spacing } from '@/theme/tokens';
+import { outlineWidth, palette, spacing } from '@/theme/tokens';
+import { Chip } from '@/ui/Panel';
 import { Button, Text } from '@/ui/primitives';
 import { Sheet } from '@/components/shared/Sheet';
 
 function Line({ label, amount, strong }: { label: string; amount: number; strong?: boolean }) {
   return (
     <View style={[styles.line, strong && styles.total]} accessible>
-      <Text variant={strong ? 'subtitle' : 'body'} tone={strong ? 'fg' : 'muted'}>
+      <Text variant={strong ? 'title' : 'body'} style={styles.label}>
         {label}
       </Text>
-      <Text variant={strong ? 'numeric' : 'bodyMedium'} tone="money">
-        {formatMoney(amount)}
-      </Text>
+      {strong ? (
+        <Chip>
+          <Text variant="scoreXL" tone="money">
+            {formatMoney(amount)}
+          </Text>
+        </Chip>
+      ) : (
+        <Text variant="subtitle">{formatMoney(amount)}</Text>
+      )}
     </View>
   );
 }
@@ -52,6 +59,11 @@ export function RoundWonSheet({
 }
 
 const styles = StyleSheet.create({
-  line: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  total: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: spacing.sm },
+  line: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  label: { flex: 1 },
+  total: {
+    borderTopWidth: outlineWidth,
+    borderTopColor: palette.outline,
+    paddingTop: spacing.md,
+  },
 });

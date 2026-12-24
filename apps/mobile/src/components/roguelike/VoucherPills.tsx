@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { es, VOUCHER_TEXTS } from '@/i18n/es';
-import { colors, radii, spacing } from '@/theme/tokens';
+import { colors, outlineWidth, radii, spacing } from '@/theme/tokens';
 import { Text } from '@/ui/primitives';
 
 /**
@@ -42,7 +42,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     borderRadius: radii.pill,
     backgroundColor: colors.surfaceRaised,
-    borderWidth: 1,
+    borderWidth: outlineWidth,
     borderColor: colors.border,
   },
 });

@@ -1,6 +1,6 @@
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
-import { colors, motion, radii, spacing } from '@/theme/tokens';
+import { colors, motion, outlineWidth, radii, spacing } from '@/theme/tokens';
 import { Text } from '@/ui/primitives';
 
 /** Small pill with a short message ("Vendido por $1"); pair it with `useTransientNotice`. */
@@ -22,8 +22,8 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     backgroundColor: colors.surfaceRaised,
     borderRadius: radii.pill,
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderWidth: outlineWidth,
+    borderColor: colors.primary,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xxs,
   },

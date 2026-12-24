@@ -452,15 +452,16 @@ describe('blind: card-picking mode', () => {
   });
 });
 
-describe('blind: the tray while a hand is being scored', () => {
-  it('does not open the sheet and is marked disabled', async () => {
+describe('blind: the tools while a hand is being scored', () => {
+  it('leave the screen, so no consumable can be used, and come back', async () => {
     startBlind('paint_h');
     await render(<ConnectedGame />);
     await press(`card-${useGame.getState().run!.hand[0]!.id}`);
     await press('play-button');
     expect(useGame.getState().playback).not.toBeNull();
-    expect(screen.getByTestId('consumable-slot-1').props.accessibilityState.disabled).toBe(true);
-    await press('consumable-slot-1');
-    expect(screen.queryByTestId('consumable-detail')).toBeNull();
+    for (const id of ['consumable-tray', 'sort-rank', 'sort-suit', 'deck-open'])
+      expect(screen.queryByTestId(id)).toBeNull();
+    await act(async () => useGame.getState().finishPlayback());
+    expect(screen.getByTestId('consumable-slot-1')).toBeTruthy();
   });
 });

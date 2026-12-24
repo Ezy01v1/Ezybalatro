@@ -184,7 +184,7 @@ function PackSheetBody({
   };
 
   return (
-    <Sheet visible title={es.packs.pick(total, open.picksLeft)} testID="pack-sheet">
+    <Sheet visible title={es.packs.pick(total, open.picksLeft)} testID="pack-sheet" tone="night">
       <Text variant="caption" tone="muted" center>
         {PACK_TEXTS[open.packId]?.name ?? open.packId}
       </Text>
@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
   rowTaken: { opacity: 0.7, borderColor: colors.primary },
   rowError: { borderColor: colors.danger },
   rowText: { flex: 1, gap: spacing.xxs },
-  takenLabel: { fontWeight: '700' },
+  takenLabel: {},
   thumb: {
     width: layout.packThumb.width,
     alignItems: 'center',

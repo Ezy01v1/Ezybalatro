@@ -98,7 +98,8 @@ describe('help', () => {
     for (const { id } of HELP_SECTIONS) expect(screen.getByTestId(`help-${id}`)).toBeTruthy();
     for (const hand of HAND_CATEGORIES) {
       expect(screen.getByText(HAND_NAMES[hand])).toBeTruthy();
-      expect(screen.getByText(HAND_EXAMPLES[hand])).toBeTruthy();
+      // The suits are set in the icon font, without the "draw as text" mark.
+      expect(screen.getByText(HAND_EXAMPLES[hand].replaceAll('\uFE0E', ''))).toBeTruthy();
     }
     await fireEvent.press(screen.getByTestId('help-back'));
     expect(mockRouter.back).toHaveBeenCalled();

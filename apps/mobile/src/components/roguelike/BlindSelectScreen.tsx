@@ -12,10 +12,11 @@ import { haptics, playSound } from '@/feedback/feedback';
 import { formatMoney, formatNumber } from '@/game/format';
 import { useGame } from '@/game/store';
 import { BOSS_TEXTS, es, HAND_NAMES, TAG_TEXTS } from '@/i18n/es';
-import { colors, layout, radii, spacing } from '@/theme/tokens';
+import { layout, outlineWidth, palette, shadows, spacing, touchTarget } from '@/theme/tokens';
 import { HelpButton } from '@/ui/HelpButton';
 import { Notice } from '@/ui/Notice';
-import { Button, DecoRule, Screen, Text } from '@/ui/primitives';
+import { Chip, Panel } from '@/ui/Panel';
+import { Button, Screen, Text } from '@/ui/primitives';
 import { useArmed } from '@/ui/useArmed';
 import { useTransientNotice } from '@/ui/useTransientNotice';
 import { JokerDetailSheet } from './JokerDetailSheet';
@@ -44,51 +45,63 @@ function BlindRow({ run, blind }: { run: RunState; blind: BlindKind }) {
   const tagId = blind === 'boss' ? null : run.blindTags[blind];
   const prize = tagId ? tagPrize(run, tagId) : null;
   const status = position < 0 ? t.past : current ? t.current : t.upcoming;
-  return (
-    <View
-      testID={`blind-${blind}`}
-      style={[styles.row, current && styles.rowCurrent, position < 0 && styles.rowPast]}
-      accessible
-      accessibilityLabel={[
-        name,
-        status,
-        t.targetA11y(target),
-        t.rewardA11y(reward),
-        boss?.rule,
-        position >= 0 ? prize : null,
-      ]
-        .filter(Boolean)
-        .join('. ')}
-    >
-      <View style={styles.rowHeader}>
-        <Text variant="subtitle" style={styles.name}>
+  const a11y = [
+    name,
+    status,
+    t.targetA11y(target),
+    t.rewardA11y(reward),
+    boss?.rule,
+    position >= 0 ? prize : null,
+  ]
+    .filter(Boolean)
+    .join('. ');
+
+  if (position < 0) {
+    return (
+      <View testID={`blind-${blind}`} style={styles.past} accessible accessibilityLabel={a11y}>
+        <Text variant="subtitle" tone="muted" style={styles.name}>
           {name}
         </Text>
-        <Text variant="caption" tone={current ? 'primary' : 'muted'}>
-          {status}
-        </Text>
+        <Chip>
+          <Text variant="caption" tone="muted">
+            {status}
+          </Text>
+        </Chip>
       </View>
-      {position >= 0 ? (
-        <>
-          <View style={styles.numbers}>
-            <Text variant="numeric">{target}</Text>
-            <Text variant="bodyMedium" tone="money">
-              {`+${reward}`}
-            </Text>
-          </View>
-          {boss ? (
-            <Text variant="caption" tone="mult">
-              {boss.rule}
-            </Text>
-          ) : null}
-          {prize ? (
-            <Text variant="caption" tone="muted">
-              {prize}
-            </Text>
-          ) : null}
-        </>
+    );
+  }
+  return (
+    <Panel
+      tone="tin"
+      edge={current ? palette.gold : undefined}
+      testID={`blind-${blind}`}
+      contentStyle={styles.row}
+      accessible
+      accessibilityLabel={a11y}
+    >
+      <View style={styles.rowHeader}>
+        <Text variant={current ? 'title' : 'subtitle'} style={styles.name}>
+          {name}
+        </Text>
+        <Chip style={current && styles.now}>
+          <Text variant="caption" tone={current ? 'primaryFg' : 'fg'}>
+            {status}
+          </Text>
+        </Chip>
+      </View>
+      <Chip style={styles.numbers}>
+        <Text variant={current ? 'scoreXL' : 'subtitle'}>{target}</Text>
+        <Text variant="subtitle" tone="money">
+          {`+${reward}`}
+        </Text>
+      </Chip>
+      {boss ? <Text>{boss.rule}</Text> : null}
+      {prize ? (
+        <Panel tone="paper" style={styles.prize}>
+          <Text variant="caption">{prize}</Text>
+        </Panel>
       ) : null}
-    </View>
+    </Panel>
   );
 }
 
@@ -117,21 +130,22 @@ export function BlindSelectScreen({ run, onHelp }: { run: RunState; onHelp?: () 
   return (
     <Screen>
       <View style={styles.header}>
-        <Text variant="display" accessibilityRole="header">
-          {es.game.level(run.ante)}
-        </Text>
-        <View style={styles.headerRight}>
-          <Text
-            variant="numeric"
-            tone="money"
-            accessibilityLabel={t.moneyA11y(formatMoney(run.money))}
-          >
-            {formatMoney(run.money)}
+        <Panel tone="tin" style={styles.plate} contentStyle={styles.plateContent}>
+          <Text variant="subtitle" accessibilityRole="header" style={styles.name}>
+            {es.game.level(run.ante)}
           </Text>
-          {onHelp ? <HelpButton onPress={onHelp} /> : null}
-        </View>
+          <Chip>
+            <Text
+              variant="subtitle"
+              tone="money"
+              accessibilityLabel={t.moneyA11y(formatMoney(run.money))}
+            >
+              {formatMoney(run.money)}
+            </Text>
+          </Chip>
+        </Panel>
+        {onHelp ? <HelpButton onPress={onHelp} /> : null}
       </View>
-      <DecoRule style={styles.rule} />
       <ScrollView contentContainerStyle={styles.content}>
         {BLINDS.map((blind) => (
           <BlindRow key={blind} run={run} blind={blind} />
@@ -150,27 +164,30 @@ export function BlindSelectScreen({ run, onHelp }: { run: RunState; onHelp?: () 
       <View style={styles.noticeSlot}>{notice ? <Notice message={notice} /> : null}</View>
       <View style={styles.footer}>
         {canSkip ? (
-          <>
-            <Text variant="caption" tone="muted" center>
-              {t.skipCost}
-            </Text>
+          <Text variant="caption" tone="muted" center>
+            {t.skipCost}
+          </Text>
+        ) : null}
+        <View style={styles.actions}>
+          {canSkip ? (
             <Button
               testID="skip-blind-button"
               variant="secondary"
               label={confirming ? t.skipConfirm : t.skip}
               onPress={onSkip}
+              style={styles.action}
             />
-          </>
-        ) : null}
-        <Button
-          testID="start-blind-button"
-          label={t.play}
-          onPress={() => {
-            playSound('deal');
-            startBlind();
-          }}
-          style={styles.play}
-        />
+          ) : null}
+          <Button
+            testID="start-blind-button"
+            label={t.play}
+            onPress={() => {
+              playSound('deal');
+              startBlind();
+            }}
+            style={styles.action}
+          />
+        </View>
       </View>
       <JokerDetailSheet joker={detail} onClose={() => setDetailId(null)} />
     </Screen>
@@ -178,36 +195,46 @@ export function BlindSelectScreen({ run, onHelp }: { run: RunState; onHelp?: () 
 }
 
 const styles = StyleSheet.create({
-  headerRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   header: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    gap: spacing.md,
     paddingHorizontal: layout.gutter,
-    paddingTop: spacing.md,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.md,
   },
-  rule: { marginHorizontal: layout.gutter, marginVertical: spacing.sm },
+  plate: { flex: 1 },
+  plateContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: touchTarget - 2 * outlineWidth,
+    paddingVertical: spacing.xxs,
+    paddingHorizontal: spacing.md,
+  },
   content: { paddingHorizontal: layout.gutter, gap: spacing.md, paddingBottom: spacing.md },
-  row: {
-    backgroundColor: colors.surface,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.md,
-    gap: spacing.xs,
+  past: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    backgroundColor: palette.tealDeep,
+    borderWidth: outlineWidth,
+    borderColor: palette.outline,
   },
-  rowCurrent: { borderColor: colors.primary, borderWidth: 2 },
-  rowPast: { opacity: 0.55 },
-  rowHeader: {
+  row: { gap: spacing.sm, padding: spacing.md },
+  rowHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  now: { backgroundColor: palette.turquoise },
+  name: { flex: 1 },
+  numbers: {
     flexDirection: 'row',
     alignItems: 'baseline',
     justifyContent: 'space-between',
-    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
   },
-  name: { flex: 1 },
-  numbers: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.md },
+  prize: { boxShadow: shadows.small },
   // Reserved so the notice never moves the buttons.
   noticeSlot: { minHeight: spacing.xl, alignItems: 'center', justifyContent: 'center' },
   footer: { paddingHorizontal: layout.gutter, paddingBottom: spacing.sm, gap: spacing.sm },
-  play: { minHeight: layout.actionBarHeight },
+  actions: { flexDirection: 'row', gap: spacing.md },
+  action: { flex: 1, minHeight: layout.actionBarHeight },
 });

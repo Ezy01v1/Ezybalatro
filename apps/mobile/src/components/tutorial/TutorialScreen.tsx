@@ -7,9 +7,10 @@ import { useScoringPlayback } from '@/components/roguelike/useScoringPlayback';
 import { JokerArt } from '@/components/shared/JokerArt';
 import { haptics, playSound } from '@/feedback/feedback';
 import { es, JOKER_TEXTS, TUTORIAL_TEXTS } from '@/i18n/es';
-import { colors, layout, radii, spacing } from '@/theme/tokens';
+import { layout, spacing } from '@/theme/tokens';
 import { useTutorial } from '@/tutorial/useTutorial';
-import { Button, DecoRule, Screen, Text } from '@/ui/primitives';
+import { Panel } from '@/ui/Panel';
+import { Button, Screen, Text } from '@/ui/primitives';
 
 const t = es.tutorial;
 const NO_CARDS: ReadonlySet<string> = new Set();
@@ -54,9 +55,12 @@ export function TutorialScreen({
           target={run.target}
         />
       )}
-      <DecoRule style={styles.rule} />
-
-      <View style={styles.coach} testID={`tutorial-${step.id}`}>
+      <Panel
+        tone="cream"
+        style={styles.coach}
+        contentStyle={styles.coachBody}
+        testID={`tutorial-${step.id}`}
+      >
         <Text variant="caption" tone="muted">
           {t.progress(tutorial.number, tutorial.total)}
         </Text>
@@ -64,7 +68,7 @@ export function TutorialScreen({
         {step.kind === 'read' && !last ? (
           <Button testID="tutorial-next" label={t.next} onPress={tutorial.read} />
         ) : null}
-      </View>
+      </Panel>
 
       <ScrollView contentContainerStyle={styles.stage}>
         {inShop && joker ? (
@@ -166,16 +170,8 @@ export function TutorialScreen({
 }
 
 const styles = StyleSheet.create({
-  rule: { marginHorizontal: layout.gutter, marginBottom: spacing.sm },
-  coach: {
-    marginHorizontal: layout.gutter,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.primary,
-    borderRadius: radii.md,
-    padding: spacing.md,
-    gap: spacing.sm,
-  },
+  coach: { marginHorizontal: layout.gutter, marginTop: spacing.md },
+  coachBody: { padding: spacing.md, gap: spacing.sm },
   stage: { flexGrow: 1, justifyContent: 'center', paddingVertical: spacing.sm },
   offer: { alignItems: 'center', gap: spacing.sm, paddingHorizontal: layout.gutter },
   hand: { paddingHorizontal: layout.gutter },

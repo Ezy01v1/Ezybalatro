@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, SlideInDown, useReducedMotion } from 'react-native-reanimated';
-import { colors, layout, motion, radii, spacing } from '@/theme/tokens';
+import { colors, layout, motion, outlineWidth, palette, shadows, spacing } from '@/theme/tokens';
 import { es } from '@/i18n/es';
 import { DecoRule, Text } from '@/ui/primitives';
+import { SurfaceContext } from '@/ui/surface';
 
 const noop = () => {};
 
@@ -17,12 +18,15 @@ export function Sheet({
   title,
   children,
   onClose,
+  tone = 'paper',
   testID,
 }: {
   visible: boolean;
   title: string;
   children: ReactNode;
   onClose?: () => void;
+  /** `night` for sheets whose rows are dark boxes. */
+  tone?: 'paper' | 'night';
   testID?: string;
 }) {
   const reduced = useReducedMotion();
@@ -47,14 +51,16 @@ export function Sheet({
         </Pressable>
         <Animated.View
           entering={reduced ? FadeIn.duration(120) : SlideInDown.duration(280)}
-          style={styles.sheet}
+          style={[styles.sheet, tone === 'night' && styles.night]}
           accessibilityViewIsModal
         >
-          <Text variant="title" center accessibilityRole="header">
-            {title}
-          </Text>
-          <DecoRule style={styles.rule} />
-          {children}
+          <SurfaceContext value={tone === 'paper' ? 'paper' : 'dark'}>
+            <Text variant="display" center accessibilityRole="header">
+              {title}
+            </Text>
+            <DecoRule />
+            {children}
+          </SurfaceContext>
         </Animated.View>
       </View>
     </Modal>
@@ -65,14 +71,14 @@ const styles = StyleSheet.create({
   root: { flex: 1, justifyContent: 'flex-end' },
   backdrop: { flex: 1, backgroundColor: colors.overlay },
   sheet: {
-    backgroundColor: colors.surface,
-    borderTopLeftRadius: radii.lg,
-    borderTopRightRadius: radii.lg,
-    borderTopWidth: 1,
-    borderColor: colors.primary,
+    backgroundColor: palette.cream,
+    borderWidth: outlineWidth,
+    borderColor: palette.goldDark,
+    boxShadow: shadows.hard,
+    marginHorizontal: spacing.sm,
+    marginBottom: spacing.xl,
     padding: layout.gutter,
-    paddingBottom: spacing.xxl,
     gap: spacing.md,
   },
-  rule: { marginBottom: spacing.xs },
+  night: { backgroundColor: palette.night },
 });

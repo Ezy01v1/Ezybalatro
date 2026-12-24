@@ -1,37 +1,17 @@
-import { Pressable, StyleSheet } from 'react-native';
 import { es } from '@/i18n/es';
-import { colors, layout, radii } from '@/theme/tokens';
-import { Text } from './primitives';
+import { touchTarget } from '@/theme/tokens';
+import { Button } from './primitives';
 
-const SIZE = 32;
-
-/** Round "?" that opens the help. Small on screen; the touch area reaches 48 px. */
+/** Square "?" that opens the help. */
 export function HelpButton({ onPress }: { onPress: () => void }) {
   return (
-    <Pressable
+    <Button
       testID="help-button"
-      accessibilityRole="button"
+      variant="secondary"
+      label={es.help.openGlyph}
       accessibilityLabel={es.help.open}
       onPress={onPress}
-      hitSlop={8}
-      style={({ pressed }) => [styles.button, pressed && styles.pressed]}
-    >
-      <Text variant="bodyMedium" tone="primary" maxFontSizeMultiplier={layout.fixedBoxFontScale}>
-        {es.help.openGlyph}
-      </Text>
-    </Pressable>
+      style={{ width: touchTarget, paddingHorizontal: 0 }}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  button: {
-    width: SIZE,
-    height: SIZE,
-    borderRadius: radii.pill,
-    borderWidth: 1,
-    borderColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pressed: { backgroundColor: colors.secondaryPressed },
-});

@@ -1,14 +1,14 @@
 import { StyleSheet, View } from 'react-native';
 import { EDITION_TEXTS } from '@/i18n/es';
-import { colors, layout, radii, spacing } from '@/theme/tokens';
+import { colors, layout, outlineWidth, palette, radii, spacing, typography } from '@/theme/tokens';
 import { Text } from '@/ui/primitives';
 
 /** Accent per edition. The written label is always shown too: color is never the only cue. */
 const EDITION_COLOR: Record<string, string> = {
   foil: colors.chips,
-  holo: colors.mult,
-  poly: colors.primary,
-  ample: colors.money,
+  holo: palette.blue,
+  poly: palette.lilac,
+  ample: palette.red,
 };
 
 export function editionColor(edition: string): string {
@@ -37,8 +37,8 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     backgroundColor: colors.bg,
     borderRadius: radii.sm,
-    borderWidth: 1,
+    borderWidth: outlineWidth,
     paddingHorizontal: spacing.xs,
   },
-  text: { fontSize: 11, lineHeight: 14, fontWeight: '700' },
+  text: typography.badge,
 });

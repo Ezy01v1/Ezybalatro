@@ -15,14 +15,23 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { JokerArt } from '@/components/shared/JokerArt';
 import { EditionTag, editionColor } from '@/components/shared/EditionTag';
 import { EDITION_TEXTS, es, JOKER_TEXTS } from '@/i18n/es';
-import { colors, layout, motion, radii, spacing } from '@/theme/tokens';
+import {
+  layout,
+  motion,
+  outlineWidth,
+  palette,
+  shadows,
+  spacing,
+  typography,
+} from '@/theme/tokens';
+import { Chip } from '@/ui/Panel';
 import { Text } from '@/ui/primitives';
 
-const SLOT_GAP = spacing.sm;
+const SLOT_GAP = layout.jokerSlot.gap;
 /** Below this a joker cannot be tapped or read: more slots than this fit are not shrunk further. */
 const MIN_SLOT_WIDTH = 30;
 /** With two lines of name and one of effect this fills the slot height. */
-const ART_SIZE = 32;
+const ART_SIZE = 40;
 
 /**
  * Width of each slot so `count` slots fit in `available` px (the window minus the screen padding):
@@ -79,20 +88,15 @@ export function JokerRail({
           key={`empty-${i}`}
           style={[styles.slot, styles.empty, { width: slotWidth }]}
           accessibilityLabel={es.game.emptySlot}
-        >
-          <Text
-            variant="caption"
-            tone="muted"
-            center
-            maxFontSizeMultiplier={layout.fixedBoxFontScale}
-          >
-            —
-          </Text>
-        </View>
+        />
       ))}
     </View>
   );
 }
+
+/** On its dark strip the effect keeps the color of what it gives. */
+const shortColor = (short: string) =>
+  short.includes('$') ? palette.gold : /mult|×/.test(short) ? palette.red : palette.turquoise;
 
 interface SlotProps {
   joker: JokerInstance;
@@ -203,8 +207,6 @@ function JokerSlot({ joker, index, count, width, pulseKey, label, onPress, onMov
               <EditionTag edition={edition} testID={`joker-edition-${instanceId}`} />
             </View>
           ) : null}
-          <View style={styles.slotFrame} pointerEvents="none" />
-          <JokerArt jokerId={joker.jokerId} size={Math.min(ART_SIZE, width - 2 * spacing.xs)} />
           <Text
             variant="caption"
             center
@@ -216,6 +218,7 @@ function JokerSlot({ joker, index, count, width, pulseKey, label, onPress, onMov
           >
             {text.name}
           </Text>
+          <JokerArt jokerId={joker.jokerId} size={Math.min(ART_SIZE, width - 2 * spacing.xs)} />
           <Text
             variant="caption"
             tone="primary"
@@ -224,21 +227,21 @@ function JokerSlot({ joker, index, count, width, pulseKey, label, onPress, onMov
             adjustsFontSizeToFit
             minimumFontScale={0.65}
             maxFontSizeMultiplier={layout.fixedBoxFontScale}
-            style={styles.short}
+            style={[styles.short, { color: shortColor(text.short) }]}
           >
             {text.short}
           </Text>
           {label ? (
-            <View style={styles.badge} pointerEvents="none">
+            <Chip style={styles.badge}>
               <Text
                 variant="caption"
                 tone={label.includes('mult') ? 'mult' : label.startsWith('+$') ? 'money' : 'chips'}
                 maxFontSizeMultiplier={layout.fixedBoxFontScale}
-                style={styles.badgeText}
+                numberOfLines={1}
               >
                 {label}
               </Text>
-            </View>
+            </Chip>
           ) : null}
         </Animated.View>
       </GestureDetector>
@@ -252,35 +255,31 @@ const styles = StyleSheet.create({
   slot: {
     width: layout.jokerSlot.width,
     height: layout.jokerSlot.height,
-    borderRadius: radii.md,
     alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.xs,
+    borderWidth: outlineWidth,
   },
-  empty: { borderWidth: 1, borderStyle: 'dashed', borderColor: colors.border },
-  filled: { backgroundColor: colors.surfaceRaised, borderWidth: 1, borderColor: colors.primary },
-  slotFrame: {
-    position: 'absolute',
-    top: 3,
-    left: 3,
-    right: 3,
-    bottom: 3,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.primary,
-    borderRadius: radii.md - 3,
-    opacity: 0.6,
+  empty: {
+    borderStyle: 'dashed',
+    borderColor: palette.paper,
+    backgroundColor: palette.tealDeep,
   },
-  name: { fontSize: 11, lineHeight: 12 },
-  short: { lineHeight: 15 },
-  edition: { position: 'absolute', top: -9, left: -2, zIndex: 2 },
+  filled: {
+    justifyContent: 'space-between',
+    paddingVertical: spacing.xxs,
+    backgroundColor: palette.cream,
+    borderColor: palette.outline,
+    boxShadow: shadows.small,
+  },
+  // 14 px: a ten-letter word ("Repartidor") fits in one line.
+  name: { ...typography.badge, fontSize: 14, lineHeight: 14, color: palette.outline },
+  short: { ...typography.badge, alignSelf: 'stretch', backgroundColor: palette.night },
+  // Over the drawing: the name and the effect stay readable.
+  edition: { position: 'absolute', top: 32, left: 0, zIndex: 2 },
   badge: {
     position: 'absolute',
-    top: -12,
-    backgroundColor: colors.bg,
-    borderRadius: radii.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
+    top: -16,
     paddingHorizontal: spacing.xs,
+    paddingVertical: 0,
+    zIndex: 3,
   },
-  badgeText: { fontSize: 12, lineHeight: 16, fontWeight: '700' },
 });

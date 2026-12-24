@@ -13,12 +13,31 @@ import Animated, {
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
-import Svg, { Defs, Line, Pattern, Rect } from 'react-native-svg';
 import { ENHANCEMENT_TEXTS, es, RANK_LABELS, RANK_NAMES, SUIT_NAMES } from '@/i18n/es';
-import { colors, layout, motion, radii, typography } from '@/theme/tokens';
+import { colors, layout, motion, outlineWidth, palette, shadows, typography } from '@/theme/tokens';
 import { Text } from '@/ui/primitives';
 import { EnhancementBadge } from './EnhancementBadge';
+import { PixelArt, type PixelDrawing } from './pixel-art';
 import { SuitIcon } from './SuitIcon';
+
+/** Below this width (rivals' cards) the corner has room for the rank only. */
+const CORNER_SUIT_MIN_WIDTH = 56;
+
+const CROSS: PixelDrawing = {
+  rows: ['x...x', '.x.x.', '..x..', '.x.x.', 'x...x'],
+  colors: { x: 'red' },
+};
+
+/** Inner edge of an enhanced card; the written tag says which one it is. */
+const ENHANCEMENT_EDGE: Record<string, string> = {
+  reinforced: palette.teal,
+  anchor: palette.lilac,
+  charged: palette.turquoise,
+  gilded: palette.gold,
+  heavy: palette.plumHigh,
+  volatile: palette.red,
+  coin: palette.goldDark,
+};
 
 const ease = (points: readonly number[]) =>
   Easing.bezier(points[0]!, points[1]!, points[2]!, points[3]!);
@@ -29,12 +48,13 @@ export interface PlayingCardProps {
   height: number;
   /** Left offset inside the hand fan. */
   x: number;
-  rotation?: number;
+  /** Extra drop inside the fan: the hand makes a gentle arc. */
+  y?: number;
   selected?: boolean;
   debuffed?: boolean;
   /** Dimmed while scoring: played but not part of the hand. */
   dimmed?: boolean;
-  /** Part of the winning five at a table showdown: thick brass edge. */
+  /** Part of the winning five at a table showdown: gold ring. */
   winning?: boolean;
   /** Changes on every scoring step that involves this card: triggers a pulse. */
   pulseKey?: number;
@@ -54,7 +74,7 @@ function PlayingCardComponent({
   width,
   height,
   x,
-  rotation = 0,
+  y = 0,
   selected = false,
   debuffed = false,
   dimmed = false,
@@ -66,7 +86,6 @@ function PlayingCardComponent({
   const reduced = useReducedMotion();
   const lift = useSharedValue(selected ? -layout.card.lift : 0);
   const scale = useSharedValue(1);
-  const opacity = useSharedValue(dimmed ? 0.4 : 1);
 
   useEffect(() => {
     lift.value = withTiming(selected ? -layout.card.lift : 0, {
@@ -74,10 +93,6 @@ function PlayingCardComponent({
       easing: ease(motion.easing.out),
     });
   }, [selected, reduced, lift]);
-
-  useEffect(() => {
-    opacity.value = withTiming(dimmed ? 0.4 : 1, { duration: reduced ? 0 : 150 });
-  }, [dimmed, reduced, opacity]);
 
   useEffect(() => {
     if (pulseKey === 0 || reduced) return;
@@ -88,15 +103,13 @@ function PlayingCardComponent({
   }, [pulseKey, reduced, scale]);
 
   const animated = useAnimatedStyle(() => ({
-    opacity: opacity.value,
-    transform: [
-      { translateY: lift.value },
-      { rotate: `${rotation}deg` },
-      { scale: scale.value * (selected ? 1.04 : 1) },
-    ],
+    transform: [{ translateY: lift.value }, { scale: scale.value }],
   }));
 
   const suitColor = colors.suit[card.suit];
+  const faded = dimmed || debuffed;
+  const bigSuit = width >= CORNER_SUIT_MIN_WIDTH ? 28 : 21;
+  const edge = card.enhancement ? ENHANCEMENT_EDGE[card.enhancement] : undefined;
   const entering = reduced
     ? FadeIn.duration(120)
     : FadeInDown.duration(motion.duration.base)
@@ -109,7 +122,7 @@ function PlayingCardComponent({
       entering={entering}
       exiting={reduced ? undefined : FadeOutUp.duration(200)}
       layout={reduced ? undefined : LinearTransition.duration(200)}
-      style={[styles.wrap, { left: x, width, height, top: layout.card.lift }]}
+      style={[styles.wrap, { left: x, width, height, top: layout.card.lift + y }]}
     >
       <Animated.View style={[styles.fill, animated]}>
         <Pressable
@@ -118,9 +131,16 @@ function PlayingCardComponent({
           accessibilityLabel={`${cardA11yLabel(card)}${debuffed ? `, ${es.game.debuffed}` : ''}${winning ? `, ${es.table.winningCardA11y}` : ''}`}
           accessibilityState={{ selected }}
           onPress={onPress ? () => onPress(card.id) : undefined}
-          style={[styles.face, (selected || winning) && styles.faceSelected]}
+          style={[
+            styles.face,
+            faded && styles.faceFaded,
+            selected && styles.faceSelected,
+            winning && styles.faceWinning,
+          ]}
         >
-          <View style={styles.frame} pointerEvents="none" />
+          {edge ? (
+            <View style={[styles.frame, { borderColor: edge }]} pointerEvents="none" />
+          ) : null}
           <View style={styles.index} pointerEvents="none">
             <Text
               style={[styles.rank, { color: suitColor }]}
@@ -128,44 +148,23 @@ function PlayingCardComponent({
             >
               {RANK_LABELS[card.rank]}
             </Text>
-            <SuitIcon suit={card.suit} size={Math.round(width * 0.24)} />
+            {width >= CORNER_SUIT_MIN_WIDTH ? <SuitIcon suit={card.suit} size={14} /> : null}
+            {/* A debuffed card is marked by paper color, faded suit and a cross, not by color alone. */}
+            {debuffed ? <PixelArt drawing={CROSS} width={15} /> : null}
           </View>
           <View style={styles.suitBig} pointerEvents="none">
-            <SuitIcon suit={card.suit} size={Math.round(width * 0.46)} />
+            <SuitIcon suit={card.suit} size={bigSuit} opacity={faded ? 0.5 : 1} />
           </View>
-          {debuffed ? <DebuffOverlay /> : null}
-          {/* Over the boss hatching, which would otherwise hide the tag. */}
           {card.enhancement ? (
-            <EnhancementBadge enhancement={card.enhancement} testID={`card-badge-${card.id}`} />
+            <EnhancementBadge
+              enhancement={card.enhancement}
+              lowered={debuffed}
+              testID={`card-badge-${card.id}`}
+            />
           ) : null}
         </Pressable>
       </Animated.View>
     </Animated.View>
-  );
-}
-
-/** Diagonal hatching + "⊘": a debuffed card is marked by pattern and symbol, not only by color. */
-function DebuffOverlay() {
-  return (
-    <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Svg width="100%" height="100%">
-        <Defs>
-          <Pattern
-            id="hatch"
-            width="8"
-            height="8"
-            patternUnits="userSpaceOnUse"
-            patternTransform="rotate(45)"
-          >
-            <Line x1="0" y1="0" x2="0" y2="8" stroke={colors.card.debuff} strokeWidth="2" />
-          </Pattern>
-        </Defs>
-        <Rect width="100%" height="100%" fill="url(#hatch)" opacity={0.55} />
-      </Svg>
-      <Text style={styles.debuffMark} maxFontSizeMultiplier={layout.fixedBoxFontScale}>
-        ⊘
-      </Text>
-    </View>
   );
 }
 
@@ -177,25 +176,15 @@ const styles = StyleSheet.create({
   face: {
     flex: 1,
     backgroundColor: colors.card.face,
-    borderRadius: radii.card,
-    borderWidth: 1,
+    borderWidth: outlineWidth,
     borderColor: colors.card.edge,
-    overflow: 'hidden',
-    elevation: 2,
+    boxShadow: shadows.hard,
   },
-  faceSelected: { borderWidth: 2, borderColor: colors.primary, elevation: 6 },
-  frame: {
-    position: 'absolute',
-    top: 3,
-    left: 3,
-    right: 3,
-    bottom: 3,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.card.edge,
-    borderRadius: radii.card - 2,
-  },
-  index: { position: 'absolute', top: 5, left: 6, alignItems: 'center', width: 26 },
+  faceFaded: { backgroundColor: colors.card.dimmed },
+  faceSelected: { boxShadow: shadows.picked },
+  faceWinning: { boxShadow: shadows.ring },
+  frame: { ...StyleSheet.absoluteFill, borderWidth: 3 },
+  index: { position: 'absolute', top: 3, left: 5, alignItems: 'flex-start', gap: 2 },
   rank: { ...typography.cardIndex },
-  suitBig: { position: 'absolute', right: 5, bottom: 5 },
-  debuffMark: { position: 'absolute', right: 6, top: 4, fontSize: 16, color: colors.card.ink },
+  suitBig: { position: 'absolute', left: 0, right: 0, bottom: 6, alignItems: 'center' },
 });

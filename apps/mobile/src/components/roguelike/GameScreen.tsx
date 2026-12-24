@@ -11,9 +11,9 @@ import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
 import { haptics, playSound } from '@/feedback/feedback';
 import { useGame } from '@/game/store';
 import { es } from '@/i18n/es';
-import { colors, layout, radii, spacing, touchTarget } from '@/theme/tokens';
+import { layout, outlineWidth, palette, shadows, spacing, touchTarget } from '@/theme/tokens';
 import { Notice } from '@/ui/Notice';
-import { DecoRule, Screen, Text } from '@/ui/primitives';
+import { Screen, Text } from '@/ui/primitives';
 import { useArmed } from '@/ui/useArmed';
 import { useTransientNotice } from '@/ui/useTransientNotice';
 import { consumableErrorText } from './consumable-errors';
@@ -31,6 +31,7 @@ import {
 import { HandFan } from './HandFan';
 import { JokerDetailSheet } from './JokerDetailSheet';
 import { JokerRail } from './JokerRail';
+import { DeckIcon } from '@/components/shared/DeckIcon';
 import { HandLevelsSheet } from './HandLevelsSheet';
 import { ScoringStage } from './ScoringStage';
 import { useScoringPlayback } from './useScoringPlayback';
@@ -156,7 +157,6 @@ export function GameScreen({ run, onHelp }: { run: RunState; onHelp?: () => void
         score={beaten?.roundScore ?? displayScore}
         target={beaten?.target ?? run.target}
       />
-      <DecoRule style={styles.rule} />
       <View
         style={[styles.jokers, picking && styles.dimmed]}
         pointerEvents={picking ? 'none' : 'auto'}
@@ -219,40 +219,46 @@ export function GameScreen({ run, onHelp }: { run: RunState; onHelp?: () => void
         ) : null}
       </View>
 
-      <View style={styles.tools}>
-        <View style={styles.sort} accessibilityLabel={es.game.sortLabel}>
-          {(['rank', 'suit'] as const).map((by, i) => (
-            <Pressable
-              key={by}
-              testID={`sort-${by}`}
-              accessibilityRole="button"
-              onPress={() => sortHand(by)}
-              disabled={!!playback}
-              style={[styles.sortItem, i === 0 ? styles.sortLeft : styles.sortRight]}
-              hitSlop={6}
+      {/* Nothing here responds while a hand is counted, and the played cards need the room. */}
+      {playback ? null : (
+        <View style={styles.tools}>
+          <View style={styles.sort} accessibilityLabel={es.game.sortLabel}>
+            {(['rank', 'suit'] as const).map((by, i) => (
+              <Pressable
+                key={by}
+                testID={`sort-${by}`}
+                accessibilityRole="button"
+                onPress={() => sortHand(by)}
+                style={[styles.sortItem, i > 0 && styles.sortRight]}
+              >
+                <Text variant="caption">{by === 'rank' ? es.game.sortRank : es.game.sortSuit}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <ConsumableTray
+            run={run}
+            onPress={setConsumableId}
+            disabled={!!beaten || !!targeting}
+            activeId={targeting?.instanceId ?? null}
+          />
+          <Pressable
+            testID="deck-open"
+            accessibilityRole="button"
+            accessibilityLabel={es.consumables.deck.openA11y(run.deck.length)}
+            onPress={() => setDeckOpen(true)}
+            style={styles.deckButton}
+          >
+            <DeckIcon />
+            <Text
+              variant="caption"
+              tone="primaryFg"
+              maxFontSizeMultiplier={layout.fixedBoxFontScale}
             >
-              <Text variant="caption">{by === 'rank' ? es.game.sortRank : es.game.sortSuit}</Text>
-            </Pressable>
-          ))}
+              {es.game.deck(run.drawPile.length)}
+            </Text>
+          </Pressable>
         </View>
-        <ConsumableTray
-          run={run}
-          onPress={setConsumableId}
-          disabled={!!playback || !!beaten || !!targeting}
-          activeId={targeting?.instanceId ?? null}
-        />
-        <Pressable
-          testID="deck-open"
-          accessibilityRole="button"
-          accessibilityLabel={es.consumables.deck.openA11y(run.deck.length)}
-          onPress={() => setDeckOpen(true)}
-          style={styles.deckButton}
-        >
-          <Text variant="caption" tone="muted" maxFontSizeMultiplier={layout.fixedBoxFontScale}>
-            {es.game.deck(run.drawPile.length)}
-          </Text>
-        </Pressable>
-      </View>
+      )}
       <View style={styles.hand}>
         <HandFan
           cards={handCards}
@@ -298,42 +304,45 @@ export function GameScreen({ run, onHelp }: { run: RunState; onHelp?: () => void
 }
 
 const styles = StyleSheet.create({
-  rule: { marginHorizontal: layout.gutter, marginBottom: spacing.sm },
   jokers: { paddingHorizontal: layout.gutter, paddingTop: spacing.md },
   dimmed: { opacity: 0.5 },
   playArea: { flex: 1, minHeight: 104 },
-  playZone: { flex: 1, justifyContent: 'center', gap: spacing.sm },
+  playZone: { flex: 1, justifyContent: 'center', gap: spacing.md },
   noticeAnchor: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' },
   tools: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: spacing.xs,
     minHeight: touchTarget,
     paddingHorizontal: layout.gutter,
   },
-  sort: { flexDirection: 'row' },
-  // The "Mazo 36" counter is a button: the full touch height, the same width as a tray slot.
-  deckButton: {
-    minHeight: touchTarget,
-    minWidth: layout.consumableSlot.minWidth,
-    alignItems: 'center',
-    justifyContent: 'center',
+  sort: {
+    flexDirection: 'row',
+    borderWidth: outlineWidth,
+    borderColor: palette.outline,
+    boxShadow: shadows.small,
   },
   sortItem: {
-    minHeight: 36,
-    minWidth: 56,
+    minHeight: touchTarget - 2 * outlineWidth,
+    minWidth: 40,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    paddingHorizontal: spacing.md,
+    backgroundColor: palette.plumHigh,
+    paddingHorizontal: spacing.xxs,
   },
-  sortLeft: { borderTopLeftRadius: radii.pill, borderBottomLeftRadius: radii.pill },
-  sortRight: {
-    borderTopRightRadius: radii.pill,
-    borderBottomRightRadius: radii.pill,
-    borderLeftWidth: 0,
+  sortRight: { borderLeftWidth: outlineWidth, borderColor: palette.outline },
+  // The "Mazo 36" counter is a button: the full touch height.
+  deckButton: {
+    flexDirection: 'row',
+    gap: spacing.xs,
+    minHeight: touchTarget,
+    minWidth: 80,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: palette.paper,
+    borderWidth: outlineWidth,
+    borderColor: palette.outline,
+    boxShadow: shadows.small,
   },
-  hand: { paddingHorizontal: layout.gutter },
+  hand: { paddingHorizontal: layout.gutter, paddingTop: spacing.xs },
 });

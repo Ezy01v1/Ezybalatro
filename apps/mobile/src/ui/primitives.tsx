@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
+import { Children, use, type ReactNode } from 'react';
 import {
+  ImageBackground,
   Pressable,
   Text as RNText,
   StyleSheet,
@@ -11,11 +12,19 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, radii, spacing, touchTarget, typography } from '@/theme/tokens';
+import {
+  colors,
+  fonts,
+  outlineWidth,
+  palette,
+  shadows,
+  spacing,
+  touchTarget,
+  typography,
+} from '@/theme/tokens';
+import { SurfaceContext, toneColor, type Tone } from './surface';
 
 type Variant = keyof typeof typography;
-type Tone =
-  'fg' | 'muted' | 'primary' | 'chips' | 'mult' | 'money' | 'danger' | 'success' | 'primaryFg';
 
 export interface TextProps extends RNTextProps {
   variant?: Variant;
@@ -23,26 +32,62 @@ export interface TextProps extends RNTextProps {
   center?: boolean;
 }
 
+/** Symbols that only the icon font has, with the "draw as text" mark that may follow them. */
+const SYMBOL = /([♠♥♦♣★↻✓⚙½])\uFE0E?/;
+
+/** The symbols inside a string, set in the icon font (a system font would draw emoji). */
+function withSymbols(children: ReactNode): ReactNode {
+  // Most texts have none: they go through untouched.
+  if (!Children.toArray(children).some((c) => typeof c === 'string' && SYMBOL.test(c)))
+    return children;
+  return Children.map(children, (child) => {
+    if (typeof child !== 'string' || !SYMBOL.test(child)) return child;
+    // Splitting by a captured group: the odd positions are the symbols.
+    return child.split(SYMBOL).map((part, i) =>
+      i % 2 === 1 ? (
+        <RNText key={i} style={styles.symbol}>
+          {part}
+        </RNText>
+      ) : (
+        part
+      ),
+    );
+  });
+}
+
 /** Text that only takes tokens. Scales with the system text size unless capped by the caller. */
-export function Text({ variant = 'body', tone = 'fg', center, style, ...rest }: TextProps) {
+export function Text({
+  variant = 'body',
+  tone = 'fg',
+  center,
+  style,
+  children,
+  ...rest
+}: TextProps) {
+  const surface = use(SurfaceContext);
   return (
     <RNText
       {...rest}
       style={[
         typography[variant] as TextStyle,
-        { color: colors[tone] },
+        { color: toneColor(tone, surface) },
+        // Red on paper or tin is hard to read: errors get their own dark strip there.
+        tone === 'danger' && surface !== 'dark' && styles.dangerStrip,
         center && styles.center,
         style,
       ]}
-    />
+    >
+      {withSymbols(children)}
+    </RNText>
   );
 }
 
 export interface ButtonProps extends Omit<PressableProps, 'style' | 'children'> {
   label: string;
-  /** Secondary detail shown after the label ("· 3"). */
+  /** Secondary detail shown after the label ("Jugar mano 3"). */
   detail?: string;
-  variant?: 'primary' | 'secondary' | 'ghost';
+  /** `primary` (gold) is the one main action of a screen. */
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
   style?: StyleProp<ViewStyle>;
   /** Visually and semantically disabled but still announced with a reason. */
   inactive?: boolean;
@@ -57,52 +102,58 @@ export function Button({
   disabled,
   ...rest
 }: ButtonProps) {
-  const off = inactive || disabled;
+  const off = !!(inactive || disabled);
+  // A cream edge is invisible on paper: there the ghost button is drawn the other way round.
+  const onPaper = use(SurfaceContext) === 'paper' && variant === 'ghost';
+  const color = off ? palette.plum : onPaper ? palette.outline : LABEL_COLOR[variant];
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: !!off }}
+      accessibilityState={{ disabled: off }}
       disabled={disabled}
       {...rest}
       style={({ pressed }) => [
         styles.button,
-        variant === 'primary' && styles.primary,
-        variant === 'secondary' && styles.secondary,
-        variant === 'ghost' && styles.ghost,
-        pressed &&
-          !off &&
-          (variant === 'primary' ? styles.primaryPressed : styles.secondaryPressed),
+        styles[variant],
+        onPaper && styles.ghostOnPaper,
         off && styles.inactive,
+        pressed && !off && styles.pressed,
         style,
       ]}
     >
-      <Text
-        variant="button"
-        tone={variant === 'primary' ? 'primaryFg' : 'fg'}
-        center
-        numberOfLines={1}
-      >
+      <Text variant="button" center numberOfLines={1} style={{ color }}>
         {label}
-        {detail ? (
-          <Text
-            variant="button"
-            tone={variant === 'primary' ? 'primaryFg' : 'muted'}
-          >{`  ${detail}`}</Text>
-        ) : null}
+        {detail ? <Text variant="button" style={{ color }}>{` ${detail}`}</Text> : null}
       </Text>
     </Pressable>
   );
 }
 
-export function Screen({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+const BACKGROUNDS = {
+  tin: require('../../assets/images/dither-tin.png'),
+  plum: require('../../assets/images/dither-plum.png'),
+} as const;
+
+export function Screen({
+  children,
+  style,
+  background = 'tin',
+}: {
+  children: ReactNode;
+  style?: StyleProp<ViewStyle>;
+  /** `tin` for the game, `plum` for the menu and the end of a run. */
+  background?: keyof typeof BACKGROUNDS;
+}) {
   return (
-    <SafeAreaView style={[styles.screen, style]} edges={['top', 'bottom', 'left', 'right']}>
-      {children}
-    </SafeAreaView>
+    <ImageBackground source={BACKGROUNDS[background]} resizeMode="repeat" style={styles.screen}>
+      <SafeAreaView style={[styles.fill, style]} edges={['top', 'bottom', 'left', 'right']}>
+        {children}
+      </SafeAreaView>
+    </ImageBackground>
   );
 }
 
-/** Thin brass rule with a centered diamond: the "Gran Salón" ornament. */
+/** Divider: a hard line with a square stud in the middle. */
 export function DecoRule({ style }: { style?: StyleProp<ViewStyle> }) {
   return (
     <View
@@ -111,37 +162,46 @@ export function DecoRule({ style }: { style?: StyleProp<ViewStyle> }) {
       importantForAccessibility="no-hide-descendants"
     >
       <View style={styles.ruleLine} />
-      <View style={styles.ruleDiamond} />
+      <View style={styles.ruleStud} />
       <View style={styles.ruleLine} />
     </View>
   );
 }
 
+const LABEL_COLOR = {
+  primary: palette.outline,
+  secondary: palette.cream,
+  ghost: palette.cream,
+  danger: palette.red,
+} as const;
+
 const styles = StyleSheet.create({
   center: { textAlign: 'center' },
+  symbol: { fontFamily: fonts.icons },
+  dangerStrip: { backgroundColor: palette.night, paddingHorizontal: spacing.xs },
   screen: { flex: 1, backgroundColor: colors.bg },
+  fill: { flex: 1 },
   button: {
     minHeight: touchTarget,
-    paddingHorizontal: spacing.lg,
-    borderRadius: radii.md,
+    paddingHorizontal: spacing.md,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: 'transparent',
+    borderWidth: outlineWidth,
+    borderColor: palette.outline,
+    boxShadow: shadows.hard,
   },
-  primary: { backgroundColor: colors.primary },
-  primaryPressed: { backgroundColor: colors.primaryPressed },
-  secondary: { backgroundColor: colors.secondary, borderColor: colors.border },
-  secondaryPressed: { backgroundColor: colors.secondaryPressed },
-  ghost: { backgroundColor: 'transparent', borderColor: colors.border },
-  inactive: { opacity: 0.45 },
-  rule: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  ruleLine: { flex: 1, height: 1, backgroundColor: colors.primary, opacity: 0.6 },
-  ruleDiamond: {
-    width: 8,
-    height: 8,
-    borderWidth: 1,
-    borderColor: colors.primary,
-    transform: [{ rotate: '45deg' }],
+  primary: { backgroundColor: palette.gold },
+  secondary: { backgroundColor: palette.plumHigh },
+  ghost: { backgroundColor: palette.night, borderColor: palette.cream },
+  ghostOnPaper: { backgroundColor: palette.cream, borderColor: palette.outline },
+  danger: { backgroundColor: palette.night, borderColor: palette.red },
+  pressed: { transform: [{ translateX: 2 }, { translateY: 2 }], boxShadow: shadows.small },
+  inactive: {
+    backgroundColor: palette.paper,
+    borderColor: palette.outline,
+    boxShadow: 'none',
   },
+  rule: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  ruleLine: { flex: 1, height: outlineWidth, backgroundColor: palette.goldDark },
+  ruleStud: { width: 6, height: 6, backgroundColor: palette.gold },
 });

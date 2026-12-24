@@ -1,6 +1,6 @@
 # Diseño pixel art: Hojalata y lotería
 
-Resultado del encargo de [PROMPT.md](PROMPT.md). El usuario eligió el estilo C, «Hojalata y lotería», el 2026-12-23. Es la referencia visual para rehacer las pantallas; todavía no hay código de la app cambiado.
+Resultado del encargo de [PROMPT.md](PROMPT.md). El usuario eligió el estilo C, «Hojalata y lotería», el 2026-12-23. Es la referencia visual para rehacer las pantallas. Implementado: partida (`01` a `09`).
 
 - Proyecto de Stitch: https://stitch.google.com/projects/6619034544671075206
 - `png/`: 42 imágenes a 2x (las pantallas miden 360x800; las láminas son más altas).
@@ -92,3 +92,12 @@ Mostrarlas solo a múltiplos enteros de su rejilla. Los otros 11 quedan disponib
 - Los reversos detallados usan de 5 a 7 colores, no los 4 del encargo.
 - La ficha pequeña de Prisma en `02_jefe` conserva el dibujo antiguo; el bueno es el de `10_tienda` y `14_ficha_de_comodin`.
 - Nada se ha probado en un teléfono.
+
+## Decisiones al implementar
+
+- **Prisma y Prisma Mayor** se dibujan como un cristal: el rayo que se abre en arcoíris se parecía a la portada de un disco conocido.
+- **Trébol** con tres lóbulos, para no confundirlo con la pica sin mirar el color.
+- **Rarezas** con los colores de `c5`: crema, verde, rojo y dorado.
+- **Mesa:** hay que conservar las apuestas de cada jugador, que faltan en `28` y `30`.
+- El abanico no gira las cartas, solo las sube y baja. Durante el conteo se quita la fila de herramientas para que quepan las cartas jugadas.
+- `06` y `07` muestran el puntaje de la mejor mano sin su nombre: la run no guarda qué mano fue.
