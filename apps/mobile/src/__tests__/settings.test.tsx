@@ -50,17 +50,18 @@ describe('settings', () => {
 
   it('turning sound off silences the game and is remembered', async () => {
     await render(<SettingsScreen />);
-    await fireEvent(screen.getByTestId('setting-sound'), 'valueChange', false);
+    await fireEvent.press(screen.getByTestId('setting-sound'));
     expect(loadSettings().sound).toBe(false);
+    expect(screen.getByTestId('setting-sound').props.accessibilityState.checked).toBe(false);
     playSound('win');
     expect(mockPlay).not.toHaveBeenCalled();
-    await fireEvent(screen.getByTestId('setting-sound'), 'valueChange', true);
+    await fireEvent.press(screen.getByTestId('setting-sound'));
     expect(mockPlay).toHaveBeenCalledTimes(1); // the sample
   });
 
   it('turning vibration off stops the haptics', async () => {
     await render(<SettingsScreen />);
-    await fireEvent(screen.getByTestId('setting-haptics'), 'valueChange', false);
+    await fireEvent.press(screen.getByTestId('setting-haptics'));
     haptics.select();
     haptics.play();
     haptics.win();
@@ -98,8 +99,9 @@ describe('help', () => {
     for (const { id } of HELP_SECTIONS) expect(screen.getByTestId(`help-${id}`)).toBeTruthy();
     for (const hand of HAND_CATEGORIES) {
       expect(screen.getByText(HAND_NAMES[hand])).toBeTruthy();
-      // The suits are set in the icon font, without the "draw as text" mark.
-      expect(screen.getByText(HAND_EXAMPLES[hand].replaceAll('\uFE0E', ''))).toBeTruthy();
+      // One small card per card of the example, with its rank.
+      const cards = HAND_EXAMPLES[hand].split(' ').map((c) => c.replace(/[♠♥♦♣].*/, ''));
+      expect(screen.getByTestId(`example-${hand}`)).toHaveTextContent(cards.join(''));
     }
     await fireEvent.press(screen.getByTestId('help-back'));
     expect(mockRouter.back).toHaveBeenCalled();

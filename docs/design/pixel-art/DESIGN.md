@@ -1,6 +1,6 @@
 # Diseño pixel art: Hojalata y lotería
 
-Resultado del encargo de [PROMPT.md](PROMPT.md). El usuario eligió el estilo C, «Hojalata y lotería», el 2026-12-23. Es la referencia visual para rehacer las pantallas. Implementado: partida (`01` a `09`) y tienda (`10` a `16`).
+Resultado del encargo de [PROMPT.md](PROMPT.md). El usuario eligió el estilo C, «Hojalata y lotería», el 2026-12-23. Es la referencia visual para rehacer las pantallas. Implementado: partida (`01` a `09`), tienda (`10` a `16`) y menú (`17` a `26`).
 
 - Proyecto de Stitch: https://stitch.google.com/projects/6619034544671075206
 - `png/`: 42 imágenes a 2x (las pantallas miden 360x800; las láminas son más altas).
@@ -106,3 +106,7 @@ Mostrarlas solo a múltiplos enteros de su rejilla. Los otros 11 quedan disponib
 - **Cartas de sobre:** cara normal con su etiqueta, no las ilustraciones de `c3`.
 - `16_tu_mazo`: etiquetas a 15 px y nombre del palo con su cantidad. Las cartas que ya salieron llevan borde punteado, con su nota en la leyenda.
 - Confirmar una venta dice «¿Vender $6?»: el texto anterior no cabía en medio botón.
+- **Inicio:** el saldo se muestra siempre, también la primera vez. El nombre va «Naipes», sin mayúsculas forzadas.
+- **Tutorial:** conserva el puntaje, las fichas × mult y los botones, que el diseño `20` atenúa u omite: los textos hablan de ellos.
+- **Progreso:** la mejor mano no lleva cartas dibujadas, porque no se guarda cuáles fueron. Los jefes vencidos siguen mostrando su regla; sus dibujos llegan en el paso 5.
+- **Perfil:** el colibrí es un adorno fijo; todavía no se puede elegir avatar.

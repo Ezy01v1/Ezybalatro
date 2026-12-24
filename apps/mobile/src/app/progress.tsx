@@ -4,35 +4,82 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { JokerDetailSheet } from '@/components/roguelike/JokerDetailSheet';
 import { JokerArt } from '@/components/shared/JokerArt';
-import { rarityColor } from '@/components/shared/RarityTag';
+import { CARDS, FLAG, FLAME, TROPHY } from '@/components/shared/menu-drawings';
+import { PixelArt, type PixelDrawing } from '@/components/shared/pixel-art';
 import { formatNumber } from '@/game/format';
 import { BOSS_TEXTS, es, HAND_NAMES, JOKER_TEXTS, RARITY_TEXTS } from '@/i18n/es';
 import { favoriteHand, runsPlayed, type Progress } from '@/progress/progress';
 import { useProgress } from '@/progress/store';
-import { colors, layout, radii, spacing, touchTarget } from '@/theme/tokens';
-import { Button, DecoRule, Screen, Text } from '@/ui/primitives';
+import { layout, outlineWidth, palette, shadows, spacing, touchTarget } from '@/theme/tokens';
+import { Chip, Panel } from '@/ui/Panel';
+import { Button, Screen, Text } from '@/ui/primitives';
+import { ScreenTitle } from '@/ui/ScreenTitle';
+import { SurfaceContext } from '@/ui/surface';
 
 const t = es.progress;
 const TABS = ['stats', 'collection'] as const;
 type Tab = (typeof TABS)[number];
 
-function Stat({ label, value, detail }: { label: string; value: string; detail?: string }) {
+const statLabel = (label: string, value: string, detail?: string) =>
+  `${label}: ${value}${detail ? `, ${detail}` : ''}`;
+
+/** A number with its picture, on a tin plate. */
+function Stat({
+  label,
+  value,
+  detail,
+  icon,
+}: {
+  label: string;
+  value: string;
+  detail?: string;
+  icon: PixelDrawing;
+}) {
   return (
-    <View
+    <Panel
+      tone="tin"
       style={styles.stat}
+      contentStyle={styles.statBody}
       accessible
-      accessibilityLabel={`${label}: ${value}${detail ? `, ${detail}` : ''}`}
+      accessibilityLabel={statLabel(label, value, detail)}
     >
-      <Text variant="caption" tone="muted">
-        {label}
-      </Text>
-      <Text variant="numeric">{value}</Text>
-      {detail ? (
-        <Text variant="caption" tone="muted">
-          {detail}
+      <View style={styles.line}>
+        <Text variant="caption" style={styles.grow}>
+          {label}
         </Text>
+        <PixelArt drawing={icon} width={24} />
+      </View>
+      <View style={styles.line}>
+        <Text variant="display" style={styles.grow}>
+          {value}
+        </Text>
+        {detail ? <Text variant="caption">{detail}</Text> : null}
+      </View>
+    </Panel>
+  );
+}
+
+/** A hand of the player, on paper. */
+function HandStat({ label, value, detail }: { label: string; value: string; detail?: string }) {
+  return (
+    <Panel
+      tone="paper"
+      contentStyle={styles.handStat}
+      accessible
+      accessibilityLabel={statLabel(label, value, detail)}
+    >
+      <View style={styles.grow}>
+        <Text variant="caption" tone="muted">
+          {label}
+        </Text>
+        <Text variant="title">{value}</Text>
+      </View>
+      {detail ? (
+        <Chip>
+          <Text variant="bodyMedium">{detail}</Text>
+        </Chip>
       ) : null}
-    </View>
+    </Panel>
   );
 }
 
@@ -41,35 +88,46 @@ function Stats({ progress: p }: { progress: Progress }) {
   const favorite = favoriteHand(p);
   if (played === 0 && !favorite)
     return (
-      <Text tone="muted" center>
-        {t.empty}
-      </Text>
+      <Panel tone="cream" contentStyle={styles.empty}>
+        <Text center>{t.empty}</Text>
+      </Panel>
     );
   return (
-    <View style={styles.stats}>
-      <Stat label={t.played} value={formatNumber(played)} />
-      <Stat
-        label={t.won}
-        value={formatNumber(p.won)}
-        detail={played > 0 ? t.winRate(Math.round((100 * p.won) / played)) : undefined}
-      />
-      <Stat label={t.streak} value={formatNumber(p.streak)} detail={t.bestStreak(p.bestStreak)} />
-      <Stat
-        label={t.bestAnte}
-        value={formatNumber(p.bestAnte)}
-        detail={t.ofAntes(DEFAULT_RUN_CONFIG.antes)}
-      />
-      <Stat
+    <>
+      <View style={styles.stats}>
+        <Stat label={t.played} value={formatNumber(played)} icon={CARDS} />
+        <Stat
+          label={t.won}
+          value={formatNumber(p.won)}
+          detail={played > 0 ? t.winRate(Math.round((100 * p.won) / played)) : undefined}
+          icon={TROPHY}
+        />
+      </View>
+      <View style={styles.stats}>
+        <Stat
+          label={t.streak}
+          value={formatNumber(p.streak)}
+          detail={t.bestStreak(p.bestStreak)}
+          icon={FLAME}
+        />
+        <Stat
+          label={t.bestAnte}
+          value={formatNumber(p.bestAnte)}
+          detail={t.ofAntes(DEFAULT_RUN_CONFIG.antes)}
+          icon={FLAG}
+        />
+      </View>
+      <HandStat
         label={t.bestHand}
         value={p.bestHand ? formatNumber(p.bestHand.score) : '—'}
         detail={p.bestHand ? HAND_NAMES[p.bestHand.type] : undefined}
       />
-      <Stat
+      <HandStat
         label={t.favorite}
         value={favorite ? HAND_NAMES[favorite] : '—'}
         detail={favorite ? t.times(p.handPlays[favorite]) : undefined}
       />
-    </View>
+    </>
   );
 }
 
@@ -95,7 +153,7 @@ function JokerTile({
       }
       disabled={!found}
       onPress={onPress}
-      style={[styles.tile, { borderColor: found ? rarityColor(joker.rarity) : colors.border }]}
+      style={[styles.tile, found && styles.tileFound]}
     >
       {found ? (
         <JokerArt jokerId={joker.id} size={40} />
@@ -105,7 +163,7 @@ function JokerTile({
         </Text>
       )}
       {won ? (
-        <Text style={styles.star} tone="money" maxFontSizeMultiplier={1}>
+        <Text style={styles.star} maxFontSizeMultiplier={1}>
           ★
         </Text>
       ) : null}
@@ -117,45 +175,55 @@ function Collection({ progress }: { progress: Progress }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const { jokers, bosses } = DEFAULT_CONTENT;
   const foundJokers = jokers.filter((j) => progress.jokers.includes(j.id)).length;
-  const beaten = bosses.filter((b) => progress.bosses.includes(b.id)).length;
+  const beaten = bosses.filter((b) => progress.bosses.includes(b.id));
+  const hidden = bosses.length - beaten.length;
   return (
     <>
-      <Text variant="subtitle" accessibilityRole="header">
-        {t.jokers(foundJokers, jokers.length)}
-      </Text>
-      <Text variant="caption" tone="muted">
-        {t.jokersHelp}
-      </Text>
-      <View style={styles.grid}>
-        {jokers.map((joker) => (
-          <JokerTile
-            key={joker.id}
-            joker={joker}
-            found={progress.jokers.includes(joker.id)}
-            won={progress.jokersWon.includes(joker.id)}
-            onPress={() => setOpenId(joker.id)}
-          />
-        ))}
-      </View>
-      <DecoRule />
-      <Text variant="subtitle" accessibilityRole="header">
-        {t.bosses(beaten, bosses.length)}
-      </Text>
-      {bosses.map(({ id }) => {
-        const known = progress.bosses.includes(id);
-        return (
+      <Panel tone="night" contentStyle={styles.shelf}>
+        <Text variant="title" accessibilityRole="header">
+          {t.jokers(foundJokers, jokers.length)}
+        </Text>
+        <Text variant="caption" tone="muted">
+          {t.jokersHelp}
+        </Text>
+        <View style={styles.grid}>
+          {jokers.map((joker) => (
+            <JokerTile
+              key={joker.id}
+              joker={joker}
+              found={progress.jokers.includes(joker.id)}
+              won={progress.jokersWon.includes(joker.id)}
+              onPress={() => setOpenId(joker.id)}
+            />
+          ))}
+        </View>
+      </Panel>
+      <Panel tone="night" contentStyle={styles.shelf}>
+        <Text variant="title" accessibilityRole="header">
+          {t.bosses(beaten.length, bosses.length)}
+        </Text>
+        {beaten.map(({ id }) => (
           <View key={id} style={styles.boss} accessible testID={`boss-${id}`}>
-            <Text variant="bodyMedium" tone={known ? 'fg' : 'muted'}>
-              {known ? (BOSS_TEXTS[id]?.name ?? id) : t.hiddenBoss}
-            </Text>
-            {known ? (
+            <SurfaceContext value="paper">
+              <Text variant="bodyMedium">{BOSS_TEXTS[id]?.name ?? id}</Text>
               <Text variant="caption" tone="muted">
                 {BOSS_TEXTS[id]?.rule}
               </Text>
-            ) : null}
+            </SurfaceContext>
           </View>
-        );
-      })}
+        ))}
+        {hidden > 0 ? (
+          <View style={styles.grid} accessible accessibilityLabel={t.hiddenBosses(hidden)}>
+            {Array.from({ length: hidden }, (_, i) => (
+              <View key={i} style={[styles.tile, styles.bossHidden]}>
+                <Text variant="subtitle" tone="muted" maxFontSizeMultiplier={1}>
+                  ?
+                </Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
+      </Panel>
       <JokerDetailSheet
         joker={openId ? { instanceId: openId, jokerId: openId, state: {} } : null}
         onClose={() => setOpenId(null)}
@@ -170,9 +238,7 @@ export default function ProgressScreen() {
   return (
     <Screen>
       <View style={styles.header}>
-        <Text variant="display" accessibilityRole="header">
-          {t.title}
-        </Text>
+        <ScreenTitle>{t.title}</ScreenTitle>
         <View style={styles.tabs} accessibilityRole="tablist">
           {TABS.map((id) => (
             <Pressable
@@ -183,9 +249,9 @@ export default function ProgressScreen() {
               onPress={() => setTab(id)}
               style={[styles.tab, tab === id && styles.tabOn]}
             >
-              <Text variant="bodyMedium" tone={tab === id ? 'primary' : 'muted'}>
-                {t.tabs[id]}
-              </Text>
+              <SurfaceContext value={tab === id ? 'paper' : 'dark'}>
+                <Text variant="button">{t.tabs[id]}</Text>
+              </SurfaceContext>
             </Pressable>
           ))}
         </View>
@@ -194,52 +260,63 @@ export default function ProgressScreen() {
         {tab === 'stats' ? <Stats progress={progress} /> : <Collection progress={progress} />}
       </ScrollView>
       <View style={styles.footer}>
-        <Button
-          testID="progress-back"
-          variant="ghost"
-          label={t.back}
-          onPress={() => router.back()}
-        />
+        <Button testID="progress-back" label={t.back} onPress={() => router.back()} />
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { paddingHorizontal: layout.gutter, paddingTop: spacing.lg, gap: spacing.sm },
-  tabs: { flexDirection: 'row' },
+  header: { paddingHorizontal: layout.gutter, paddingTop: layout.gutter, gap: spacing.md },
+  tabs: { flexDirection: 'row', gap: spacing.sm },
   tab: {
     flex: 1,
     minHeight: touchTarget,
     alignItems: 'center',
     justifyContent: 'center',
-    borderBottomWidth: 2,
-    borderBottomColor: colors.border,
+    backgroundColor: palette.plum,
+    borderWidth: outlineWidth,
+    borderColor: palette.outline,
+    boxShadow: shadows.hard,
   },
-  tabOn: { borderBottomColor: colors.primary },
-  body: { padding: layout.gutter, gap: spacing.md },
-  stats: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  stat: {
-    flexGrow: 1,
-    flexBasis: '45%',
-    backgroundColor: colors.surface,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.md,
-    gap: spacing.xxs,
-  },
+  tabOn: { backgroundColor: palette.cream },
+  body: { padding: layout.gutter, gap: spacing.lg },
+  empty: { padding: spacing.lg },
+  stats: { flexDirection: 'row', gap: spacing.md },
+  stat: { flex: 1 },
+  statBody: { padding: spacing.md, gap: spacing.md, justifyContent: 'space-between' },
+  line: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  grow: { flex: 1 },
+  handStat: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md },
+  shelf: { gap: spacing.sm },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'center' },
   tile: {
-    width: 56,
-    height: 64,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    backgroundColor: colors.surface,
+    width: 52,
+    height: 52,
+    backgroundColor: palette.plum,
+    borderWidth: outlineWidth,
+    borderColor: palette.outline,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  star: { position: 'absolute', top: 0, right: 4, fontSize: 12, lineHeight: 16 },
-  boss: { gap: spacing.xxs },
+  tileFound: { backgroundColor: palette.cream },
+  star: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    fontSize: 14,
+    lineHeight: 16,
+    color: palette.gold,
+    backgroundColor: palette.outline,
+    paddingHorizontal: spacing.xxs,
+  },
+  boss: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    backgroundColor: palette.paper,
+    borderWidth: outlineWidth,
+    borderColor: palette.outline,
+  },
+  bossHidden: { width: 32, height: 32 },
   footer: { paddingHorizontal: layout.gutter, paddingVertical: spacing.sm },
 });

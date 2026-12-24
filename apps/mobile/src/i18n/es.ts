@@ -63,7 +63,7 @@ export const es = {
     wonWith: 'ganaste con él',
     hiddenA11y: (rarity: string) => `Sin descubrir, ${rarity}`,
     bosses: (beaten: number, total: number) => `Jefes vencidos ${beaten}/${total}`,
-    hiddenBoss: 'Sin vencer',
+    hiddenBosses: (n: number) => (n === 1 ? '1 jefe sin vencer' : `${n} jefes sin vencer`),
     back: 'Volver',
   },
   help: {
