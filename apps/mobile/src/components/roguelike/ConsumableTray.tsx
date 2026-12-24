@@ -1,6 +1,8 @@
 import type { RunState } from '@naipes/engine';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { Easing, FadeIn, ZoomIn, useReducedMotion } from 'react-native-reanimated';
+import { consumableDrawing } from '@/components/shared/item-drawings';
+import { PixelArt } from '@/components/shared/pixel-art';
 import { es, CONSUMABLE_TEXTS } from '@/i18n/es';
 import { layout, motion, outlineWidth, palette, shadows, spacing } from '@/theme/tokens';
 import { Text } from '@/ui/primitives';
@@ -39,6 +41,8 @@ export function ConsumableTray({
   const reduced = useReducedMotion();
   const wide = variant === 'wide';
   const slots = Array.from({ length: run.config.consumableSlots }, (_, i) => run.consumables[i]);
+  // A third slot leaves no room for the picture: only the name.
+  const narrow = wide && slots.length > 2;
   return (
     <View
       style={[styles.tray, !wide && styles.trayCompact]}
@@ -47,24 +51,30 @@ export function ConsumableTray({
     >
       {slots.map((instance, i) => {
         const n = i + 1;
-        const box = [styles.slot, wide ? styles.slotWide : styles.slotCompact];
+        const box = [
+          styles.slot,
+          wide ? styles.slotWide : styles.slotCompact,
+          narrow && styles.slotNarrow,
+        ];
         if (!instance) {
           return (
-            <View
-              key={`empty-${n}`}
-              testID={`consumable-slot-${n}`}
-              accessible
-              accessibilityLabel={es.consumables.emptySlot}
-              style={[...box, styles.slotEmpty, disabled && styles.dimmed]}
-            >
-              <Text
-                variant="caption"
-                tone="muted"
-                numberOfLines={1}
-                maxFontSizeMultiplier={layout.fixedBoxFontScale}
+            <View key={`empty-${n}`} style={styles.entering}>
+              <View
+                testID={`consumable-slot-${n}`}
+                accessible
+                accessibilityLabel={es.consumables.emptySlot}
+                style={[...box, styles.slotEmpty, disabled && styles.dimmed]}
               >
-                {wide ? es.consumables.emptyWide : es.consumables.emptyShort}
-              </Text>
+                <Text
+                  variant="caption"
+                  tone="muted"
+                  center
+                  numberOfLines={wide ? 2 : 1}
+                  maxFontSizeMultiplier={layout.fixedBoxFontScale}
+                >
+                  {wide ? es.consumables.emptyWide : es.consumables.emptyShort}
+                </Text>
+              </View>
             </View>
           );
         }
@@ -103,23 +113,22 @@ export function ConsumableTray({
             >
               <SurfaceContext value="paper">
                 {wide ? (
-                  <>
+                  <View style={styles.ticket}>
+                    {!narrow ? (
+                      <PixelArt drawing={consumableDrawing(instance.consumableId)} width={16} />
+                    ) : null}
                     <Text
-                      variant="bodyMedium"
-                      numberOfLines={2}
+                      variant="caption"
+                      center
+                      numberOfLines={3}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.7}
                       maxFontSizeMultiplier={layout.fixedBoxFontScale}
+                      style={styles.name}
                     >
                       {text.name}
                     </Text>
-                    <Text
-                      variant="caption"
-                      tone="muted"
-                      numberOfLines={1}
-                      maxFontSizeMultiplier={layout.fixedBoxFontScale}
-                    >
-                      {text.kind}
-                    </Text>
-                  </>
+                  </View>
                 ) : (
                   <>
                     <Text
@@ -159,7 +168,6 @@ const styles = StyleSheet.create({
   trayCompact: { flex: 1 },
   entering: { flex: 1, minWidth: layout.consumableSlot.minWidth },
   slot: {
-    flex: 1,
     minWidth: layout.consumableSlot.minWidth,
     justifyContent: 'center',
     paddingHorizontal: spacing.xs,
@@ -167,6 +175,9 @@ const styles = StyleSheet.create({
   },
   slotCompact: { height: layout.consumableSlot.height, alignItems: 'center' },
   slotWide: { height: layout.consumableSlot.heightWide },
+  ticket: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  name: { flex: 1, fontSize: 14, lineHeight: 14 },
+  slotNarrow: { paddingHorizontal: spacing.xxs },
   slotFull: {
     backgroundColor: palette.cream,
     borderColor: palette.outline,

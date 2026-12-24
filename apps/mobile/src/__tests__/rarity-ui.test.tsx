@@ -48,7 +48,7 @@ describe('rarity labels in the shop', () => {
     ]);
     await render(<ConnectedShop />);
     expect(within(screen.getByTestId('offer-0')).getByTestId('offer-rarity-0')).toHaveTextContent(
-      RARITY_TEXTS.legendary!.short,
+      RARITY_TEXTS.legendary!.name,
     );
     expect(screen.queryByTestId('offer-rarity-1')).toBeNull();
   });

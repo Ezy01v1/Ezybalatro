@@ -18,15 +18,15 @@ export function Sheet({
   title,
   children,
   onClose,
-  tone = 'paper',
+  art,
   testID,
 }: {
   visible: boolean;
   title: string;
   children: ReactNode;
   onClose?: () => void;
-  /** `night` for sheets whose rows are dark boxes. */
-  tone?: 'paper' | 'night';
+  /** Picture over the title, in the detail sheets. */
+  art?: ReactNode;
   testID?: string;
 }) {
   const reduced = useReducedMotion();
@@ -51,14 +51,20 @@ export function Sheet({
         </Pressable>
         <Animated.View
           entering={reduced ? FadeIn.duration(120) : SlideInDown.duration(280)}
-          style={[styles.sheet, tone === 'night' && styles.night]}
+          style={styles.sheet}
           accessibilityViewIsModal
         >
-          <SurfaceContext value={tone === 'paper' ? 'paper' : 'dark'}>
+          <SurfaceContext value="paper">
+            {art ? (
+              <>
+                <View style={styles.handle} />
+                {art}
+              </>
+            ) : null}
             <Text variant="display" center accessibilityRole="header">
               {title}
             </Text>
-            <DecoRule />
+            {art ? null : <DecoRule />}
             {children}
           </SurfaceContext>
         </Animated.View>
@@ -80,5 +86,5 @@ const styles = StyleSheet.create({
     padding: layout.gutter,
     gap: spacing.md,
   },
-  night: { backgroundColor: palette.night },
+  handle: { alignSelf: 'center', width: 48, height: 4, backgroundColor: palette.goldDark },
 });

@@ -195,7 +195,9 @@ describe('deck viewer', () => {
   });
 
   it('each suit is one accessible element whose label lists its cards; the tiles are not', async () => {
-    const run = startBlind();
+    const start = startBlind();
+    // Nothing drawn yet: the label is only the list.
+    const run: RunState = { ...start, drawPile: start.deck };
     await render(<DeckSheet visible run={run} onClose={noop} />);
     const hearts = screen.getByTestId('deck-suit-h');
     expect(hearts.props.accessible).toBe(true);
@@ -204,6 +206,26 @@ describe('deck viewer', () => {
     );
     for (const tile of within(hearts).getAllByTestId(/^deck-card-/))
       expect(tile.props.accessible).toBe(false);
+  });
+
+  it('in a blind, marks the cards that already left the draw pile', async () => {
+    const run = startBlind();
+    const out = run.hand[0]!;
+    const left = run.drawPile[0]!;
+    await render(<DeckSheet visible run={run} onClose={noop} />);
+    expect(screen.getByTestId(`deck-card-${out.id}`)).toHaveStyle({ borderStyle: 'dashed' });
+    expect(screen.getByTestId(`deck-card-${left.id}`)).not.toHaveStyle({ borderStyle: 'dashed' });
+    expect(screen.getByTestId(`deck-suit-${out.suit}`).props.accessibilityLabel).toContain(
+      'Ya salieron: ',
+    );
+  });
+
+  it('in the shop no card is marked as drawn', async () => {
+    const run: RunState = { ...startBlind(), phase: 'shop' };
+    await render(<DeckSheet visible run={run} onClose={noop} />);
+    for (const tile of screen.getAllByTestId(/^deck-card-/))
+      expect(tile).not.toHaveStyle({ borderStyle: 'dashed' });
+    expect(screen.queryByText(contains('ya salió del mazo'))).toBeNull();
   });
 
   it('after a twin the deck has 53 cards and the copy is listed', async () => {

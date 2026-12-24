@@ -11,6 +11,9 @@ import {
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { JokerArt } from '@/components/shared/JokerArt';
+import { EditionStrip, editionDetail } from '@/components/shared/EditionTag';
+import { consumableDrawing, packDrawing, VOUCHER_DRAWING } from '@/components/shared/item-drawings';
+import { PixelArt } from '@/components/shared/pixel-art';
 import { RarityTag, rarityOf } from '@/components/shared/RarityTag';
 import { playSound } from '@/feedback/feedback';
 import { formatMoney } from '@/game/format';
@@ -18,16 +21,18 @@ import { useGame } from '@/game/store';
 import {
   BOSS_TEXTS,
   CONSUMABLE_TEXTS,
-  EDITION_TEXTS,
   es,
   JOKER_TEXTS,
   PACK_TEXTS,
+  RARITY_TEXTS,
   VOUCHER_TEXTS,
 } from '@/i18n/es';
-import { colors, layout, radii, spacing } from '@/theme/tokens';
+import { layout, outlineWidth, palette, shadows, spacing } from '@/theme/tokens';
+import { Awning } from '@/ui/Awning';
 import { HelpButton } from '@/ui/HelpButton';
 import { Notice } from '@/ui/Notice';
-import { Button, DecoRule, Screen, Text } from '@/ui/primitives';
+import { Chip, Panel } from '@/ui/Panel';
+import { Button, Screen, Text } from '@/ui/primitives';
 import { useArmed } from '@/ui/useArmed';
 import { useTransientNotice } from '@/ui/useTransientNotice';
 import { ConsumableSheet } from './ConsumableSheet';
@@ -35,148 +40,118 @@ import { ConsumableTray } from './ConsumableTray';
 import { DeckSheet } from './DeckSheet';
 import { JokerDetailSheet } from './JokerDetailSheet';
 import { JokerRail } from './JokerRail';
-import { OfferRow } from './OfferRow';
+import { OfferCard, VoucherTicket, type OfferProps } from './OfferCard';
 import { PackSheet } from './PackSheet';
 import { TagPills } from './TagPills';
 import { VoucherPills } from './VoucherPills';
 
-type BasicOffer = Extract<ShopOffer, { kind: 'joker' | 'consumable' }>;
+/** Multiples of the grid of each drawing. */
+const JOKER_ART_SIZE = 96;
+const ITEM_ART_SIZE = 48;
 
-type LootOffer = Extract<ShopOffer, { kind: 'pack' | 'voucher' }>;
-
-/** Compact row of a pack or the voucher. The engine decides; this only explains what is missing. */
-function LootRow({
-  offer,
-  index,
-  run,
-  onBuy,
-}: {
-  offer: LootOffer;
-  index: number;
-  run: RunState;
-  onBuy: (index: number) => void;
-}) {
-  const isPack = offer.kind === 'pack';
-  const packDef = isPack ? DEFAULT_CONTENT.packs.find((p) => p.id === offer.packId) : undefined;
-  let text: { name: string; description: string };
-  let line2: string;
-  if (offer.kind === 'pack') {
-    text = PACK_TEXTS[offer.packId] ?? { name: offer.packId, description: '' };
-    line2 = packDef ? es.shop.packPick(packDef.size, packDef.picks) : '';
-  } else {
-    const voucher = VOUCHER_TEXTS[offer.voucherId];
-    text = voucher ?? { name: offer.voucherId, description: '' };
-    line2 = voucher?.short ?? offer.voucherId;
-  }
-  const noRoom =
-    (packDef?.kind === 'joker' && run.jokers.length >= jokerSlotsFor(run)
-      ? es.shop.noJokerSlot
-      : null) ??
-    (packDef?.kind === 'consumable' && run.consumables.length >= run.config.consumableSlots
-      ? es.shop.noConsumableSlot
-      : null);
+/** What an offer shows. The engine decides if it can be bought; this only explains what is missing. */
+function offerProps(offer: ShopOffer, index: number, run: RunState): Omit<OfferProps, 'onBuy'> {
   const missing = offer.price - run.money;
-  const status = offer.sold
-    ? es.shop.bought
-    : (noRoom ?? (missing > 0 ? es.shop.missing(missing) : null));
+  const short = missing > 0 ? es.shop.missing(missing) : null;
+  const noConsumableRoom = run.consumables.length >= run.config.consumableSlots;
+  const base = { index, price: offer.price, sold: offer.sold };
+  const status = (blocked: string | null) => (offer.sold ? null : (blocked ?? short));
+  switch (offer.kind) {
+    case 'joker': {
+      const text = JOKER_TEXTS[offer.jokerId];
+      const rarity = rarityOf(offer.jokerId) ?? 'common';
+      const edition = offer.edition;
+      return {
+        ...base,
+        art: <JokerArt jokerId={offer.jokerId} size={JOKER_ART_SIZE} />,
+        title: text?.name ?? offer.jokerId,
+        description: text?.description ?? '',
+        tag:
+          rarity === 'common' ? undefined : (
+            <RarityTag rarity={rarity} testID={`offer-rarity-${index}`} />
+          ),
+        extra: edition ? (
+          <EditionStrip edition={edition} testID={`offer-edition-${index}`} />
+        ) : undefined,
+        extraLabel: [
+          rarity === 'common' ? '' : es.rarity.a11y(RARITY_TEXTS[rarity]?.name ?? rarity),
+          edition ? editionDetail(edition) : '',
+        ]
+          .filter(Boolean)
+          .join('. '),
+        status: status(jokerFits(run, edition) ? null : es.shop.full),
+      };
+    }
+    case 'consumable': {
+      const text = CONSUMABLE_TEXTS[offer.consumableId];
+      // Consumables that ask for cards can only be used in a blind: say so before buying.
+      const where = findConsumable(offer.consumableId)?.targets
+        ? es.consumables.whereBlind
+        : es.consumables.whereAny;
+      return {
+        ...base,
+        art: <PixelArt drawing={consumableDrawing(offer.consumableId)} width={ITEM_ART_SIZE} />,
+        title: text?.name ?? offer.consumableId,
+        description: text?.description ?? '',
+        extra: (
+          <Text variant="caption" center>
+            {where}
+          </Text>
+        ),
+        extraLabel: where,
+        status: status(noConsumableRoom ? es.shop.fullConsumables : null),
+      };
+    }
+    case 'pack': {
+      const text = PACK_TEXTS[offer.packId];
+      const def = DEFAULT_CONTENT.packs.find((p) => p.id === offer.packId);
+      const noRoom =
+        def?.kind === 'joker' && run.jokers.length >= jokerSlotsFor(run)
+          ? es.shop.noJokerSlot
+          : def?.kind === 'consumable' && noConsumableRoom
+            ? es.shop.noConsumableSlot
+            : null;
+      return {
+        ...base,
+        art: <PixelArt drawing={packDrawing(offer.packId)} width={ITEM_ART_SIZE} />,
+        title: text?.name ?? offer.packId,
+        line2: def ? es.shop.packPick(def.size, def.picks) : undefined,
+        description: text?.description ?? '',
+        status: status(noRoom),
+      };
+    }
+    case 'voucher': {
+      const text = VOUCHER_TEXTS[offer.voucherId];
+      return {
+        ...base,
+        art: <PixelArt drawing={VOUCHER_DRAWING} width={ITEM_ART_SIZE} />,
+        title: text?.name ?? offer.voucherId,
+        description: text?.description ?? '',
+        status: status(null),
+      };
+    }
+  }
+}
+
+function SectionTitle({ children }: { children: string }) {
   return (
-    <OfferRow
-      index={index}
-      title={text.name}
-      line2={line2}
-      description={text.description}
-      status={offer.sold ? null : status}
-      statusTone="danger"
-      price={offer.price}
-      sold={offer.sold}
-      inactive={!!status}
-      emphasis={isPack ? undefined : 'voucher'}
-      buyLabel={es.shop.buyA11y(text.name, offer.price)}
-      onBuy={() => onBuy(index)}
-    />
+    <Text variant="caption" accessibilityRole="header">
+      {children}
+    </Text>
   );
 }
 
-function OfferCard({
-  offer,
-  index,
-  run,
-  onBuy,
-}: {
-  offer: BasicOffer;
-  index: number;
-  run: RunState;
-  onBuy: (index: number) => void;
-}) {
-  const text =
-    offer.kind === 'joker'
-      ? (JOKER_TEXTS[offer.jokerId] ?? { name: offer.jokerId, description: '' })
-      : (CONSUMABLE_TEXTS[offer.consumableId] ?? { name: offer.consumableId, description: '' });
-  // Consumables that ask for cards can only be used in a blind: say so before buying.
-  const where =
-    offer.kind === 'consumable'
-      ? findConsumable(offer.consumableId)?.targets
-        ? es.consumables.whereBlind
-        : es.consumables.whereAny
-      : null;
-  const missing = offer.price - run.money;
-  const full =
-    offer.kind === 'joker'
-      ? !jokerFits(run, offer.edition)
-      : run.consumables.length >= run.config.consumableSlots;
-  const fullText = offer.kind === 'joker' ? es.shop.full : es.shop.fullConsumables;
-  const status = offer.sold
-    ? es.shop.bought
-    : full
-      ? fullText
-      : missing > 0
-        ? es.shop.missing(missing)
-        : null;
-  return (
-    <View style={[styles.offer, offer.sold && styles.offerSold]} testID={`offer-${index}`}>
-      <View style={styles.offerTitle}>
-        {offer.kind === 'joker' ? <JokerArt jokerId={offer.jokerId} size={44} /> : null}
-        <Text variant="subtitle" style={styles.offerName}>
-          {text.name}
-        </Text>
-      </View>
-      {offer.kind === 'joker' && (rarityOf(offer.jokerId) ?? 'common') !== 'common' ? (
-        <RarityTag rarity={rarityOf(offer.jokerId)!} testID={`offer-rarity-${index}`} />
-      ) : null}
-      {offer.kind === 'joker' && offer.edition ? (
-        <Text variant="caption" tone="primary" testID={`offer-edition-${index}`}>
-          {es.editions.detail(
-            EDITION_TEXTS[offer.edition]?.name ?? offer.edition,
-            EDITION_TEXTS[offer.edition]?.description ?? '',
-          )}
-        </Text>
-      ) : null}
-      <Text variant="caption" tone="muted">
-        {text.description}
-      </Text>
-      {where ? (
-        <Text variant="caption" tone="muted">
-          {where}
-        </Text>
-      ) : null}
-      <View style={styles.offerFooter}>
-        <Text
-          variant="caption"
-          tone={missing > 0 && !offer.sold ? 'danger' : 'muted'}
-          style={styles.status}
-        >
-          {status ?? ''}
-        </Text>
-        <Button
-          testID={`buy-${index}`}
-          label={es.shop.buy(offer.price)}
-          inactive={!!status}
-          onPress={status ? undefined : () => onBuy(index)}
-          style={styles.buy}
-        />
-      </View>
+/** Offers in rows of two of the same height. */
+function OfferPairs({ offers, tone }: { offers: OfferProps[]; tone?: 'cream' | 'paper' }) {
+  const rows = offers.flatMap((_, i) => (i % 2 ? [] : [offers.slice(i, i + 2)]));
+  return rows.map((row) => (
+    <View key={row[0]!.index} style={styles.pair}>
+      {row.map((offer) => (
+        <OfferCard key={`${offer.index}-${offer.title}`} {...offer} tone={tone} />
+      ))}
+      {row.length === 1 ? <View style={styles.filler} /> : null}
     </View>
-  );
+  ));
 }
 
 export function ShopScreen({ run, onHelp }: { run: RunState; onHelp?: () => void }) {
@@ -204,95 +179,77 @@ export function ShopScreen({ run, onHelp }: { run: RunState; onHelp?: () => void
       showNotice(offer?.kind === 'pack' ? es.shop.noConsumableSlot : es.consumables.errors.noSlot);
   };
   // Grouped on screen; the index (and test ids) stay the position in run.shop.
-  const offers = run.shop.flatMap((offer, index) =>
-    offer.kind === 'joker' || offer.kind === 'consumable' ? [{ offer, index }] : [],
-  );
-  const lootOffers = run.shop.flatMap((offer, index) =>
-    offer.kind === 'pack' || offer.kind === 'voucher' ? [{ offer, index }] : [],
-  );
-  const packOffers = lootOffers.filter((o) => o.offer.kind === 'pack');
-  const voucherOffers = lootOffers.filter((o) => o.offer.kind === 'voucher');
-  const renderLoot = (list: typeof lootOffers) =>
-    list.map(({ offer, index }) => (
-      <LootRow
-        key={`${index}-${offer.kind === 'pack' ? offer.packId : offer.voucherId}`}
-        offer={offer}
-        index={index}
-        run={run}
-        onBuy={onBuy}
-      />
-    ));
-  const jokerOffers = offers.filter((o) => o.offer.kind === 'joker');
-  const consumableOffers = offers.filter((o) => o.offer.kind === 'consumable');
-  const renderOffers = (list: typeof offers) =>
-    list.map(({ offer, index }) => (
-      <OfferCard
-        key={`${index}-${offer.kind === 'joker' ? offer.jokerId : offer.consumableId}`}
-        offer={offer}
-        index={index}
-        run={run}
-        onBuy={onBuy}
-      />
-    ));
+  const offersOf = (kind: ShopOffer['kind']): OfferProps[] =>
+    run.shop.flatMap((offer, index) =>
+      offer.kind === kind ? [{ ...offerProps(offer, index, run), onBuy }] : [],
+    );
+  const jokerOffers = offersOf('joker');
+  const consumableOffers = offersOf('consumable');
+  const packOffers = offersOf('pack');
+  const voucherOffers = offersOf('voucher');
   const rerollCost = nextRerollCost(run);
   const nextLabel =
     run.blind === 'boss' ? es.shop.nextBoss(BOSS_TEXTS[run.bossId]?.name ?? '') : es.shop.next;
 
   return (
     <Screen>
-      <View style={styles.header}>
-        <Text variant="display" accessibilityRole="header">
+      <Awning />
+      <Panel tone="tin" style={styles.header} contentStyle={styles.headerRow}>
+        <Text variant="title" accessibilityRole="header" style={styles.title}>
           {es.shop.title}
         </Text>
-        <View style={styles.headerRight}>
+        <Chip>
           <Text variant="numeric" tone="money">
             {formatMoney(run.money)}
           </Text>
-          {onHelp ? <HelpButton onPress={onHelp} /> : null}
-        </View>
-      </View>
-      <DecoRule style={styles.rule} />
+        </Chip>
+        {onHelp ? <HelpButton onPress={onHelp} /> : null}
+      </Panel>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text variant="caption" tone="muted">
-          {es.shop.yourJokers}
-        </Text>
-        <JokerRail
-          jokers={run.jokers}
-          slots={jokerSlotsFor(run)}
-          onPressJoker={setDetailId}
-          onMove={moveJoker}
-        />
-        <View style={styles.trayHeader}>
+        <View style={styles.section}>
+          <Text variant="caption" tone="muted">
+            {es.shop.yourJokers}
+          </Text>
+          <JokerRail
+            jokers={run.jokers}
+            slots={jokerSlotsFor(run)}
+            onPressJoker={setDetailId}
+            onMove={moveJoker}
+          />
+        </View>
+        <View style={styles.section}>
           <Text variant="caption" tone="muted">
             {es.shop.yourConsumables}
           </Text>
-          <Button
-            testID="deck-open"
-            variant="ghost"
-            label={`${es.consumables.deck.open} · ${run.deck.length}`}
-            accessibilityLabel={es.consumables.deck.openA11y(run.deck.length)}
-            onPress={() => setDeckOpen(true)}
-          />
+          <View style={styles.inventory}>
+            <View style={styles.tray}>
+              <ConsumableTray run={run} variant="wide" onPress={setConsumableId} />
+            </View>
+            <Button
+              testID="deck-open"
+              variant="ghost"
+              label={`${es.consumables.deck.open} · ${run.deck.length}`}
+              accessibilityLabel={es.consumables.deck.openA11y(run.deck.length)}
+              onPress={() => setDeckOpen(true)}
+              style={styles.deck}
+            />
+          </View>
         </View>
-        <ConsumableTray run={run} variant="wide" onPress={setConsumableId} />
-        <View style={styles.noticeSlot}>{notice ? <Notice message={notice} /> : null}</View>
         {jokerOffers.length > 0 ? (
-          <>
-            <Text variant="caption" tone="muted">
-              {es.shop.jokers}
-            </Text>
-            {renderOffers(jokerOffers)}
-          </>
+          <View style={styles.section}>
+            <SectionTitle>{es.shop.jokers}</SectionTitle>
+            <View style={styles.shelf}>
+              <OfferPairs offers={jokerOffers} />
+            </View>
+          </View>
         ) : null}
         {consumableOffers.length > 0 ? (
-          <>
-            <Text variant="caption" tone="muted">
-              {es.shop.consumables}
-            </Text>
-            {renderOffers(consumableOffers)}
-          </>
+          <View style={styles.section}>
+            <SectionTitle>{es.shop.consumables}</SectionTitle>
+            <OfferPairs offers={consumableOffers} />
+          </View>
         ) : null}
-        <View style={styles.rerollRow}>
+        <View style={styles.section}>
           <Button
             testID="reroll-button"
             variant="secondary"
@@ -304,36 +261,35 @@ export function ShopScreen({ run, onHelp }: { run: RunState; onHelp?: () => void
             inactive={run.money < rerollCost}
             onPress={run.money < rerollCost ? undefined : () => reroll()}
           />
-          <Text variant="caption" tone="muted">
+          <Text variant="caption" tone="muted" center style={styles.scope}>
             {es.shop.rerollScope}
           </Text>
         </View>
         {packOffers.length > 0 ? (
-          <>
-            <Text variant="caption" tone="muted" accessibilityRole="header">
-              {es.shop.packs}
-            </Text>
-            {renderLoot(packOffers)}
-          </>
+          <View style={styles.section}>
+            <SectionTitle>{es.shop.packs}</SectionTitle>
+            <OfferPairs offers={packOffers} tone="paper" />
+          </View>
         ) : null}
         {voucherOffers.length > 0 ? (
-          <>
-            <Text variant="caption" tone="muted" accessibilityRole="header">
-              {es.shop.voucher}
-            </Text>
-            {renderLoot(voucherOffers)}
-          </>
+          <View style={styles.section}>
+            <SectionTitle>{es.shop.voucher}</SectionTitle>
+            {voucherOffers.map((offer) => (
+              <VoucherTicket key={offer.index} {...offer} />
+            ))}
+          </View>
         ) : null}
         <VoucherPills voucherIds={run.vouchers} />
         <TagPills tagIds={run.tags} />
       </ScrollView>
       <View style={styles.footer}>
-        <Button
-          testID="next-blind-button"
-          label={nextLabel}
-          onPress={leaveShop}
-          style={styles.next}
-        />
+        {/* Over the offers, so it is seen wherever the list is and never moves it. */}
+        {notice ? (
+          <View style={styles.notice}>
+            <Notice message={notice} />
+          </View>
+        ) : null}
+        <Button testID="next-blind-button" label={nextLabel} onPress={leaveShop} />
       </View>
       <ConsumableSheet
         run={run}
@@ -373,40 +329,39 @@ export function ShopScreen({ run, onHelp }: { run: RunState; onHelp?: () => void
 }
 
 const styles = StyleSheet.create({
-  headerRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: layout.gutter,
-    paddingTop: spacing.md,
-  },
-  rule: { marginHorizontal: layout.gutter, marginVertical: spacing.sm },
-  content: { paddingHorizontal: layout.gutter, gap: spacing.md, paddingBottom: spacing.xl },
-  offer: {
-    backgroundColor: colors.surface,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.md,
-    gap: spacing.xs,
-  },
-  offerSold: { opacity: 0.55 },
-  offerTitle: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  offerName: { flex: 1 },
-  rerollRow: { gap: spacing.xs },
-  trayHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  // Reserved so the notice never makes the offers jump.
-  noticeSlot: { minHeight: spacing.xl, justifyContent: 'center' },
-  offerFooter: {
+  header: { marginHorizontal: layout.gutter, marginTop: spacing.sm, marginBottom: spacing.md },
+  headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     gap: spacing.sm,
-    marginTop: spacing.xs,
+    paddingHorizontal: spacing.md,
   },
-  status: { flex: 1 },
-  buy: { minWidth: 140 },
-  footer: { paddingHorizontal: layout.gutter, paddingBottom: spacing.sm },
-  next: { minHeight: layout.actionBarHeight },
+  title: { flex: 1 },
+  content: { paddingHorizontal: layout.gutter, gap: spacing.lg, paddingBottom: spacing.xl },
+  section: { gap: spacing.sm },
+  inventory: { flexDirection: 'row', gap: spacing.sm },
+  tray: { flex: 1 },
+  deck: { minHeight: layout.consumableSlot.heightWide },
+  // The wooden shelf of the stall.
+  shelf: {
+    padding: spacing.sm,
+    paddingBottom: spacing.md,
+    gap: spacing.md,
+    backgroundColor: palette.goldDark,
+    borderWidth: outlineWidth,
+    borderColor: palette.outline,
+    boxShadow: shadows.hard,
+  },
+  pair: { flexDirection: 'row', gap: spacing.sm },
+  filler: { flex: 1 },
+  scope: { marginTop: spacing.xs },
+  footer: { paddingHorizontal: layout.gutter, paddingTop: spacing.sm, paddingBottom: spacing.sm },
+  notice: {
+    position: 'absolute',
+    left: layout.gutter,
+    right: layout.gutter,
+    bottom: '100%',
+    marginBottom: spacing.xs,
+    pointerEvents: 'none',
+  },
 });
