@@ -230,6 +230,8 @@ export const es = {
     sortLabel: 'Ordenar la mano',
     play: 'Jugar mano',
     discard: 'Descartar',
+    copying: (name: string) => `Ahora copia a ${name}`,
+    copyingNobody: 'Ahora no copia a nadie. Prueba a moverlo.',
     playLimit: (max: number) => `Solo puedes jugar ${max} cartas`,
     noDiscards: 'Sin descartes',
     handsLeftA11y: (n: number) => `${n} manos restantes`,
@@ -826,6 +828,16 @@ export const JOKER_TEXTS: Record<string, { name: string; short: string; descript
     name: 'Doble Eco',
     short: 'par ↻',
     description: 'Con pareja o doble pareja, cada carta que puntúa se juega una vez más.',
+  },
+  mirror: {
+    name: 'Espejo',
+    short: 'copia →',
+    description: 'Al puntuar hace lo mismo que el comodín de su derecha.',
+  },
+  understudy: {
+    name: 'El Suplente',
+    short: 'copia 1.º',
+    description: 'Al puntuar hace lo mismo que el primer comodín de la fila.',
   },
   war_chest: {
     name: 'Arca de Guerra',

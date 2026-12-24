@@ -100,6 +100,12 @@ export interface JokerDefinition {
   /** Shop price. Sells for half (rounded down, at least 1). */
   readonly cost: number;
   readonly initialState?: Readonly<Record<string, number>>;
+  /**
+   * While scoring, acts as the joker to its right or as the first of the row (see `copiedJoker`).
+   * It copies the scoring hooks and the repeats, with the current state of the other joker, and
+   * never makes that joker grow twice. Money, discard and blind hooks are not copied.
+   */
+  readonly copies?: 'right' | 'first';
   /** Once per scoring card, right after that card adds its chips. */
   onCardScored?(self: JokerInstance, ctx: HandContext, card: RunCard): JokerEffect | undefined;
   /**

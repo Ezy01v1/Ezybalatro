@@ -142,10 +142,10 @@ describe('luck content', () => {
 });
 
 describe('new content is registered', () => {
-  it('has 50 jokers with unique ids and 7 enhancements', () => {
+  it('has 52 jokers with unique ids and 7 enhancements', () => {
     const ids = DEFAULT_CONTENT.jokers.map((j) => j.id);
-    expect(ids).toHaveLength(50);
-    expect(new Set(ids).size).toBe(50);
+    expect(ids).toHaveLength(52);
+    expect(new Set(ids).size).toBe(52);
     expect(DEFAULT_CONTENT.enhancements.map((e) => e.id)).toContain('coin');
     expect(DEFAULT_CONTENT.enhancements).toHaveLength(7);
   });

@@ -206,13 +206,13 @@ describe('jokers and bosses content (5d)', () => {
     'last_stand',
   ];
 
-  it('ships 50 jokers with unique ids and a valid rarity each', () => {
+  it('ships 52 jokers with unique ids and a valid rarity each', () => {
     const jokers = DEFAULT_CONTENT.jokers;
-    expect(jokers).toHaveLength(50);
-    expect(new Set(jokers.map((j) => j.id)).size).toBe(50);
+    expect(jokers).toHaveLength(52);
+    expect(new Set(jokers.map((j) => j.id)).size).toBe(52);
     const count = (r: string) => jokers.filter((j) => j.rarity === r).length;
     expect([count('common'), count('uncommon'), count('rare'), count('legendary')]).toEqual([
-      22, 19, 6, 3,
+      22, 19, 8, 3,
     ]);
     for (const id of NEW_JOKERS) expect(jokers.some((j) => j.id === id)).toBe(true);
   });
