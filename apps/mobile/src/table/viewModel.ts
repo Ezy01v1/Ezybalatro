@@ -126,8 +126,17 @@ function pots(update: TableUpdate): { main: number; sides: number[] } {
   // Layers with a single eligible seat are uncalled bets, not pots: they stay in the main line.
   const layers = buildPots(hand.players, hand.pot - committed);
   const contested = layers.filter((p, i) => i === 0 || p.eligibleSeats.length > 1);
-  const main = hand.pot - contested.slice(1).reduce((sum, p) => sum + p.amount, 0);
-  return { main, sides: contested.slice(1).map((p) => p.amount) };
+  const allIn = new Set(hand.players.filter((p) => p.allIn).map((p) => p.seat));
+  const sides: number[] = [];
+  contested.forEach((pot, i) => {
+    if (i === 0) return;
+    // A layer is a side pot only if an all-in player is left out of it. Someone who has not matched
+    // the bet yet makes a layer too, but it is still the same pot.
+    const leftOut = contested[i - 1]!.eligibleSeats.filter((s) => !pot.eligibleSeats.includes(s));
+    if (leftOut.some((s) => allIn.has(s))) sides.push(pot.amount);
+    else if (sides.length > 0) sides[sides.length - 1]! += pot.amount;
+  });
+  return { main: hand.pot - sides.reduce((sum, n) => sum + n, 0), sides };
 }
 
 const idsOf = (cards: readonly Card[] | undefined): ReadonlySet<string> | null =>

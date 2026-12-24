@@ -258,6 +258,27 @@ describe('board, pots and timer', () => {
     );
     expect(m.pots).toEqual({ main: 300, sides: [400] });
   });
+  it('no side pot while nobody is all-in: blinds and unmatched bets are one pot', () => {
+    const pots = (bets: [number, boolean?][]) =>
+      toTableModel(
+        makeUpdate({
+          occupied: bets.map((_, i) => i),
+          hand: {
+            pot: bets.reduce((sum, [bet]) => sum + bet, 0),
+            players: bets.map(([totalBet, allIn = false], i) => player(i, { totalBet, allIn })),
+          },
+        }),
+        T,
+      ).pots;
+    // Seen on the phone as "Bote 30 · Lateral 20".
+    expect(pots([[10], [20], [20]])).toEqual({ main: 50, sides: [] });
+    // One all-in for 100: what the rest put on top is one side pot, matched or not.
+    expect(pots([[100, true], [200], [300], [300]])).toEqual({ main: 400, sides: [500] });
+    expect(pots([[100, true], [200, true], [300], [300]])).toEqual({
+      main: 400,
+      sides: [300, 200],
+    });
+  });
   it('timer fraction and low', () => {
     const u = makeUpdate({ turn: { seat: 1, endsInMs: 10000 } });
     expect(toTableModel(u, { receivedAt: 0, now: 0 }).timer).toEqual({

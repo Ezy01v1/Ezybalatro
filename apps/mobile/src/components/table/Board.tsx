@@ -53,11 +53,25 @@ export function CardRow({
           {card ? (
             enter ? (
               <EnterCard kind={enter} index={i}>
-                <PlayingCard card={card} width={width} height={height} x={0} {...mark(card)} />
+                <PlayingCard
+                  still
+                  card={card}
+                  width={width}
+                  height={height}
+                  x={0}
+                  {...mark(card)}
+                />
               </EnterCard>
             ) : (
               <View style={styles.lift}>
-                <PlayingCard card={card} width={width} height={height} x={0} {...mark(card)} />
+                <PlayingCard
+                  still
+                  card={card}
+                  width={width}
+                  height={height}
+                  x={0}
+                  {...mark(card)}
+                />
               </View>
             )
           ) : (
@@ -79,7 +93,12 @@ function EnterCard({
   children: ReactNode;
 }) {
   const style = useEnterStyle(kind, index);
-  return <Animated.View style={[styles.lift, style]}>{children}</Animated.View>;
+  // The offset stays out of the animated view: rejoining a hand, its cards were drawn without it.
+  return (
+    <View style={styles.lift}>
+      <Animated.View style={style}>{children}</Animated.View>
+    </View>
+  );
 }
 
 /** The 5 board slots in the center of the oval. */
