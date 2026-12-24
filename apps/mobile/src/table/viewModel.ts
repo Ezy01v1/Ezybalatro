@@ -24,6 +24,8 @@ export interface SeatModel {
   offline: boolean;
   won: number | null;
   cards: Card[] | null;
+  /** Holds two cards that this phone does not know: drawn face down. */
+  hidden: boolean;
   /** At showdown, ids of the winning five (only on seats that won with a shown hand). */
   bestIds: ReadonlySet<string> | null;
 }
@@ -71,6 +73,7 @@ function seatModel(update: TableUpdate, seat: number): SeatModel {
       offline: false,
       won: null,
       cards: null,
+      hidden: false,
       bestIds: null,
     };
   }
@@ -93,6 +96,7 @@ function seatModel(update: TableUpdate, seat: number): SeatModel {
     offline: update.disconnected?.includes(seat) ?? false,
     won,
     cards: player?.holeCards ? [...player.holeCards] : null,
+    hidden: !!player && !player.folded && !player.holeCards && hand?.street !== 'settled',
     bestIds: won !== null ? idsOf(hand?.showdown.find((h) => h.seat === seat)?.bestCards) : null,
   };
 }

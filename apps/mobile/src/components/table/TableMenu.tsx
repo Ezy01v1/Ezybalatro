@@ -28,7 +28,7 @@ export function TableMenu({
           variant="secondary"
           onPress={onToggleSitOut}
         />
-        <Button label={t.leaveTable} onPress={onLeave} />
+        <Button label={t.leaveTable} variant="danger" onPress={onLeave} />
         <Button label={t.cancel} variant="ghost" onPress={onClose} />
       </View>
     </Sheet>

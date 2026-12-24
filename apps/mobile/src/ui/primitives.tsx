@@ -92,6 +92,8 @@ export interface ButtonProps extends Omit<PressableProps, 'style' | 'children'> 
   style?: StyleProp<ViewStyle>;
   /** For a label that is one symbol: it needs a bigger size than a word. */
   glyph?: boolean;
+  /** Shrinks a label that does not fit, instead of cutting it (amounts). */
+  fit?: boolean;
   /** Visually and semantically disabled but still announced with a reason. */
   inactive?: boolean;
 }
@@ -102,6 +104,7 @@ export function Button({
   variant = 'primary',
   style,
   glyph,
+  fit,
   inactive,
   disabled,
   ...rest
@@ -125,7 +128,14 @@ export function Button({
         style,
       ]}
     >
-      <Text variant={glyph ? 'display' : 'button'} center numberOfLines={1} style={{ color }}>
+      <Text
+        variant={glyph ? 'display' : 'button'}
+        center
+        numberOfLines={1}
+        adjustsFontSizeToFit={fit}
+        minimumFontScale={fit ? 0.6 : undefined}
+        style={{ color }}
+      >
         {label}
         {detail ? <Text variant="button" style={{ color }}>{` ${detail}`}</Text> : null}
       </Text>

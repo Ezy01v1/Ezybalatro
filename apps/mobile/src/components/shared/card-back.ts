@@ -1,0 +1,38 @@
+import type { PixelDrawing } from './pixel-art';
+
+/** The default card back, the jaguar, at table size (docs/design/pixel-art/reversos/jaguar-mesa.svg). */
+export const JAGUAR_TABLE: PixelDrawing = {
+  rows: [
+    'gggggggggggggggggggg',
+    'gnnnnnnnnnnnnnnnnnng',
+    'gnnnnnnnnnnnnnnnnnng',
+    'gnnngggnnnnnngggnnng',
+    'gnpngcggggggggcgnpng',
+    'gnnngggdgddgdgggnnng',
+    'gnpnnggggggggggnnpng',
+    'gnnnngnnggggnngnnnng',
+    'gnpnngcnggggncgnnpng',
+    'gnnnngdggddggdgnnnng',
+    'gnpnngggcnncgggnnpng',
+    'gnnnnngccccccgnnnnng',
+    'gnnnnnngcnncgnnnnnng',
+    'gnnnnnnnnnnnnnnnnnng',
+    'gddddddddggddddddddg',
+    'gddddddddggddddddddg',
+    'gnnnnnnnnnnnnnnnnnng',
+    'gnnnnnngcnncgnnnnnng',
+    'gnnnnngccccccgnnnnng',
+    'gnpnngggcnncgggnnpng',
+    'gnnnngdggddggdgnnnng',
+    'gnpnngcnggggncgnnpng',
+    'gnnnngnnggggnngnnnng',
+    'gnpnnggggggggggnnpng',
+    'gnnngggdgddgdgggnnng',
+    'gnpngcggggggggcgnpng',
+    'gnnngggnnnnnngggnnng',
+    'gnnnnnnnnnnnnnnnnnng',
+    'gnnnnnnnnnnnnnnnnnng',
+    'gggggggggggggggggggg',
+  ],
+  colors: { g: 'gold', n: 'night', p: 'plum', c: 'cream', d: 'goldDark' },
+};

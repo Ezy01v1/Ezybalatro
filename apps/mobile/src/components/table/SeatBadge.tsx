@@ -1,13 +1,15 @@
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
-import Svg, { Path } from 'react-native-svg';
-import { useEnterStyle, useTimerStyle } from './animations';
+import { PixelArt } from '@/components/shared/pixel-art';
+import { DeckIcon } from '@/components/shared/DeckIcon';
 import { formatNumber } from '@/game/format';
 import { es } from '@/i18n/es';
 import type { SeatModel } from '@/table/viewModel';
-import { colors, radii, sizes, spacing, table } from '@/theme/tokens';
+import { layout, outlineWidth, palette, shadows, sizes, spacing, table } from '@/theme/tokens';
 import { Text } from '@/ui/primitives';
+import { useEnterStyle, useTimerStyle } from './animations';
 import { SmallCards } from './Board';
+import { AVATARS, CHIPS, NO_SIGNAL } from './table-drawings';
 
 /** Screen-reader label for a seat ("Sol, 2.000 fichas, su turno"). */
 export function seatA11yLabel(seat: SeatModel): string {
@@ -24,10 +26,20 @@ export function seatA11yLabel(seat: SeatModel): string {
   return parts.join(', ');
 }
 
-/** Where the street bet sits relative to the seat (toward the center of the oval). */
+/** Where the street bet sits relative to the seat (toward the center of the table). */
 export type BetPlacement = 'above' | 'below' | 'left' | 'right';
 
-/** A rival around the oval: avatar (initial), name, stack, state marks and street bet. */
+/** Edge of the plate of whoever acts or wins. */
+export const seatEdge = (state: SeatModel['state'], low: boolean | undefined) =>
+  state === 'turn'
+    ? low
+      ? table.timerLow
+      : table.timer
+    : state === 'winner'
+      ? table.winner
+      : null;
+
+/** A rival around the table: a plate with avatar, name, stack, state marks; its bet beside it. */
 export function SeatBadge({
   seat,
   timer,
@@ -43,28 +55,19 @@ export function SeatBadge({
   if (seat.state === 'empty') {
     return (
       <View
-        style={[styles.root, style]}
+        style={[styles.empty, style]}
         accessible
         accessibilityLabel={seatA11yLabel(seat)}
         testID={`seat-${seat.seat}`}
       >
-        <View style={[styles.avatar, styles.emptyAvatar]}>
-          <Text variant="caption" tone="muted" maxFontSizeMultiplier={1.2}>
-            {es.table.emptySeat}
-          </Text>
-        </View>
+        <Text variant="caption" maxFontSizeMultiplier={layout.fixedBoxFontScale}>
+          {es.table.emptySeat}
+        </Text>
       </View>
     );
   }
-  const dim = seat.state === 'folded' ? 0.4 : seat.state === 'sittingOut' ? 0.6 : 1;
-  const ringColor =
-    seat.state === 'turn'
-      ? timer?.low
-        ? table.timerLow
-        : table.timer
-      : seat.state === 'winner'
-        ? table.winner
-        : 'transparent';
+  const out = seat.state === 'folded' || seat.state === 'sittingOut';
+  const edge = seatEdge(seat.state, timer?.low);
   return (
     <View
       style={[
@@ -76,48 +79,80 @@ export function SeatBadge({
       ]}
       testID={`seat-${seat.seat}`}
     >
-      <View
-        style={[styles.body, { opacity: dim }]}
-        accessible
-        accessibilityLabel={seatA11yLabel(seat)}
-      >
-        <View style={[styles.avatarRing, { borderColor: ringColor }]}>
-          <View style={styles.avatar}>
-            <Text variant="subtitle">{(seat.name ?? '?').slice(0, 1).toUpperCase()}</Text>
+      <View accessible accessibilityLabel={seatA11yLabel(seat)}>
+        <View style={[styles.plate, out && styles.plateOut, edge ? { borderColor: edge } : null]}>
+          <View style={styles.line}>
+            <View style={out && styles.faded}>
+              <PixelArt drawing={AVATARS[seat.seat % AVATARS.length]!} width={24} />
+            </View>
+            <View style={styles.who}>
+              <Text
+                variant="caption"
+                tone={out ? 'muted' : 'fg'}
+                numberOfLines={1}
+                maxFontSizeMultiplier={layout.fixedBoxFontScale}
+                style={styles.tight}
+              >
+                {seat.name ?? '?'}
+              </Text>
+              <Text
+                variant="caption"
+                tone={out ? 'muted' : 'money'}
+                numberOfLines={1}
+                maxFontSizeMultiplier={layout.fixedBoxFontScale}
+                style={styles.tight}
+              >
+                {formatNumber(seat.stack)}
+              </Text>
+            </View>
+            {seat.state === 'allIn' ? (
+              <Tag label={es.table.allInTag} color={palette.red} />
+            ) : seat.state === 'sittingOut' ? (
+              <Tag label={es.table.sittingOutTag} color={palette.lilac} />
+            ) : seat.hidden ? (
+              <View style={styles.hidden}>
+                <DeckIcon />
+                <DeckIcon />
+              </View>
+            ) : null}
           </View>
           {seat.state === 'turn' && timer ? (
-            <View style={styles.timerTrack}>
-              <TimerFill fraction={timer.fraction} low={timer.low} color={ringColor} />
-            </View>
+            <TurnTimer fraction={timer.fraction} low={timer.low} />
           ) : null}
-          {seat.isButton ? <DealerButton /> : null}
-          {seat.offline ? <OfflineMark /> : null}
         </View>
-        <Text variant="caption" numberOfLines={1} style={styles.name}>
-          {seat.name ?? '?'}
-        </Text>
-        <Text variant="caption" tone="money" style={styles.numeric}>
-          {formatNumber(seat.stack)}
-        </Text>
-        {seat.state === 'allIn' ? (
-          <Text variant="caption" tone="primary">
-            {es.table.allInTag}
-          </Text>
+        {seat.isButton ? (
+          <DealerButton style={betPlacement === 'left' ? styles.dealerLeft : styles.dealerRight} />
         ) : null}
-        {seat.state === 'sittingOut' ? (
-          <Text variant="caption" tone="muted">
-            {es.table.sittingOutTag}
-          </Text>
+        {seat.offline ? <OfflineMark /> : null}
+        {seat.cards ? (
+          <View style={styles.shown}>
+            <SmallCards cards={seat.cards} highlight={seat.bestIds} />
+          </View>
         ) : null}
-        {seat.state === 'winner' && seat.won !== null ? <WinAmount amount={seat.won} /> : null}
-        {seat.cards ? <SmallCards cards={seat.cards} highlight={seat.bestIds} /> : null}
       </View>
-      <StreetBet amount={seat.streetBet} allIn={seat.state === 'allIn'} />
+      {seat.state === 'winner' && seat.won !== null ? (
+        <WinAmount amount={seat.won} />
+      ) : (
+        <StreetBet amount={seat.streetBet} allIn={seat.state === 'allIn'} />
+      )}
     </View>
   );
 }
 
-/** Crossed-out signal bars over the avatar: the player has no connection. */
+/** Small filled tag: "TODO", "Fuera". */
+export function Tag({ label, color }: { label: string; color: string }) {
+  return (
+    <Text
+      variant="badge"
+      maxFontSizeMultiplier={1}
+      style={[styles.tag, { backgroundColor: color }]}
+    >
+      {label}
+    </Text>
+  );
+}
+
+/** Crossed-out signal bars over the plate: the player has no connection. */
 function OfflineMark() {
   return (
     <View
@@ -126,37 +161,33 @@ function OfflineMark() {
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      <Svg width={14} height={14} viewBox="0 0 14 14">
-        <Path
-          d="M3 11V9M7 11V6M11 11V3"
-          stroke={colors.muted}
-          strokeWidth={2}
-          strokeLinecap="round"
-        />
-        <Path d="M1.5 2l11 10.5" stroke={colors.danger} strokeWidth={2} strokeLinecap="round" />
-      </Svg>
+      <PixelArt drawing={NO_SIGNAL} width={14} />
     </View>
   );
 }
 
-/** Ivory "D" chip next to the button seat. */
-export function DealerButton() {
+/** Cream "D" tile of the button seat. */
+export function DealerButton({ style }: { style?: StyleProp<ViewStyle> }) {
   return (
-    <View style={styles.dealer} accessibilityElementsHidden importantForAccessibility="no">
-      <Text variant="caption" tone="primaryFg" maxFontSizeMultiplier={1}>
+    <View
+      style={[styles.dealer, style]}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <Text variant="tileIndex" tone="primaryFg" maxFontSizeMultiplier={1}>
         D
       </Text>
     </View>
   );
 }
 
-/** Chip stack + number for the current street bet; the chips pop in (with a bounce on all-in). */
+/** Chips + number for the current street bet; the chips pop in (with a bounce on all-in). */
 export function StreetBet({ amount, allIn = false }: { amount: number; allIn?: boolean }) {
   if (amount <= 0) return null;
   return (
     <View style={styles.bet} testID="street-bet">
       <BetChip allIn={allIn} />
-      <Text variant="caption" tone="chips" style={styles.numeric}>
+      <Text variant="caption" maxFontSizeMultiplier={layout.fixedBoxFontScale}>
         {formatNumber(amount)}
       </Text>
     </View>
@@ -165,96 +196,110 @@ export function StreetBet({ amount, allIn = false }: { amount: number; allIn?: b
 
 function BetChip({ allIn }: { allIn: boolean }) {
   const style = useEnterStyle(allIn ? 'allIn' : 'chips');
-  return <Animated.View style={[styles.chip, style]} />;
+  return (
+    <Animated.View style={style}>
+      <PixelArt drawing={CHIPS} width={16} />
+    </Animated.View>
+  );
 }
 
 /** "+320" flying in from the pot to the winner's seat (`potToWinnerMs`). */
 export function WinAmount({ amount }: { amount: number }) {
   const style = useEnterStyle('win');
   return (
-    <Animated.View style={style}>
-      <Text variant="caption" tone="money">{`+${formatNumber(amount)}`}</Text>
+    <Animated.View style={[styles.bet, style]}>
+      <Text variant="caption" tone="money" maxFontSizeMultiplier={layout.fixedBoxFontScale}>
+        {`+${formatNumber(amount)}`}
+      </Text>
     </Animated.View>
   );
 }
 
-/** Turn timer fill: drains with scaleX from the left and beats in the last seconds. */
-export function TimerFill({
-  fraction,
-  low,
-  color,
-}: {
-  fraction: number;
-  low: boolean;
-  color: string;
-}) {
+/** Turn timer: drains with scaleX from the left and beats in the last seconds. */
+export function TurnTimer({ fraction, low }: { fraction: number; low: boolean }) {
   const style = useTimerStyle(fraction, low);
   return (
-    <Animated.View
-      testID="turn-timer"
-      style={[styles.timerFill, { backgroundColor: color }, style]}
-    />
+    <View style={styles.timerTrack}>
+      <Animated.View
+        testID="turn-timer"
+        style={[styles.timerFill, { backgroundColor: low ? table.timerLow : table.timer }, style]}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { alignItems: 'center', gap: spacing.xs },
   colReverse: { flexDirection: 'column-reverse' },
-  row: { flexDirection: 'row' },
-  rowReverse: { flexDirection: 'row-reverse' },
-  body: { alignItems: 'center', width: 76 },
-  avatarRing: { borderWidth: 2, borderRadius: radii.pill, padding: 2 },
-  avatar: {
-    width: sizes.seatAvatar,
-    height: sizes.seatAvatar,
-    borderRadius: radii.pill,
-    backgroundColor: colors.surfaceRaised,
+  // Beside the plate, level with it even when the cards are shown below.
+  row: { flexDirection: 'row', alignItems: 'flex-start' },
+  rowReverse: { flexDirection: 'row-reverse', alignItems: 'flex-start' },
+  plate: {
+    width: sizes.seat.w,
+    minHeight: sizes.seat.h,
+    justifyContent: 'center',
+    gap: spacing.xs,
+    padding: spacing.xs,
+    backgroundColor: palette.night,
+    borderWidth: outlineWidth,
+    borderColor: palette.outline,
+    boxShadow: shadows.hard,
+  },
+  plateOut: { backgroundColor: palette.plum },
+  faded: { opacity: 0.45 },
+  line: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  who: { flex: 1 },
+  tight: { lineHeight: 16 },
+  hidden: { flexDirection: 'row', gap: 1 },
+  shown: { alignItems: 'center', marginTop: -outlineWidth },
+  empty: {
+    width: 64,
+    height: 32,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  emptyAvatar: {
-    backgroundColor: 'transparent',
-    borderWidth: 1,
+    borderWidth: outlineWidth,
     borderStyle: 'dashed',
-    borderColor: table.seatEmpty,
+    borderColor: palette.lilac,
+    backgroundColor: palette.night,
   },
+  tag: { color: palette.outline, paddingHorizontal: spacing.xxs },
   timerTrack: {
-    position: 'absolute',
-    left: 4,
-    right: 4,
-    bottom: -6,
-    height: 3,
-    backgroundColor: colors.border,
-    borderRadius: radii.pill,
+    height: 6,
+    backgroundColor: palette.plumHigh,
     overflow: 'hidden',
   },
-  timerFill: { height: 3, width: '100%', transformOrigin: 'left' },
+  timerFill: { height: 6, width: '100%', transformOrigin: 'left' },
   dealer: {
     position: 'absolute',
-    right: -6,
-    top: -4,
-    width: 18,
-    height: 18,
-    borderRadius: radii.pill,
-    backgroundColor: colors.card.face,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  offline: {
-    position: 'absolute',
-    left: -6,
-    top: -4,
+    top: sizes.seat.h - 8,
     width: 20,
     height: 20,
-    borderRadius: radii.pill,
-    borderWidth: 1,
-    borderColor: colors.danger,
-    backgroundColor: colors.bg,
+    backgroundColor: palette.cream,
+    borderWidth: outlineWidth,
+    borderColor: palette.outline,
     alignItems: 'center',
     justifyContent: 'center',
+    zIndex: 1,
   },
-  name: { maxWidth: 76 },
-  numeric: { fontVariant: ['tabular-nums'] },
-  bet: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs },
-  chip: { width: 10, height: 10, borderRadius: radii.pill, backgroundColor: colors.chips },
+  dealerRight: { right: -8 },
+  dealerLeft: { left: -8 },
+  offline: {
+    position: 'absolute',
+    left: -4,
+    top: -8,
+    padding: 2,
+    borderWidth: outlineWidth,
+    borderColor: palette.red,
+    backgroundColor: palette.night,
+  },
+  // On its own dark tag: the felt behind has too little contrast.
+  bet: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xxs,
+    paddingHorizontal: spacing.xs,
+    backgroundColor: palette.night,
+    borderWidth: outlineWidth,
+    borderColor: palette.outline,
+  },
 });

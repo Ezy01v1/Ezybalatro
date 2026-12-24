@@ -146,17 +146,17 @@ export const motion = {
 
 /** Table mode colors, from the same palette. */
 export const table = {
-  felt: palette.tealDeep,
+  felt: palette.teal,
   feltEdge: palette.goldDark,
-  seatEmpty: colors.border,
   timer: colors.chips,
   timerLow: colors.mult,
   winner: colors.money,
 } as const;
 
 export const sizes = {
-  seatAvatar: 44,
+  /** Plate of a rival: avatar, name and stack, two tiny cards. */
+  seat: { w: 112, h: 44 },
   heroCard: { w: 64, h: 90 },
-  boardCard: { w: 44, h: 62 },
+  boardCard: { w: 44, h: 64 },
   actionButtonMinHeight: 48,
 } as const;

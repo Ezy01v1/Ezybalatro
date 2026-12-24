@@ -7,6 +7,8 @@ import {
   type RunState,
 } from '@naipes/engine';
 import { useState } from 'react';
+import { ArtWindow } from '@/components/shared/ArtWindow';
+import { BossArt } from '@/components/shared/JokerArt';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { haptics, playSound } from '@/feedback/feedback';
 import { formatMoney, formatNumber } from '@/game/format';
@@ -80,6 +82,11 @@ function BlindRow({ run, blind }: { run: RunState; blind: BlindKind }) {
       accessibilityLabel={a11y}
     >
       <View style={styles.rowHeader}>
+        {boss ? (
+          <ArtWindow>
+            <BossArt bossId={run.bossId} size={48} />
+          </ArtWindow>
+        ) : null}
         <Text variant={current ? 'title' : 'subtitle'} style={styles.name}>
           {name}
         </Text>

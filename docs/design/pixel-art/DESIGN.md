@@ -1,6 +1,6 @@
 # Diseño pixel art: Hojalata y lotería
 
-Resultado del encargo de [PROMPT.md](PROMPT.md). El usuario eligió el estilo C, «Hojalata y lotería», el 2026-12-23. Es la referencia visual para rehacer las pantallas. Implementado: partida (`01` a `09`), tienda (`10` a `16`) y menú (`17` a `26`).
+Resultado del encargo de [PROMPT.md](PROMPT.md). El usuario eligió el estilo C, «Hojalata y lotería», el 2026-12-23. Es la referencia visual para rehacer las pantallas. Implementado: partida (`01` a `09`), tienda (`10` a `16`), menú (`17` a `26`), mesa (`27` a `35`), y los 50 comodines y 13 jefes.
 
 - Proyecto de Stitch: https://stitch.google.com/projects/6619034544671075206
 - `png/`: 42 imágenes a 2x (las pantallas miden 360x800; las láminas son más altas).
@@ -89,7 +89,6 @@ Mostrarlas solo a múltiplos enteros de su rejilla. Los otros 11 quedan disponib
 ## Pendiente al implementar
 
 - Los reversos detallados usan de 5 a 7 colores, no los 4 del encargo.
-- La ficha pequeña de Prisma en `02_jefe` conserva el dibujo antiguo; el bueno es el de `10_tienda` y `14_ficha_de_comodin`.
 - Nada se ha probado en un teléfono.
 
 ## Decisiones al implementar
@@ -110,3 +109,6 @@ Mostrarlas solo a múltiplos enteros de su rejilla. Los otros 11 quedan disponib
 - **Tutorial:** conserva el puntaje, las fichas × mult y los botones, que el diseño `20` atenúa u omite: los textos hablan de ellos.
 - **Progreso:** la mejor mano no lleva cartas dibujadas, porque no se guarda cuáles fueron. Los jefes vencidos siguen mostrando su regla; sus dibujos llegan en el paso 5.
 - **Perfil:** el colibrí es un adorno fijo; todavía no se puede elegir avatar.
+- **Mesa:** cada apuesta va junto a su jugador y el saldo sigue arriba. Al elegir el monto tus cartas quedan a la vista: en pantallas bajas se recorta la mesa. El ganador se anuncia en el centro, donde estaba el bote, para que la mesa no se mueva.
+- **Salir de la mesa** pide la confirmación en su propio aviso, no dentro del menú.
+- **Comodines y jefes** en rejilla de 16x16, más simples que las láminas `c5` y `c6`: así se leen también a 40 px en la fila de comodines.

@@ -22,6 +22,8 @@ import { SuitIcon } from './SuitIcon';
 
 /** Below this width (rivals' cards) the corner has room for the rank only. */
 const CORNER_SUIT_MIN_WIDTH = 56;
+/** Below this one (cards shown by a rival) the suit shrinks too, or it would cover the rank. */
+const BIG_SUIT_MIN_WIDTH = 40;
 
 const CROSS: PixelDrawing = {
   rows: ['x...x', '.x.x.', '..x..', '.x.x.', 'x...x'],
@@ -108,7 +110,7 @@ function PlayingCardComponent({
 
   const suitColor = colors.suit[card.suit];
   const faded = dimmed || debuffed;
-  const bigSuit = width >= CORNER_SUIT_MIN_WIDTH ? 28 : 21;
+  const bigSuit = width >= CORNER_SUIT_MIN_WIDTH ? 28 : width >= BIG_SUIT_MIN_WIDTH ? 21 : 14;
   const edge = card.enhancement ? ENHANCEMENT_EDGE[card.enhancement] : undefined;
   const entering = reduced
     ? FadeIn.duration(120)
@@ -152,7 +154,10 @@ function PlayingCardComponent({
             {/* A debuffed card is marked by paper color, faded suit and a cross, not by color alone. */}
             {debuffed ? <PixelArt drawing={CROSS} width={15} /> : null}
           </View>
-          <View style={styles.suitBig} pointerEvents="none">
+          <View
+            style={[styles.suitBig, width < BIG_SUIT_MIN_WIDTH && styles.suitSmall]}
+            pointerEvents="none"
+          >
             <SuitIcon suit={card.suit} size={bigSuit} opacity={faded ? 0.5 : 1} />
           </View>
           {card.enhancement ? (
@@ -187,4 +192,5 @@ const styles = StyleSheet.create({
   index: { position: 'absolute', top: 3, left: 5, alignItems: 'flex-start', gap: 2 },
   rank: { ...typography.cardIndex },
   suitBig: { position: 'absolute', left: 0, right: 0, bottom: 6, alignItems: 'center' },
+  suitSmall: { bottom: 2 },
 });

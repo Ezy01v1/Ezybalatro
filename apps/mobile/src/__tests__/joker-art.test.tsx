@@ -1,21 +1,27 @@
 import { DEFAULT_CONTENT } from '@naipes/engine';
 import { render, screen } from '@testing-library/react-native';
 import { JokerRail } from '@/components/roguelike/JokerRail';
-import { JOKER_ART } from '@/components/shared/joker-drawings';
+import { BOSS_ART, JOKER_ART } from '@/components/shared/joker-drawings';
 
 const hidden = { includeHiddenElements: true };
 
 describe('joker illustrations', () => {
-  it('every joker has its own drawing, and there are no leftovers', () => {
+  it('every joker and every boss has its own drawing, and there are no leftovers', () => {
     expect(Object.keys(JOKER_ART).sort()).toEqual(DEFAULT_CONTENT.jokers.map((j) => j.id).sort());
-    const drawings = Object.values(JOKER_ART).map((shapes) => JSON.stringify(shapes));
+    expect(Object.keys(BOSS_ART).sort()).toEqual(DEFAULT_CONTENT.bosses.map((b) => b.id).sort());
+    const drawings = [...Object.values(JOKER_ART), ...Object.values(BOSS_ART)].map((d) =>
+      d.rows.join(),
+    );
     expect(new Set(drawings).size).toBe(drawings.length);
   });
 
-  it('paths only hold valid numbers', () => {
-    for (const shapes of Object.values(JOKER_ART))
-      for (const { d } of shapes) expect(d).toMatch(/^M[-\d.\sa-zA-Z]+$/);
-    expect(JSON.stringify(JOKER_ART)).not.toContain('NaN');
+  it('every drawing fills a 16×16 grid with letters of the legend', () => {
+    for (const { rows, colors } of [...Object.values(JOKER_ART), ...Object.values(BOSS_ART)]) {
+      expect(rows).toHaveLength(16);
+      for (const row of rows) expect(row).toHaveLength(16);
+      const used = new Set(rows.join('').replaceAll('.', ''));
+      expect(Object.keys(colors).sort()).toEqual([...used].sort());
+    }
   });
 
   it('the rail draws the joker next to its written name', async () => {

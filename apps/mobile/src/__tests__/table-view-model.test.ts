@@ -105,6 +105,16 @@ describe('seat rotation', () => {
 });
 
 describe('seat states', () => {
+  it('face-down cards: only rivals still in a live hand, never when the cards are known', () => {
+    const players = [player(0, { holeCards: [AH, KH] }), player(1), player(2, { folded: true })];
+    const hidden = (street: 'flop' | 'settled') => {
+      const m = toTableModel(makeUpdate({ occupied: [0, 1, 2, 3], hand: { street, players } }), T);
+      return [m.hero!, ...m.seats].filter((s) => s.hidden).map((s) => s.seat);
+    };
+    expect(hidden('flop')).toEqual([1]);
+    expect(hidden('settled')).toEqual([]);
+  });
+
   it('turn, folded, allIn, sittingOut, waiting, button, names', () => {
     const seats = [seat(0), seat(1), seat(2), seat(3, 500, 'sitting_out'), seat(4), null];
     const m = toTableModel(
