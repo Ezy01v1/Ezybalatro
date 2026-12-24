@@ -13,7 +13,7 @@ const pickCards = (min: number, max: number) =>
 
 /** All user-facing strings live here (es-419) so they can be translated later. */
 export const es = {
-  appName: 'Naipes',
+  appName: 'EzyAb2',
   home: {
     roguelike: 'Roguelike',
     continueRun: 'Continuar run',

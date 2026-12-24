@@ -1,4 +1,4 @@
-# Naipes (nombre de trabajo — cámbialo cuando tengas el definitivo)
+# EzyAb2 (nombre visible de la app desde el 2026-12-24; antes «Naipes»)
 
 Contexto del proyecto para Claude Code y los agentes de `.claude/agents/`. Lo que dice este archivo manda sobre los defaults de los agentes. Si una sección dice "decidir en Fase 0", el ADR correspondiente la reemplaza cuando exista.
 
@@ -59,6 +59,7 @@ Todos se corren desde la raíz. Requisitos: Node 24 (`.nvmrc`) y pnpm 10 (`packa
 - Build: `pnpm build` (packages + server) · bundle móvil: `pnpm export:mobile`
 - APK instalable sin cable (EAS Build, nube de Expo, plan gratis): desde `apps/mobile`, `eas build -p android --profile preview` (requiere `npm i -g eas-cli` y `eas login`; apunta al servidor de Render; paquete `com.ezy01v1.naipes`).
 - Deploy del servidor (Render, `render.yaml`): push a `main` → Render despliega cuando el CI de GitHub pasa (build: instalar, compilar y `prisma migrate deploy`). Secretos (`DATABASE_URL`, `DIRECT_URL`, `SUPABASE_SECRET_KEY`) solo en el panel de Render; logs en el panel. Plan gratis: se duerme tras 15 min sin tráfico y despierta en ~1 min con la primera conexión. Al apagar drena las mesas hasta `SHUTDOWN_DRAIN_MS` (20 s en Render: el plan gratis da 30 s antes de `SIGKILL`).
+- Icono de la app (jaguar en pixel art): se dibuja en `apps/mobile/scripts/generate-app-icon.mjs`; `node apps/mobile/scripts/generate-app-icon.mjs` regenera los PNG. El nombre y el icono instalados solo cambian con un APK nuevo. El paquete (`com.ezy01v1.naipes`), el `slug` y el `scheme` siguen siendo «naipes»: cambiarlos crearía otra app y perdería las partidas guardadas.
 - Compilar solo los paquetes compartidos: `pnpm build:packages`
 - Migraciones (Prisma): crear/aplicar en desarrollo `pnpm db:migrate:dev` · aplicar en Supabase/producción `pnpm db:migrate:deploy` (usa `DIRECT_URL`, session pooler 5432). Tests de integración con Postgres embebido: `pnpm --filter @naipes/server test:int`.
 - Base de datos en desarrollo: con `DATABASE_URL` vacío (y `NODE_ENV` distinto de `production`) `pnpm dev:server` levanta un Postgres embebido en `apps/server/.local-db/` (ignorado por git). Para Supabase: `DATABASE_URL` = transaction pooler (6543), `DIRECT_URL` = session pooler (5432).
