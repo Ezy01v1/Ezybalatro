@@ -11,6 +11,7 @@ import {
   type RunState,
 } from '@naipes/engine';
 import { create } from 'zustand';
+import { useProgress } from '@/progress/store';
 import { clearRun, loadRun, saveRun } from './persistence';
 import { buildPlayback, type Playback } from './playback';
 import { randomSeed } from './seed';
@@ -115,6 +116,7 @@ export const useGame = create<GameStore>((set, get) => {
     if (!run) return { ok: false, code: 'RUN_OVER' };
     const result = runReducer(run, action);
     if (!result.ok) return { ok: false, code: result.error.code };
+    useProgress.getState().record(run, result.state, result.events);
     saveRun(result.state);
     set({ run: result.state });
     return { ok: true, events: result.events };
@@ -144,6 +146,9 @@ export const useGame = create<GameStore>((set, get) => {
     },
 
     startRun(seed = randomSeed(), config = DEFAULT_RUN_CONFIG) {
+      // While a hand is being counted, the run already moved on to its result.
+      const left = get().pendingRun ?? get().run;
+      if (left?.status === 'in_progress') useProgress.getState().recordReplaced(left);
       const { state } = createRun(seed, config);
       saveRun(state);
       set({
@@ -188,6 +193,7 @@ export const useGame = create<GameStore>((set, get) => {
       if (!result.ok) return;
       const scored = result.events.find((e) => e.type === 'handScored');
       if (!scored || scored.type !== 'handScored') return;
+      useProgress.getState().record(run, result.state, result.events);
       saveRun(result.state);
       set({
         playback: buildPlayback(scored),
