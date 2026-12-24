@@ -4,7 +4,7 @@ import * as ReactNative from 'react-native';
 import { JokerRail, railSlotWidth } from '@/components/roguelike/JokerRail';
 import { layout, spacing } from '@/theme/tokens';
 
-const GAP = spacing.sm;
+const GAP = layout.jokerSlot.gap;
 /** The usable width of a screen: the window minus the screen padding on both sides. */
 const usable = (window: number) => window - 2 * spacing.lg;
 /** What the rail needs for `count` slots of width `w`. */

@@ -1,0 +1,214 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>21 Ayuda</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'outline': '#0A0710',
+        'night': '#140F1F',
+        'plum': '#2A1638',
+        'plum-high': '#45235A',
+        'teal-deep': '#0F3B41',
+        'teal': '#1F7A78',
+        'turquoise': '#45D0B5',
+        'gold': '#F2B63C',
+        'gold-dark': '#A8691F',
+        'cream': '#FFF1CF',
+        'paper': '#E9CFA0',
+        'red': '#E5414F',
+        'orange': '#F47B3A',
+        'blue': '#3E8FE0',
+        'green': '#5DBB4B',
+        'lilac-gray': '#A997C0',
+      },
+      borderRadius: {
+        'none': '0px',
+        'DEFAULT': '0px',
+      },
+      spacing: {
+        'px-1': '4px',
+        'px-2': '8px',
+        'px-3': '12px',
+        'px-4': '16px',
+        'px-6': '24px',
+      },
+      fontFamily: {
+        'display': ['"Jersey 15"', 'sans-serif'],
+        'headline': ['"Jersey 15"', 'sans-serif'],
+        'title': ['"Jersey 15"', 'sans-serif'],
+        'stat': ['"Jersey 15"', 'sans-serif'],
+        'body': ['"VT323"', 'sans-serif'],
+        'label': ['"VT323"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '42px', letterSpacing: '0px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-sm': ['20px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'stat-lg': ['32px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['20px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['18px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['16px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['15px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'press': '80ms',
+      },
+      transitionDelay: {
+        'press': '0ms',
+      },
+      transitionTimingFunction: {
+        'press': 'steps(2, end)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Jersey+15&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=VT323&amp;display=swap" rel="stylesheet">
+  <style>
+    * { border-radius: 0 !important; box-sizing: border-box; }
+    .game-stage { width: 360px; min-height: 800px; }
+    .pixel-shadow { box-shadow: 4px 4px 0 #0A0710; }
+    .loteria-sheet {
+      background-color: #FFF1CF;
+      box-shadow: inset 0 0 0 2px #A8691F, 4px 4px 0 #0A0710;
+    }
+    .mini-card {
+      width: 24px;
+      height: 30px;
+      background-color: #FFF1CF;
+      border: 2px solid #0A0710;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Jersey 15', monospace;
+      font-size: 13px;
+      line-height: 1;
+      color: #0A0710;
+    }
+  </style>
+</head>
+<body class="bg-outline min-h-[884px] flex items-center justify-center p-0 m-0" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <main class="game-stage loteria-sheet border-2 border-outline overflow-hidden flex flex-col justify-between p-px-3">
+    <!-- HEADER -->
+    <header class="border-b-2 border-outline pb-px-2">
+      <h1 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-outline text-center">Cómo se juega</h1>
+    </header>
+
+    <!-- SCROLLABLE CONTENT -->
+    <div class="flex flex-col gap-px-2 py-px-2 flex-1">
+      <!-- OBJETIVO -->
+      <section class="bg-paper border-2 border-outline p-px-2 flex flex-col gap-px-1">
+        <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-outline">Objetivo</h2>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-plum leading-tight">Supera el puntaje de cada ciega antes de quedarte sin manos. Hay 8 niveles.</p>
+      </section>
+
+      <!-- EN CADA CIEGA -->
+      <section class="bg-paper border-2 border-outline p-px-2 flex flex-col gap-px-1">
+        <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-outline">En cada ciega</h2>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-plum leading-tight">Jugar mano: elige de 1 a 5 cartas. Suman puntos y gastan una mano.</p>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-plum leading-tight">Descartar: cambia hasta 5 cartas por otras. Gasta un descarte.</p>
+      </section>
+
+      <!-- LAS MANOS -->
+      <section class="flex flex-col gap-px-1">
+        <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-outline">Las manos</h2>
+
+        <!-- 1. Escalera de color -->
+        <div class="bg-paper border-2 border-outline p-px-2 flex flex-col gap-px-1">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-outline">Escalera de color</span>
+            <div class="flex items-center gap-px-1">
+              <span data-design-text-token="label-md" class="font-label text-label-md bg-turquoise text-outline border border-outline px-px-1">110</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">×</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md bg-red text-outline border border-outline px-px-1">8</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-px-1">
+            <div class="mini-card"><span>6</span><svg class="w-2.5 h-2.5" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="3" y="0" width="1" height="1" fill="#0A0710"></rect><rect x="2" y="1" width="3" height="1" fill="#0A0710"></rect><rect x="1" y="2" width="5" height="2" fill="#0A0710"></rect><rect x="3" y="4" width="1" height="2" fill="#0A0710"></rect><rect x="2" y="6" width="3" height="1" fill="#0A0710"></rect></svg></div>
+            <div class="mini-card"><span>7</span><svg class="w-2.5 h-2.5" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="3" y="0" width="1" height="1" fill="#0A0710"></rect><rect x="2" y="1" width="3" height="1" fill="#0A0710"></rect><rect x="1" y="2" width="5" height="2" fill="#0A0710"></rect><rect x="3" y="4" width="1" height="2" fill="#0A0710"></rect><rect x="2" y="6" width="3" height="1" fill="#0A0710"></rect></svg></div>
+            <div class="mini-card"><span>8</span><svg class="w-2.5 h-2.5" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="3" y="0" width="1" height="1" fill="#0A0710"></rect><rect x="2" y="1" width="3" height="1" fill="#0A0710"></rect><rect x="1" y="2" width="5" height="2" fill="#0A0710"></rect><rect x="3" y="4" width="1" height="2" fill="#0A0710"></rect><rect x="2" y="6" width="3" height="1" fill="#0A0710"></rect></svg></div>
+            <div class="mini-card"><span>9</span><svg class="w-2.5 h-2.5" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="3" y="0" width="1" height="1" fill="#0A0710"></rect><rect x="2" y="1" width="3" height="1" fill="#0A0710"></rect><rect x="1" y="2" width="5" height="2" fill="#0A0710"></rect><rect x="3" y="4" width="1" height="2" fill="#0A0710"></rect><rect x="2" y="6" width="3" height="1" fill="#0A0710"></rect></svg></div>
+            <div class="mini-card"><span>10</span><svg class="w-2.5 h-2.5" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="3" y="0" width="1" height="1" fill="#0A0710"></rect><rect x="2" y="1" width="3" height="1" fill="#0A0710"></rect><rect x="1" y="2" width="5" height="2" fill="#0A0710"></rect><rect x="3" y="4" width="1" height="2" fill="#0A0710"></rect><rect x="2" y="6" width="3" height="1" fill="#0A0710"></rect></svg></div>
+          </div>
+        </div>
+
+        <!-- 2. Póker -->
+        <div class="bg-paper border-2 border-outline p-px-2 flex flex-col gap-px-1">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-outline">Póker</span>
+            <div class="flex items-center gap-px-1">
+              <span data-design-text-token="label-md" class="font-label text-label-md bg-turquoise text-outline border border-outline px-px-1">70</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">×</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md bg-red text-outline border border-outline px-px-1">7</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-px-1">
+            <div class="mini-card"><span>9</span><svg class="w-2.5 h-2.5" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="3" y="0" width="1" height="1" fill="#0A0710"></rect><rect x="2" y="1" width="3" height="1" fill="#0A0710"></rect><rect x="1" y="2" width="5" height="2" fill="#0A0710"></rect><rect x="3" y="4" width="1" height="2" fill="#0A0710"></rect><rect x="2" y="6" width="3" height="1" fill="#0A0710"></rect></svg></div>
+            <div class="mini-card"><span>9</span><svg class="w-2.5 h-2.5" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="1" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="4" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="0" y="2" width="7" height="2" fill="#E5414F"></rect><rect x="1" y="4" width="5" height="1" fill="#E5414F"></rect><rect x="2" y="5" width="3" height="1" fill="#E5414F"></rect><rect x="3" y="6" width="1" height="1" fill="#E5414F"></rect></svg></div>
+            <div class="mini-card"><span>9</span><svg class="w-2.5 h-2.5" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="3" y="0" width="1" height="7" fill="#3E8FE0"></rect><rect x="2" y="1" width="3" height="5" fill="#3E8FE0"></rect><rect x="1" y="2" width="5" height="3" fill="#3E8FE0"></rect><rect x="0" y="3" width="7" height="1" fill="#3E8FE0"></rect></svg></div>
+            <div class="mini-card"><span>9</span><svg class="w-2.5 h-2.5" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="2" y="0" width="3" height="2" fill="#5DBB4B"></rect><rect x="0" y="2" width="3" height="2" fill="#5DBB4B"></rect><rect x="4" y="2" width="3" height="2" fill="#5DBB4B"></rect><rect x="3" y="2" width="1" height="4" fill="#5DBB4B"></rect><rect x="2" y="6" width="3" height="1" fill="#5DBB4B"></rect></svg></div>
+          </div>
+        </div>
+
+        <!-- 3. Full -->
+        <div class="bg-paper border-2 border-outline p-px-2 flex flex-col gap-px-1">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-outline">Full</span>
+            <div class="flex items-center gap-px-1">
+              <span data-design-text-token="label-md" class="font-label text-label-md bg-turquoise text-outline border border-outline px-px-1">48</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">×</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md bg-red text-outline border border-outline px-px-1">4</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-px-1">
+            <div class="mini-card"><span>Q</span><svg class="w-2.5 h-2.5" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="3" y="0" width="1" height="1" fill="#0A0710"></rect><rect x="2" y="1" width="3" height="1" fill="#0A0710"></rect><rect x="1" y="2" width="5" height="2" fill="#0A0710"></rect><rect x="3" y="4" width="1" height="2" fill="#0A0710"></rect><rect x="2" y="6" width="3" height="1" fill="#0A0710"></rect></svg></div>
+            <div class="mini-card"><span>Q</span><svg class="w-2.5 h-2.5" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="1" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="4" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="0" y="2" width="7" height="2" fill="#E5414F"></rect><rect x="1" y="4" width="5" height="1" fill="#E5414F"></rect><rect x="2" y="5" width="3" height="1" fill="#E5414F"></rect><rect x="3" y="6" width="1" height="1" fill="#E5414F"></rect></svg></div>
+            <div class="mini-card"><span>Q</span><svg class="w-2.5 h-2.5" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="3" y="0" width="1" height="7" fill="#3E8FE0"></rect><rect x="2" y="1" width="3" height="5" fill="#3E8FE0"></rect><rect x="1" y="2" width="5" height="3" fill="#3E8FE0"></rect><rect x="0" y="3" width="7" height="1" fill="#3E8FE0"></rect></svg></div>
+            <div class="mini-card"><span>4</span><svg class="w-2.5 h-2.5" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="2" y="0" width="3" height="2" fill="#5DBB4B"></rect><rect x="0" y="2" width="3" height="2" fill="#5DBB4B"></rect><rect x="4" y="2" width="3" height="2" fill="#5DBB4B"></rect><rect x="3" y="2" width="1" height="4" fill="#5DBB4B"></rect><rect x="2" y="6" width="3" height="1" fill="#5DBB4B"></rect></svg></div>
+            <div class="mini-card"><span>4</span><svg class="w-2.5 h-2.5" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="3" y="0" width="1" height="1" fill="#0A0710"></rect><rect x="2" y="1" width="3" height="1" fill="#0A0710"></rect><rect x="1" y="2" width="5" height="2" fill="#0A0710"></rect><rect x="3" y="4" width="1" height="2" fill="#0A0710"></rect><rect x="2" y="6" width="3" height="1" fill="#0A0710"></rect></svg></div>
+          </div>
+        </div>
+
+        <!-- 4. Color -->
+        <div class="bg-paper border-2 border-outline p-px-2 flex flex-col gap-px-1">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-outline">Color</span>
+            <div class="flex items-center gap-px-1">
+              <span data-design-text-token="label-md" class="font-label text-label-md bg-turquoise text-outline border border-outline px-px-1">40</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">×</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md bg-red text-outline border border-outline px-px-1">4</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-px-1">
+            <div class="mini-card"><span>2</span><svg class="w-2.5 h-2.5" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="1" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="4" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="0" y="2" width="7" height="2" fill="#E5414F"></rect><rect x="1" y="4" width="5" height="1" fill="#E5414F"></rect><rect x="2" y="5" width="3" height="1" fill="#E5414F"></rect><rect x="3" y="6" width="1" height="1" fill="#E5414F"></rect></svg></div>
+            <div class="mini-card"><span>6</span><svg class="w-2.5 h-2.5" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="1" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="4" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="0" y="2" width="7" height="2" fill="#E5414F"></rect><rect x="1" y="4" width="5" height="1" fill="#E5414F"></rect><rect x="2" y="5" width="3" height="1" fill="#E5414F"></rect><rect x="3" y="6" width="1" height="1" fill="#E5414F"></rect></svg></div>
+            <div class="mini-card"><span>9</span><svg class="w-2.5 h-2.5" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="1" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="4" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="0" y="2" width="7" height="2" fill="#E5414F"></rect><rect x="1" y="4" width="5" height="1" fill="#E5414F"></rect><rect x="2" y="5" width="3" height="1" fill="#E5414F"></rect><rect x="3" y="6" width="1" height="1" fill="#E5414F"></rect></svg></div>
+            <div class="mini-card"><span>J</span><svg class="w-2.5 h-2.5" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="1" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="4" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="0" y="2" width="7" height="2" fill="#E5414F"></rect><rect x="1" y="4" width="5" height="1" fill="#E5414F"></rect><rect x="2" y="5" width="3" height="1" fill="#E5414F"></rect><rect x="3" y="6" width="1" height="1" fill="#E5414F"></rect></svg></div>
+            <div class="mini-card"><span>K</span><svg class="w-2.5 h-2.5" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="1" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="4" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="0" y="2" width="7" height="2" fill="#E5414F"></rect><rect x="1" y="4" width="5" height="1" fill="#E5414F"></rect><rect x="2" y="5" width="3" height="1" fill="#E5414F"></rect><rect x="3" y="6" width="1" height="1" fill="#E5414F"></rect></svg></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- FIXED BOTTOM GOLD BUTTON -->
+    <footer class="pt-px-1">
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="min-h-12 w-full bg-gold text-outline border-2 border-outline pixel-shadow font-title text-title-sm flex items-center justify-center">
+        <span data-design-text-token="title-sm">Volver</span>
+      </button>
+    </footer>
+  </main>
+
+
+
+</body></html>

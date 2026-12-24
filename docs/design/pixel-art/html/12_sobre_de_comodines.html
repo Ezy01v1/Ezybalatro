@@ -1,0 +1,306 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>12 Sobre de comodines</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'outline': '#0A0710',
+        'night': '#140F1F',
+        'plum': '#2A1638',
+        'plum-high': '#45235A',
+        'teal-deep': '#0F3B41',
+        'teal': '#1F7A78',
+        'turquoise': '#45D0B5',
+        'gold': '#F2B63C',
+        'gold-dark': '#A8691F',
+        'cream': '#FFF1CF',
+        'paper': '#E9CFA0',
+        'red': '#E5414F',
+        'orange': '#F47B3A',
+        'blue': '#3E8FE0',
+        'green': '#5DBB4B',
+        'lilac-gray': '#A997C0',
+      },
+      borderRadius: {
+        'none': '0px',
+        'DEFAULT': '0px',
+      },
+      spacing: {
+        'px-1': '4px',
+        'px-2': '8px',
+        'px-3': '12px',
+        'px-4': '16px',
+        'px-6': '24px',
+      },
+      fontFamily: {
+        'display': ['"Jersey 15"', 'sans-serif'],
+        'headline': ['"Jersey 15"', 'sans-serif'],
+        'title': ['"Jersey 15"', 'sans-serif'],
+        'stat': ['"Jersey 15"', 'sans-serif'],
+        'body': ['"VT323"', 'sans-serif'],
+        'label': ['"VT323"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '42px', letterSpacing: '0px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-sm': ['20px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'stat-lg': ['32px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['20px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['18px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['16px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['15px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'press': '80ms',
+      },
+      transitionDelay: {
+        'press': '0ms',
+      },
+      transitionTimingFunction: {
+        'press': 'steps(2, end)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Jersey+15&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=VT323&amp;display=swap" rel="stylesheet">
+  <style>
+    * { border-radius: 0 !important; box-sizing: border-box; }
+    .game-stage { width: 360px; min-height: 800px; }
+    .pixel-shadow { box-shadow: 4px 4px 0 #0A0710; }
+    .pixel-shadow-sm { box-shadow: 2px 2px 0 #0A0710; }
+    .dither-dark-stage {
+      background-color: #140F1F;
+      background-image: repeating-conic-gradient(#0A0710 0 25%, #140F1F 0 50%);
+      background-size: 4px 4px;
+    }
+    .scanlines-bg {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(10, 7, 16, 0.3) 2px,
+        rgba(10, 7, 16, 0.3) 4px
+      );
+    }
+    .legendary-frame {
+      background-color: #FFF1CF;
+      box-shadow: inset 0 0 0 2px #F47B3A, 4px 4px 0 #0A0710;
+    }
+  </style>
+</head>
+<body class="bg-outline min-h-[884px] flex items-center justify-center p-0 m-0" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <main class="game-stage relative dither-dark-stage border-2 border-outline overflow-hidden flex flex-col justify-between p-px-3">
+    <div aria-hidden="true" class="absolute inset-0 scanlines-bg z-0 pointer-events-none"></div>
+
+    <!-- TOP: TORN TIN-FOIL PACK WITH HARD PIXEL LIGHT RAYS -->
+    <header class="relative z-10 flex flex-col items-center text-center gap-px-1 pt-px-2">
+      <svg aria-hidden="true" class="w-56 h-[120px]" viewBox="0 0 56 30" shape-rendering="crispEdges">
+        <!-- Radiating pixel light rays & sparkles -->
+        <rect x="27" y="0" width="2" height="6" fill="#F2B63C"></rect>
+        <rect x="17" y="1" width="2" height="5" fill="#45D0B5"></rect>
+        <rect x="37" y="1" width="2" height="5" fill="#45D0B5"></rect>
+        <rect x="9" y="4" width="4" height="2" fill="#F2B63C"></rect>
+        <rect x="43" y="4" width="4" height="2" fill="#F2B63C"></rect>
+        <rect x="4" y="10" width="3" height="2" fill="#45D0B5"></rect>
+        <rect x="49" y="10" width="3" height="2" fill="#45D0B5"></rect>
+        <rect x="13" y="0" width="1" height="1" fill="#FFF1CF"></rect>
+        <rect x="42" y="0" width="1" height="1" fill="#FFF1CF"></rect>
+        <!-- Foil pack outline & body -->
+        <rect x="16" y="8" width="24" height="21" fill="#0A0710"></rect>
+        <rect x="17" y="9" width="22" height="19" fill="#A997C0"></rect>
+        <rect x="18" y="10" width="20" height="17" fill="#45235A"></rect>
+        <!-- Torn zigzag foil top -->
+        <rect x="16" y="6" width="4" height="3" fill="#FFF1CF"></rect>
+        <rect x="20" y="7" width="3" height="2" fill="#A997C0"></rect>
+        <rect x="23" y="5" width="4" height="4" fill="#FFF1CF"></rect>
+        <rect x="27" y="7" width="3" height="2" fill="#A997C0"></rect>
+        <rect x="30" y="5" width="4" height="4" fill="#FFF1CF"></rect>
+        <rect x="34" y="7" width="2" height="2" fill="#A997C0"></rect>
+        <rect x="36" y="6" width="4" height="3" fill="#FFF1CF"></rect>
+        <!-- Inner glow from open pack -->
+        <rect x="19" y="8" width="18" height="2" fill="#F2B63C"></rect>
+        <rect x="22" y="7" width="12" height="1" fill="#FFF1CF"></rect>
+        <!-- Foil label & star emblem -->
+        <rect x="20" y="12" width="16" height="12" fill="#1F7A78"></rect>
+        <rect x="21" y="13" width="14" height="10" fill="#0F3B41"></rect>
+        <rect x="27" y="14" width="2" height="8" fill="#F2B63C"></rect>
+        <rect x="24" y="17" width="8" height="2" fill="#F2B63C"></rect>
+        <rect x="25" y="15" width="6" height="6" fill="#F2B63C"></rect>
+        <rect x="27" y="17" width="2" height="2" fill="#FFF1CF"></rect>
+        <!-- Bottom foil crimp -->
+        <rect x="17" y="26" width="22" height="2" fill="#A997C0"></rect>
+        <rect x="19" y="26" width="2" height="2" fill="#45235A"></rect>
+        <rect x="23" y="26" width="2" height="2" fill="#45235A"></rect>
+        <rect x="27" y="26" width="2" height="2" fill="#45235A"></rect>
+        <rect x="31" y="26" width="2" height="2" fill="#45235A"></rect>
+        <rect x="35" y="26" width="2" height="2" fill="#45235A"></rect>
+      </svg>
+      <h1 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-cream">Sobre de comodines</h1>
+      <div class="flex items-center gap-px-2">
+        <span data-design-text-token="title-sm" class="font-title text-title-sm bg-turquoise text-outline border-2 border-outline px-px-2">Elige 1</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-lilac-gray">Toca para elegir</span>
+      </div>
+    </header>
+
+    <!-- 3 JOKER CARDS STACKED AS WIDE ROWS -->
+    <section class="relative z-10 flex flex-col gap-px-2 my-auto">
+      <!-- 1. Banquero (Raro) -->
+      <article class="bg-cream border-2 border-outline pixel-shadow p-px-2 flex items-center gap-px-3">
+        <div class="w-20 h-20 shrink-0 bg-night border-2 border-outline flex items-center justify-center">
+          <svg class="w-18 h-18" viewBox="0 0 32 32" shape-rendering="crispEdges">
+            <!-- Top hat -->
+            <rect x="10" y="2" width="12" height="7" fill="#0A0710"></rect>
+            <rect x="11" y="3" width="10" height="5" fill="#2A1638"></rect>
+            <rect x="11" y="7" width="10" height="2" fill="#F2B63C"></rect>
+            <rect x="7" y="9" width="18" height="2" fill="#0A0710"></rect>
+            <!-- Tin banker head & monocle -->
+            <rect x="10" y="11" width="12" height="8" fill="#E9CFA0"></rect>
+            <rect x="11" y="12" width="10" height="6" fill="#FFF1CF"></rect>
+            <rect x="12" y="13" width="2" height="2" fill="#0A0710"></rect>
+            <rect x="17" y="12" width="4" height="4" fill="#F2B63C"></rect>
+            <rect x="18" y="13" width="2" height="2" fill="#45D0B5"></rect>
+            <rect x="12" y="16" width="8" height="2" fill="#A8691F"></rect>
+            <!-- Teal coat & gold tie -->
+            <rect x="9" y="19" width="14" height="9" fill="#1F7A78"></rect>
+            <rect x="14" y="19" width="4" height="7" fill="#FFF1CF"></rect>
+            <rect x="15" y="20" width="2" height="6" fill="#E5414F"></rect>
+            <!-- Coin bags on left and right -->
+            <rect x="2" y="20" width="7" height="9" fill="#A8691F"></rect>
+            <rect x="3" y="21" width="5" height="7" fill="#F2B63C"></rect>
+            <rect x="4" y="18" width="3" height="2" fill="#A8691F"></rect>
+            <rect x="23" y="20" width="7" height="9" fill="#A8691F"></rect>
+            <rect x="24" y="21" width="5" height="7" fill="#F2B63C"></rect>
+            <rect x="25" y="18" width="3" height="2" fill="#A8691F"></rect>
+            <!-- Gold coins -->
+            <rect x="11" y="28" width="4" height="3" fill="#F2B63C"></rect>
+            <rect x="17" y="28" width="4" height="3" fill="#F2B63C"></rect>
+          </svg>
+        </div>
+        <div class="flex flex-col gap-px-1 min-w-0">
+          <div class="flex items-center gap-px-2">
+            <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-outline">Banquero</h2>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm bg-red text-outline border border-outline px-px-1">Raro</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-plum leading-tight">Multiplica el mult por 1 + 0,2 por cada $10 que tienes (desde $10).</p>
+        </div>
+      </article>
+
+      <!-- 2. Abanico (Común) -->
+      <article class="bg-cream border-2 border-outline pixel-shadow p-px-2 flex items-center gap-px-3">
+        <div class="w-20 h-20 shrink-0 bg-night border-2 border-outline flex items-center justify-center">
+          <svg class="w-18 h-18" viewBox="0 0 32 32" shape-rendering="crispEdges">
+            <!-- Open hand fan made of playing cards -->
+            <!-- Left card (Spade) -->
+            <rect x="3" y="9" width="8" height="12" fill="#0A0710"></rect>
+            <rect x="4" y="10" width="6" height="10" fill="#E9CFA0"></rect>
+            <rect x="6" y="12" width="2" height="3" fill="#0A0710"></rect>
+            <rect x="5" y="13" width="4" height="2" fill="#0A0710"></rect>
+            <!-- Mid-left card (Club) -->
+            <rect x="7" y="6" width="8" height="13" fill="#0A0710"></rect>
+            <rect x="8" y="7" width="6" height="11" fill="#FFF1CF"></rect>
+            <rect x="10" y="9" width="2" height="2" fill="#5DBB4B"></rect>
+            <rect x="9" y="11" width="4" height="2" fill="#5DBB4B"></rect>
+            <!-- Center card (Heart) -->
+            <rect x="12" y="4" width="8" height="15" fill="#0A0710"></rect>
+            <rect x="13" y="5" width="6" height="13" fill="#FFF1CF"></rect>
+            <rect x="14" y="8" width="1" height="1" fill="#E5414F"></rect>
+            <rect x="17" y="8" width="1" height="1" fill="#E5414F"></rect>
+            <rect x="14" y="9" width="4" height="2" fill="#E5414F"></rect>
+            <rect x="15" y="11" width="2" height="1" fill="#E5414F"></rect>
+            <!-- Mid-right card (Diamond) -->
+            <rect x="17" y="6" width="8" height="13" fill="#0A0710"></rect>
+            <rect x="18" y="7" width="6" height="11" fill="#FFF1CF"></rect>
+            <rect x="20" y="9" width="2" height="4" fill="#3E8FE0"></rect>
+            <rect x="19" y="10" width="4" height="2" fill="#3E8FE0"></rect>
+            <!-- Right card (Gold pip) -->
+            <rect x="21" y="9" width="8" height="12" fill="#0A0710"></rect>
+            <rect x="22" y="10" width="6" height="10" fill="#E9CFA0"></rect>
+            <rect x="24" y="12" width="2" height="3" fill="#F2B63C"></rect>
+            <!-- Fan clasp & handle -->
+            <rect x="11" y="19" width="10" height="3" fill="#45D0B5"></rect>
+            <rect x="12" y="20" width="8" height="2" fill="#1F7A78"></rect>
+            <rect x="14" y="22" width="4" height="7" fill="#A8691F"></rect>
+            <rect x="15" y="23" width="2" height="5" fill="#F2B63C"></rect>
+          </svg>
+        </div>
+        <div class="flex flex-col gap-px-1 min-w-0">
+          <div class="flex items-center gap-px-2">
+            <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-outline">Abanico</h2>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm bg-teal text-cream border border-outline px-px-1">Común</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-plum leading-tight">+60 fichas si juegas un color.</p>
+        </div>
+      </article>
+
+      <!-- 3. Edad de Oro (Legendario - special ornate orange & red frame) -->
+      <article class="relative legendary-frame border-2 border-red p-px-2 flex items-center gap-px-3">
+        <span aria-hidden="true" class="absolute top-1 left-1 w-1.5 h-1.5 bg-red"></span>
+        <span aria-hidden="true" class="absolute top-1 right-1 w-1.5 h-1.5 bg-red"></span>
+        <span aria-hidden="true" class="absolute bottom-1 left-1 w-1.5 h-1.5 bg-red"></span>
+        <span aria-hidden="true" class="absolute bottom-1 right-1 w-1.5 h-1.5 bg-red"></span>
+        <div class="w-20 h-20 shrink-0 bg-night border-2 border-orange flex items-center justify-center">
+          <svg class="w-18 h-18" viewBox="0 0 32 32" shape-rendering="crispEdges">
+            <!-- Sun rays & sun emblem at top -->
+            <rect x="15" y="1" width="2" height="2" fill="#FFF1CF"></rect>
+            <rect x="10" y="2" width="2" height="2" fill="#F2B63C"></rect>
+            <rect x="20" y="2" width="2" height="2" fill="#F2B63C"></rect>
+            <rect x="13" y="3" width="6" height="4" fill="#F2B63C"></rect>
+            <rect x="14" y="4" width="4" height="2" fill="#FFF1CF"></rect>
+            <!-- Striped carousel canopy -->
+            <rect x="4" y="7" width="24" height="5" fill="#E5414F"></rect>
+            <rect x="8" y="7" width="4" height="5" fill="#F2B63C"></rect>
+            <rect x="16" y="7" width="4" height="5" fill="#F2B63C"></rect>
+            <rect x="24" y="7" width="2" height="5" fill="#F2B63C"></rect>
+            <rect x="3" y="12" width="26" height="2" fill="#FFF1CF"></rect>
+            <!-- Center gold pole & side poles -->
+            <rect x="15" y="14" width="2" height="12" fill="#F2B63C"></rect>
+            <rect x="7" y="14" width="1" height="12" fill="#A8691F"></rect>
+            <rect x="24" y="14" width="1" height="12" fill="#A8691F"></rect>
+            <!-- Left carousel horse -->
+            <rect x="5" y="17" width="5" height="4" fill="#FFF1CF"></rect>
+            <rect x="4" y="16" width="2" height="3" fill="#F47B3A"></rect>
+            <rect x="5" y="21" width="1" height="3" fill="#E9CFA0"></rect>
+            <rect x="9" y="21" width="1" height="3" fill="#E9CFA0"></rect>
+            <!-- Right carousel horse -->
+            <rect x="22" y="18" width="5" height="4" fill="#F2B63C"></rect>
+            <rect x="26" y="17" width="2" height="3" fill="#E5414F"></rect>
+            <rect x="22" y="22" width="1" height="3" fill="#A8691F"></rect>
+            <rect x="26" y="22" width="1" height="3" fill="#A8691F"></rect>
+            <!-- Carousel platform -->
+            <rect x="3" y="26" width="26" height="3" fill="#E5414F"></rect>
+            <rect x="4" y="27" width="24" height="1" fill="#F2B63C"></rect>
+            <rect x="6" y="29" width="20" height="2" fill="#A8691F"></rect>
+          </svg>
+        </div>
+        <div class="flex flex-col gap-px-1 min-w-0">
+          <div class="flex items-center gap-px-2">
+            <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-outline">Edad de Oro</h2>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm bg-orange text-outline border border-outline px-px-1">Legendario</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-plum leading-tight">Multiplica el mult por 1 + 0,2 por cada nivel en el que vas.</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- BOTTOM PLUM BUTTON (NO GOLD BUTTON) -->
+    <footer class="relative z-10 pb-px-1">
+      <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="min-h-12 w-full bg-plum-high text-cream border-2 border-outline pixel-shadow font-title text-title-sm flex items-center justify-center">
+        <span data-design-text-token="title-sm">Saltar sobre</span>
+      </button>
+    </footer>
+  </main>
+
+
+
+</body></html>

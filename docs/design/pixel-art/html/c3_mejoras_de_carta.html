@@ -1,0 +1,673 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>C3 Mejoras de carta</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'outline': '#0A0710',
+        'night': '#140F1F',
+        'plum': '#2A1638',
+        'plum-high': '#45235A',
+        'teal-deep': '#0F3B41',
+        'teal': '#1F7A78',
+        'turquoise': '#45D0B5',
+        'gold': '#F2B63C',
+        'gold-dark': '#A8691F',
+        'cream': '#FFF1CF',
+        'paper': '#E9CFA0',
+        'red': '#E5414F',
+        'orange': '#F47B3A',
+        'blue': '#3E8FE0',
+        'green': '#5DBB4B',
+        'lilac-gray': '#A997C0',
+      },
+      borderRadius: {
+        'none': '0px',
+        'DEFAULT': '0px',
+      },
+      spacing: {
+        'px-1': '4px',
+        'px-2': '8px',
+        'px-3': '12px',
+        'px-4': '16px',
+        'px-6': '24px',
+      },
+      fontFamily: {
+        'display': ['"Jersey 15"', 'sans-serif'],
+        'headline': ['"Jersey 15"', 'sans-serif'],
+        'title': ['"Jersey 15"', 'sans-serif'],
+        'stat': ['"Jersey 15"', 'sans-serif'],
+        'body': ['"VT323"', 'sans-serif'],
+        'label': ['"VT323"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '42px', letterSpacing: '0px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-sm': ['20px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'stat-lg': ['32px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['20px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['18px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['16px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['15px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'press': '80ms',
+      },
+      transitionDelay: {
+        'press': '0ms',
+      },
+      transitionTimingFunction: {
+        'press': 'steps(2, end)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Jersey+15&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=VT323&amp;display=swap" rel="stylesheet">
+  <style>
+    * { border-radius: 0 !important; box-sizing: border-box; }
+    .sheet-stage { width: 360px; }
+    .pixel-shadow { box-shadow: 4px 4px 0 #0A0710; }
+    .dither-tin-table {
+      background-color: #0F3B41;
+      background-image: repeating-conic-gradient(#140F1F 0 25%, #0F3B41 0 50%);
+      background-size: 4px 4px;
+    }
+    .scanlines-bg {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(10, 7, 16, 0.3) 2px,
+        rgba(10, 7, 16, 0.3) 4px
+      );
+    }
+  </style>
+</head>
+<body class="bg-outline min-h-[884px] flex items-start justify-center p-0 m-0" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <main class="sheet-stage relative dither-tin-table border-2 border-outline p-px-4 flex flex-col gap-px-4">
+    <div aria-hidden="true" class="absolute inset-0 scanlines-bg z-0 pointer-events-none"></div>
+
+    <section class="relative z-10 grid grid-cols-2 gap-x-3 gap-y-5 items-start">
+
+      <!-- 1. 7♠ Reforzada -->
+      <article class="flex flex-col items-center text-center gap-px-2">
+        <div class="relative w-[132px] h-[184px] border-2 border-outline pixel-shadow bg-cream">
+          <svg width="132" height="184" viewBox="0 0 66 92" shape-rendering="crispEdges" class="block" aria-label="7♠ Reforzada">
+            <!-- Base cream card -->
+            <rect x="0" y="0" width="66" height="92" fill="#FFF1CF"></rect>
+            <rect x="2" y="2" width="62" height="88" fill="#E9CFA0"></rect>
+            <rect x="4" y="4" width="58" height="84" fill="#FFF1CF"></rect>
+            <!-- Riveted tin plates on all 4 edges (3 tones: teal-deep, teal, turquoise) -->
+            <rect x="0" y="0" width="66" height="8" fill="#1F7A78"></rect>
+            <rect x="0" y="0" width="66" height="2" fill="#45D0B5"></rect>
+            <rect x="0" y="7" width="66" height="1" fill="#0F3B41"></rect>
+            <rect x="0" y="84" width="66" height="8" fill="#1F7A78"></rect>
+            <rect x="0" y="84" width="66" height="2" fill="#45D0B5"></rect>
+            <rect x="0" y="90" width="66" height="2" fill="#0F3B41"></rect>
+            <rect x="0" y="8" width="7" height="76" fill="#1F7A78"></rect>
+            <rect x="6" y="8" width="1" height="76" fill="#0F3B41"></rect>
+            <rect x="1" y="10" width="2" height="72" fill="#45D0B5"></rect>
+            <rect x="59" y="8" width="7" height="76" fill="#1F7A78"></rect>
+            <rect x="59" y="8" width="1" height="76" fill="#0F3B41"></rect>
+            <rect x="63" y="10" width="2" height="72" fill="#45D0B5"></rect>
+            <!-- Tin corner brackets & rivets -->
+            <rect x="2" y="2" width="10" height="10" fill="#0F3B41"></rect>
+            <rect x="3" y="3" width="8" height="8" fill="#1F7A78"></rect>
+            <rect x="4" y="4" width="2" height="2" fill="#FFF1CF"></rect>
+            <rect x="54" y="2" width="10" height="10" fill="#0F3B41"></rect>
+            <rect x="55" y="3" width="8" height="8" fill="#1F7A78"></rect>
+            <rect x="60" y="4" width="2" height="2" fill="#FFF1CF"></rect>
+            <rect x="2" y="80" width="10" height="10" fill="#0F3B41"></rect>
+            <rect x="3" y="81" width="8" height="8" fill="#1F7A78"></rect>
+            <rect x="4" y="86" width="2" height="2" fill="#FFF1CF"></rect>
+            <rect x="54" y="80" width="10" height="10" fill="#0F3B41"></rect>
+            <rect x="55" y="81" width="8" height="8" fill="#1F7A78"></rect>
+            <rect x="60" y="86" width="2" height="2" fill="#FFF1CF"></rect>
+            <!-- Mid-edge rivets -->
+            <rect x="32" y="3" width="2" height="2" fill="#FFF1CF"></rect>
+            <rect x="32" y="87" width="2" height="2" fill="#FFF1CF"></rect>
+            <rect x="3" y="45" width="2" height="2" fill="#FFF1CF"></rect>
+            <rect x="61" y="45" width="2" height="2" fill="#FFF1CF"></rect>
+            <!-- Center armored shield plate -->
+            <rect x="17" y="26" width="32" height="40" fill="#0A0710"></rect>
+            <rect x="18" y="27" width="30" height="38" fill="#0F3B41"></rect>
+            <rect x="20" y="29" width="26" height="34" fill="#1F7A78"></rect>
+            <rect x="21" y="30" width="24" height="2" fill="#45D0B5"></rect>
+            <!-- Rivets on center plate -->
+            <rect x="21" y="31" width="2" height="2" fill="#FFF1CF"></rect>
+            <rect x="43" y="31" width="2" height="2" fill="#FFF1CF"></rect>
+            <rect x="21" y="59" width="2" height="2" fill="#FFF1CF"></rect>
+            <rect x="43" y="59" width="2" height="2" fill="#FFF1CF"></rect>
+            <!-- Big pixel Spade inside shield -->
+            <rect x="32" y="34" width="2" height="3" fill="#0A0710"></rect>
+            <rect x="30" y="37" width="6" height="3" fill="#0A0710"></rect>
+            <rect x="27" y="40" width="12" height="4" fill="#0A0710"></rect>
+            <rect x="25" y="44" width="16" height="5" fill="#0A0710"></rect>
+            <rect x="26" y="49" width="5" height="2" fill="#0A0710"></rect>
+            <rect x="35" y="49" width="5" height="2" fill="#0A0710"></rect>
+            <rect x="31" y="49" width="4" height="6" fill="#0A0710"></rect>
+            <rect x="29" y="54" width="8" height="2" fill="#0A0710"></rect>
+            <!-- Highlight on spade -->
+            <rect x="28" y="43" width="2" height="3" fill="#FFF1CF"></rect>
+            <rect x="30" y="40" width="2" height="2" fill="#45D0B5"></rect>
+            <!-- Sparkles -->
+            <rect x="14" y="18" width="1" height="3" fill="#45D0B5"></rect>
+            <rect x="13" y="19" width="3" height="1" fill="#45D0B5"></rect>
+            <rect x="51" y="70" width="1" height="3" fill="#45D0B5"></rect>
+            <rect x="50" y="71" width="3" height="1" fill="#45D0B5"></rect>
+          </svg>
+          <!-- Readable rank & suit -->
+          <div class="absolute top-[16px] left-[16px] flex flex-col items-center leading-none bg-cream px-1 border border-outline">
+            <span class="font-title text-[20px] leading-none text-outline">7</span>
+            <span class="font-title text-[16px] leading-none text-outline">♠</span>
+          </div>
+          <div class="absolute bottom-[16px] right-[16px] flex flex-col items-center leading-none bg-cream px-1 border border-outline">
+            <span class="font-title text-[16px] leading-none text-outline">♠</span>
+            <span class="font-title text-[20px] leading-none text-outline">7</span>
+          </div>
+        </div>
+        <div class="flex flex-col gap-0.5 px-1">
+          <h2 class="font-title text-title-sm text-cream leading-tight">Reforzada</h2>
+          <p class="font-body text-body-sm text-paper leading-tight">+25 fichas al puntuar.</p>
+        </div>
+      </article>
+
+      <!-- 2. Q♦ Ancla -->
+      <article class="flex flex-col items-center text-center gap-px-2">
+        <div class="relative w-[132px] h-[184px] border-2 border-outline pixel-shadow bg-cream">
+          <svg width="132" height="184" viewBox="0 0 66 92" shape-rendering="crispEdges" class="block" aria-label="Q♦ Ancla">
+            <rect x="0" y="0" width="66" height="92" fill="#FFF1CF"></rect>
+            <rect x="6" y="6" width="54" height="80" fill="#E9CFA0"></rect>
+            <rect x="8" y="8" width="50" height="76" fill="#FFF1CF"></rect>
+            <!-- Chain links around frame (plum, lilac-gray, cream) -->
+            <!-- Top & Bottom chain links -->
+            <rect x="2" y="1" width="8" height="4" fill="#2A1638"></rect>
+            <rect x="3" y="2" width="6" height="2" fill="#A997C0"></rect>
+            <rect x="14" y="1" width="8" height="4" fill="#2A1638"></rect>
+            <rect x="15" y="2" width="6" height="2" fill="#A997C0"></rect>
+            <rect x="26" y="1" width="8" height="4" fill="#2A1638"></rect>
+            <rect x="27" y="2" width="6" height="2" fill="#A997C0"></rect>
+            <rect x="38" y="1" width="8" height="4" fill="#2A1638"></rect>
+            <rect x="39" y="2" width="6" height="2" fill="#A997C0"></rect>
+            <rect x="50" y="1" width="8" height="4" fill="#2A1638"></rect>
+            <rect x="51" y="2" width="6" height="2" fill="#A997C0"></rect>
+            <rect x="10" y="2" width="4" height="2" fill="#45235A"></rect>
+            <rect x="22" y="2" width="4" height="2" fill="#45235A"></rect>
+            <rect x="34" y="2" width="4" height="2" fill="#45235A"></rect>
+            <rect x="46" y="2" width="4" height="2" fill="#45235A"></rect>
+
+            <rect x="2" y="87" width="8" height="4" fill="#2A1638"></rect>
+            <rect x="3" y="88" width="6" height="2" fill="#A997C0"></rect>
+            <rect x="14" y="87" width="8" height="4" fill="#2A1638"></rect>
+            <rect x="15" y="88" width="6" height="2" fill="#A997C0"></rect>
+            <rect x="26" y="87" width="8" height="4" fill="#2A1638"></rect>
+            <rect x="27" y="88" width="6" height="2" fill="#A997C0"></rect>
+            <rect x="38" y="87" width="8" height="4" fill="#2A1638"></rect>
+            <rect x="39" y="88" width="6" height="2" fill="#A997C0"></rect>
+            <rect x="50" y="87" width="8" height="4" fill="#2A1638"></rect>
+            <rect x="51" y="88" width="6" height="2" fill="#A997C0"></rect>
+            <!-- Side chains -->
+            <rect x="1" y="10" width="4" height="8" fill="#2A1638"></rect>
+            <rect x="2" y="11" width="2" height="6" fill="#A997C0"></rect>
+            <rect x="1" y="24" width="4" height="8" fill="#2A1638"></rect>
+            <rect x="2" y="25" width="2" height="6" fill="#A997C0"></rect>
+            <rect x="1" y="38" width="4" height="8" fill="#2A1638"></rect>
+            <rect x="2" y="39" width="2" height="6" fill="#A997C0"></rect>
+            <rect x="1" y="52" width="4" height="8" fill="#2A1638"></rect>
+            <rect x="2" y="53" width="2" height="6" fill="#A997C0"></rect>
+            <rect x="1" y="66" width="4" height="8" fill="#2A1638"></rect>
+            <rect x="2" y="67" width="2" height="6" fill="#A997C0"></rect>
+
+            <rect x="61" y="10" width="4" height="8" fill="#2A1638"></rect>
+            <rect x="62" y="11" width="2" height="6" fill="#A997C0"></rect>
+            <rect x="61" y="24" width="4" height="8" fill="#2A1638"></rect>
+            <rect x="62" y="25" width="2" height="6" fill="#A997C0"></rect>
+            <rect x="61" y="38" width="4" height="8" fill="#2A1638"></rect>
+            <rect x="62" y="39" width="2" height="6" fill="#A997C0"></rect>
+            <rect x="61" y="52" width="4" height="8" fill="#2A1638"></rect>
+            <rect x="62" y="53" width="2" height="6" fill="#A997C0"></rect>
+            <rect x="61" y="66" width="4" height="8" fill="#2A1638"></rect>
+            <rect x="62" y="67" width="2" height="6" fill="#A997C0"></rect>
+
+            <!-- Heavy pixel Anchor in center (3 tones: outline/plum, lilac-gray, cream) -->
+            <!-- Ring -->
+            <rect x="29" y="22" width="8" height="8" fill="#0A0710"></rect>
+            <rect x="31" y="24" width="4" height="4" fill="#FFF1CF"></rect>
+            <rect x="30" y="23" width="2" height="2" fill="#A997C0"></rect>
+            <!-- Crossbar -->
+            <rect x="21" y="32" width="24" height="4" fill="#0A0710"></rect>
+            <rect x="22" y="33" width="22" height="2" fill="#A997C0"></rect>
+            <rect x="23" y="33" width="6" height="1" fill="#FFF1CF"></rect>
+            <!-- Vertical shaft -->
+            <rect x="30" y="30" width="6" height="34" fill="#0A0710"></rect>
+            <rect x="31" y="31" width="4" height="32" fill="#A997C0"></rect>
+            <rect x="31" y="31" width="1" height="28" fill="#FFF1CF"></rect>
+            <!-- Curved flukes -->
+            <rect x="18" y="52" width="4" height="8" fill="#0A0710"></rect>
+            <rect x="16" y="50" width="6" height="4" fill="#0A0710"></rect>
+            <rect x="17" y="51" width="3" height="2" fill="#A997C0"></rect>
+            <rect x="44" y="52" width="4" height="8" fill="#0A0710"></rect>
+            <rect x="44" y="50" width="6" height="4" fill="#0A0710"></rect>
+            <rect x="46" y="51" width="3" height="2" fill="#A997C0"></rect>
+            <rect x="20" y="58" width="26" height="6" fill="#0A0710"></rect>
+            <rect x="21" y="59" width="24" height="4" fill="#A997C0"></rect>
+            <rect x="22" y="60" width="22" height="2" fill="#45235A"></rect>
+            <rect x="29" y="64" width="8" height="3" fill="#0A0710"></rect>
+            <rect x="31" y="64" width="4" height="2" fill="#A997C0"></rect>
+            <!-- Center Diamond accent -->
+            <rect x="32" y="42" width="2" height="2" fill="#3E8FE0"></rect>
+            <rect x="31" y="44" width="4" height="4" fill="#3E8FE0"></rect>
+            <rect x="32" y="48" width="2" height="2" fill="#3E8FE0"></rect>
+            <rect x="32" y="44" width="1" height="2" fill="#FFF1CF"></rect>
+          </svg>
+          <div class="absolute top-2 left-2 flex flex-col items-center leading-none bg-cream px-1 py-0.5 border border-outline">
+            <span class="font-title text-[20px] leading-none text-outline">Q</span>
+            <svg width="10" height="10" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-label="♦">
+              <rect x="4" y="1" width="2" height="8" fill="#3E8FE0"></rect>
+              <rect x="3" y="2" width="4" height="6" fill="#3E8FE0"></rect>
+              <rect x="2" y="3" width="6" height="4" fill="#3E8FE0"></rect>
+              <rect x="1" y="4" width="8" height="2" fill="#3E8FE0"></rect>
+            </svg>
+          </div>
+          <div class="absolute bottom-2 right-2 flex flex-col items-center leading-none bg-cream px-1 py-0.5 border border-outline">
+            <svg width="10" height="10" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-label="♦">
+              <rect x="4" y="1" width="2" height="8" fill="#3E8FE0"></rect>
+              <rect x="3" y="2" width="4" height="6" fill="#3E8FE0"></rect>
+              <rect x="2" y="3" width="6" height="4" fill="#3E8FE0"></rect>
+              <rect x="1" y="4" width="8" height="2" fill="#3E8FE0"></rect>
+            </svg>
+            <span class="font-title text-[20px] leading-none text-outline">Q</span>
+          </div>
+        </div>
+        <div class="flex flex-col gap-0.5 px-1">
+          <h2 class="font-title text-title-sm text-cream leading-tight">Ancla</h2>
+          <p class="font-body text-body-sm text-paper leading-tight">×1,5 mult mientras se queda en tu mano.</p>
+        </div>
+      </article>
+
+      <!-- 3. A♠ Cargada -->
+      <article class="flex flex-col items-center text-center gap-px-2">
+        <div class="relative w-[132px] h-[184px] border-2 border-outline pixel-shadow bg-night">
+          <svg width="132" height="184" viewBox="0 0 66 92" shape-rendering="crispEdges" class="block" aria-label="A♠ Cargada">
+            <rect x="0" y="0" width="66" height="92" fill="#140F1F"></rect>
+            <rect x="3" y="3" width="60" height="86" fill="#2A1638"></rect>
+            <rect x="5" y="5" width="56" height="82" fill="#140F1F"></rect>
+            <!-- Jagged lightning frame -->
+            <rect x="1" y="1" width="64" height="2" fill="#45D0B5"></rect>
+            <rect x="1" y="89" width="64" height="2" fill="#45D0B5"></rect>
+            <rect x="1" y="1" width="2" height="90" fill="#45D0B5"></rect>
+            <rect x="63" y="1" width="2" height="90" fill="#45D0B5"></rect>
+            <!-- Lightning corner zags -->
+            <rect x="10" y="3" width="4" height="4" fill="#F2B63C"></rect>
+            <rect x="14" y="5" width="4" height="3" fill="#FFF1CF"></rect>
+            <rect x="48" y="3" width="4" height="4" fill="#F2B63C"></rect>
+            <rect x="52" y="5" width="4" height="3" fill="#FFF1CF"></rect>
+            <rect x="10" y="85" width="4" height="4" fill="#F2B63C"></rect>
+            <rect x="48" y="85" width="4" height="4" fill="#F2B63C"></rect>
+            <!-- Big central lightning bolt (3 tones: orange, gold, cream) -->
+            <rect x="34" y="18" width="10" height="4" fill="#F47B3A"></rect>
+            <rect x="32" y="22" width="10" height="6" fill="#F2B63C"></rect>
+            <rect x="30" y="28" width="8" height="6" fill="#FFF1CF"></rect>
+            <rect x="26" y="34" width="12" height="6" fill="#F2B63C"></rect>
+            <rect x="22" y="40" width="22" height="6" fill="#FFF1CF"></rect>
+            <rect x="28" y="46" width="12" height="6" fill="#F2B63C"></rect>
+            <rect x="26" y="52" width="10" height="6" fill="#F2B63C"></rect>
+            <rect x="24" y="58" width="8" height="6" fill="#F47B3A"></rect>
+            <rect x="22" y="64" width="6" height="6" fill="#FFF1CF"></rect>
+            <rect x="20" y="70" width="4" height="4" fill="#F2B63C"></rect>
+            <!-- Side mini bolts -->
+            <rect x="12" y="36" width="4" height="3" fill="#45D0B5"></rect>
+            <rect x="14" y="39" width="5" height="3" fill="#FFF1CF"></rect>
+            <rect x="12" y="42" width="4" height="4" fill="#45D0B5"></rect>
+            <rect x="50" y="48" width="4" height="3" fill="#45D0B5"></rect>
+            <rect x="47" y="51" width="5" height="3" fill="#FFF1CF"></rect>
+            <rect x="50" y="54" width="4" height="4" fill="#45D0B5"></rect>
+            <!-- Sparkles -->
+            <rect x="18" y="24" width="2" height="2" fill="#FFF1CF"></rect>
+            <rect x="48" y="66" width="2" height="2" fill="#FFF1CF"></rect>
+            <rect x="46" y="30" width="2" height="2" fill="#45D0B5"></rect>
+          </svg>
+          <div class="absolute top-[8px] left-[8px] flex flex-col items-center leading-none bg-cream px-1 border border-outline">
+            <span class="font-title text-[20px] leading-none text-outline">A</span>
+            <span class="font-title text-[16px] leading-none text-outline">♠</span>
+          </div>
+          <div class="absolute bottom-[8px] right-[8px] flex flex-col items-center leading-none bg-cream px-1 border border-outline">
+            <span class="font-title text-[16px] leading-none text-outline">♠</span>
+            <span class="font-title text-[20px] leading-none text-outline">A</span>
+          </div>
+        </div>
+        <div class="flex flex-col gap-0.5 px-1">
+          <h2 class="font-title text-title-sm text-cream leading-tight">Cargada</h2>
+          <p class="font-body text-body-sm text-paper leading-tight">+4 mult al puntuar.</p>
+        </div>
+      </article>
+
+      <!-- 4. K♥ Dorada -->
+      <article class="flex flex-col items-center text-center gap-px-2">
+        <div class="relative w-[132px] h-[184px] border-2 border-outline pixel-shadow bg-gold">
+          <svg width="132" height="184" viewBox="0 0 66 92" shape-rendering="crispEdges" class="block" aria-label="K♥ Dorada">
+            <!-- Gold leaf frame (3 tones: gold-dark, gold, cream) -->
+            <rect x="0" y="0" width="66" height="92" fill="#F2B63C"></rect>
+            <rect x="2" y="2" width="62" height="88" fill="#A8691F"></rect>
+            <rect x="5" y="5" width="56" height="82" fill="#FFF1CF"></rect>
+            <rect x="7" y="7" width="52" height="78" fill="#F2B63C"></rect>
+            <!-- Ornate stepped corner filigree -->
+            <rect x="7" y="7" width="8" height="8" fill="#A8691F"></rect>
+            <rect x="8" y="8" width="4" height="4" fill="#FFF1CF"></rect>
+            <rect x="51" y="7" width="8" height="8" fill="#A8691F"></rect>
+            <rect x="54" y="8" width="4" height="4" fill="#FFF1CF"></rect>
+            <rect x="7" y="77" width="8" height="8" fill="#A8691F"></rect>
+            <rect x="8" y="80" width="4" height="4" fill="#FFF1CF"></rect>
+            <rect x="51" y="77" width="8" height="8" fill="#A8691F"></rect>
+            <rect x="54" y="80" width="4" height="4" fill="#FFF1CF"></rect>
+            <!-- Inner cream medallion with golden crown & heart -->
+            <rect x="15" y="24" width="36" height="44" fill="#A8691F"></rect>
+            <rect x="17" y="26" width="32" height="40" fill="#FFF1CF"></rect>
+            <!-- Crown -->
+            <rect x="23" y="30" width="3" height="6" fill="#F2B63C"></rect>
+            <rect x="31" y="28" width="4" height="8" fill="#F2B63C"></rect>
+            <rect x="40" y="30" width="3" height="6" fill="#F2B63C"></rect>
+            <rect x="23" y="36" width="20" height="4" fill="#A8691F"></rect>
+            <rect x="24" y="37" width="18" height="2" fill="#F2B63C"></rect>
+            <!-- Big red Heart -->
+            <rect x="24" y="44" width="6" height="6" fill="#E5414F"></rect>
+            <rect x="36" y="44" width="6" height="6" fill="#E5414F"></rect>
+            <rect x="22" y="46" width="22" height="6" fill="#E5414F"></rect>
+            <rect x="24" y="52" width="18" height="4" fill="#E5414F"></rect>
+            <rect x="27" y="56" width="12" height="3" fill="#E5414F"></rect>
+            <rect x="30" y="59" width="6" height="3" fill="#E5414F"></rect>
+            <rect x="32" y="62" width="2" height="2" fill="#E5414F"></rect>
+            <!-- Heart shine -->
+            <rect x="25" y="46" width="2" height="3" fill="#FFF1CF"></rect>
+            <!-- Gold sparkles -->
+            <rect x="12" y="44" width="1" height="5" fill="#FFF1CF"></rect>
+            <rect x="10" y="46" width="5" height="1" fill="#FFF1CF"></rect>
+            <rect x="53" y="36" width="1" height="5" fill="#FFF1CF"></rect>
+            <rect x="51" y="38" width="5" height="1" fill="#FFF1CF"></rect>
+            <rect x="32" y="15" width="2" height="2" fill="#FFF1CF"></rect>
+            <rect x="32" y="75" width="2" height="2" fill="#FFF1CF"></rect>
+          </svg>
+          <div class="absolute top-2 left-2 flex flex-col items-center leading-none bg-cream px-1 py-0.5 border border-outline">
+            <span class="font-title text-[20px] leading-none text-outline">K</span>
+            <svg width="10" height="10" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-label="♥">
+              <rect x="2" y="2" width="2" height="3" fill="#E5414F"></rect>
+              <rect x="6" y="2" width="2" height="3" fill="#E5414F"></rect>
+              <rect x="1" y="3" width="8" height="3" fill="#E5414F"></rect>
+              <rect x="2" y="6" width="6" height="1" fill="#E5414F"></rect>
+              <rect x="3" y="7" width="4" height="1" fill="#E5414F"></rect>
+              <rect x="4" y="8" width="2" height="1" fill="#E5414F"></rect>
+            </svg>
+          </div>
+          <div class="absolute bottom-2 right-2 flex flex-col items-center leading-none bg-cream px-1 py-0.5 border border-outline">
+            <svg width="10" height="10" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-label="♥">
+              <rect x="2" y="2" width="2" height="3" fill="#E5414F"></rect>
+              <rect x="6" y="2" width="2" height="3" fill="#E5414F"></rect>
+              <rect x="1" y="3" width="8" height="3" fill="#E5414F"></rect>
+              <rect x="2" y="6" width="6" height="1" fill="#E5414F"></rect>
+              <rect x="3" y="7" width="4" height="1" fill="#E5414F"></rect>
+              <rect x="4" y="8" width="2" height="1" fill="#E5414F"></rect>
+            </svg>
+            <span class="font-title text-[20px] leading-none text-outline">K</span>
+          </div>
+        </div>
+        <div class="flex flex-col gap-0.5 px-1">
+          <h2 class="font-title text-title-sm text-cream leading-tight">Dorada</h2>
+          <p class="font-body text-body-sm text-paper leading-tight">+$2 al puntuar.</p>
+        </div>
+      </article>
+
+      <!-- 5. 10♣ Pesada -->
+      <article class="flex flex-col items-center text-center gap-px-2">
+        <div class="relative w-[132px] h-[184px] border-2 border-outline pixel-shadow bg-plum">
+          <svg width="132" height="184" viewBox="0 0 66 92" shape-rendering="crispEdges" class="block" aria-label="10♣ Pesada">
+            <!-- Carved stone blocks frame (3 tones: plum, lilac-gray, cream) -->
+            <rect x="0" y="0" width="66" height="92" fill="#2A1638"></rect>
+            <!-- Stone block masonry grid on border -->
+            <rect x="1" y="1" width="20" height="8" fill="#A997C0"></rect>
+            <rect x="2" y="2" width="18" height="2" fill="#FFF1CF"></rect>
+            <rect x="23" y="1" width="20" height="8" fill="#A997C0"></rect>
+            <rect x="24" y="2" width="18" height="2" fill="#FFF1CF"></rect>
+            <rect x="45" y="1" width="20" height="8" fill="#A997C0"></rect>
+            <rect x="46" y="2" width="18" height="2" fill="#FFF1CF"></rect>
+
+            <rect x="1" y="83" width="20" height="8" fill="#A997C0"></rect>
+            <rect x="23" y="83" width="20" height="8" fill="#A997C0"></rect>
+            <rect x="45" y="83" width="20" height="8" fill="#A997C0"></rect>
+
+            <rect x="1" y="11" width="8" height="16" fill="#A997C0"></rect>
+            <rect x="1" y="29" width="8" height="16" fill="#45235A"></rect>
+            <rect x="1" y="47" width="8" height="16" fill="#A997C0"></rect>
+            <rect x="1" y="65" width="8" height="16" fill="#45235A"></rect>
+
+            <rect x="57" y="11" width="8" height="16" fill="#45235A"></rect>
+            <rect x="57" y="29" width="8" height="16" fill="#A997C0"></rect>
+            <rect x="57" y="47" width="8" height="16" fill="#45235A"></rect>
+            <rect x="57" y="65" width="8" height="16" fill="#A997C0"></rect>
+
+            <!-- Inner stone tablet -->
+            <rect x="11" y="11" width="44" height="70" fill="#45235A"></rect>
+            <rect x="13" y="13" width="40" height="66" fill="#A997C0"></rect>
+            <!-- Chisel cracks -->
+            <rect x="16" y="34" width="6" height="2" fill="#2A1638"></rect>
+            <rect x="20" y="36" width="2" height="4" fill="#2A1638"></rect>
+            <rect x="44" y="56" width="6" height="2" fill="#2A1638"></rect>
+            <rect x="44" y="52" width="2" height="4" fill="#2A1638"></rect>
+            <!-- Carved Club symbol -->
+            <rect x="29" y="34" width="8" height="8" fill="#5DBB4B"></rect>
+            <rect x="22" y="42" width="8" height="8" fill="#5DBB4B"></rect>
+            <rect x="36" y="42" width="8" height="8" fill="#5DBB4B"></rect>
+            <rect x="28" y="42" width="10" height="8" fill="#5DBB4B"></rect>
+            <rect x="31" y="50" width="4" height="8" fill="#5DBB4B"></rect>
+            <rect x="28" y="56" width="10" height="3" fill="#5DBB4B"></rect>
+            <!-- Stone highlight -->
+            <rect x="30" y="35" width="2" height="2" fill="#FFF1CF"></rect>
+          </svg>
+          <div class="absolute top-3 left-3 flex flex-col items-center leading-none bg-cream px-1 py-0.5 border border-outline">
+            <span class="font-title text-[18px] leading-none text-outline">10</span>
+            <svg width="10" height="10" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-label="♣">
+              <rect x="3" y="1" width="4" height="3" fill="#5DBB4B"></rect>
+              <rect x="1" y="4" width="3" height="3" fill="#5DBB4B"></rect>
+              <rect x="6" y="4" width="3" height="3" fill="#5DBB4B"></rect>
+              <rect x="3" y="4" width="4" height="3" fill="#5DBB4B"></rect>
+              <rect x="4" y="7" width="2" height="2" fill="#5DBB4B"></rect>
+              <rect x="3" y="8" width="4" height="1" fill="#5DBB4B"></rect>
+            </svg>
+          </div>
+          <div class="absolute bottom-3 right-3 flex flex-col items-center leading-none bg-cream px-1 py-0.5 border border-outline">
+            <svg width="10" height="10" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-label="♣">
+              <rect x="3" y="1" width="4" height="3" fill="#5DBB4B"></rect>
+              <rect x="1" y="4" width="3" height="3" fill="#5DBB4B"></rect>
+              <rect x="6" y="4" width="3" height="3" fill="#5DBB4B"></rect>
+              <rect x="3" y="4" width="4" height="3" fill="#5DBB4B"></rect>
+              <rect x="4" y="7" width="2" height="2" fill="#5DBB4B"></rect>
+              <rect x="3" y="8" width="4" height="1" fill="#5DBB4B"></rect>
+            </svg>
+            <span class="font-title text-[18px] leading-none text-outline">10</span>
+          </div>
+        </div>
+        <div class="flex flex-col gap-0.5 px-1">
+          <h2 class="font-title text-title-sm text-cream leading-tight">Pesada</h2>
+          <p class="font-body text-body-sm text-paper leading-tight">+30 fichas mientras se queda en tu mano.</p>
+        </div>
+      </article>
+
+      <!-- 6. 5♥ Volátil -->
+      <article class="flex flex-col items-center text-center gap-px-2">
+        <div class="relative w-[132px] h-[184px] border-2 border-outline pixel-shadow bg-cream">
+          <svg width="132" height="184" viewBox="0 0 66 92" shape-rendering="crispEdges" class="block" aria-label="5♥ Volátil">
+            <rect x="0" y="0" width="66" height="92" fill="#FFF1CF"></rect>
+            <rect x="3" y="3" width="60" height="86" fill="#E9CFA0"></rect>
+            <rect x="5" y="5" width="56" height="82" fill="#FFF1CF"></rect>
+            <!-- Corner pixel flames (3 tones: red, orange, gold) -->
+            <!-- Top-left flame -->
+            <rect x="0" y="0" width="14" height="14" fill="#E5414F"></rect>
+            <rect x="2" y="2" width="10" height="10" fill="#F47B3A"></rect>
+            <rect x="3" y="3" width="5" height="5" fill="#F2B63C"></rect>
+            <rect x="14" y="2" width="4" height="4" fill="#E5414F"></rect>
+            <rect x="2" y="14" width="4" height="4" fill="#E5414F"></rect>
+            <!-- Top-right flame -->
+            <rect x="52" y="0" width="14" height="14" fill="#E5414F"></rect>
+            <rect x="54" y="2" width="10" height="10" fill="#F47B3A"></rect>
+            <rect x="58" y="3" width="5" height="5" fill="#F2B63C"></rect>
+            <rect x="48" y="2" width="4" height="4" fill="#E5414F"></rect>
+            <rect x="60" y="14" width="4" height="4" fill="#E5414F"></rect>
+            <!-- Bottom-left flame -->
+            <rect x="0" y="78" width="14" height="14" fill="#E5414F"></rect>
+            <rect x="2" y="80" width="10" height="10" fill="#F47B3A"></rect>
+            <rect x="3" y="84" width="5" height="5" fill="#F2B63C"></rect>
+            <rect x="14" y="86" width="4" height="4" fill="#E5414F"></rect>
+            <rect x="2" y="74" width="4" height="4" fill="#E5414F"></rect>
+            <!-- Bottom-right flame -->
+            <rect x="52" y="78" width="14" height="14" fill="#E5414F"></rect>
+            <rect x="54" y="80" width="10" height="10" fill="#F47B3A"></rect>
+            <rect x="58" y="84" width="5" height="5" fill="#F2B63C"></rect>
+            <rect x="48" y="86" width="4" height="4" fill="#E5414F"></rect>
+            <rect x="60" y="74" width="4" height="4" fill="#E5414F"></rect>
+            <!-- Central Heart engulfed in rising flame -->
+            <rect x="28" y="22" width="10" height="8" fill="#F47B3A"></rect>
+            <rect x="31" y="18" width="4" height="6" fill="#F2B63C"></rect>
+            <rect x="22" y="34" width="8" height="8" fill="#E5414F"></rect>
+            <rect x="36" y="34" width="8" height="8" fill="#E5414F"></rect>
+            <rect x="20" y="38" width="26" height="8" fill="#E5414F"></rect>
+            <rect x="23" y="46" width="20" height="6" fill="#E5414F"></rect>
+            <rect x="26" y="52" width="14" height="5" fill="#E5414F"></rect>
+            <rect x="29" y="57" width="8" height="4" fill="#E5414F"></rect>
+            <rect x="32" y="61" width="2" height="3" fill="#E5414F"></rect>
+            <!-- Inner flame core -->
+            <rect x="29" y="40" width="8" height="10" fill="#F47B3A"></rect>
+            <rect x="31" y="43" width="4" height="6" fill="#F2B63C"></rect>
+            <rect x="32" y="46" width="2" height="3" fill="#FFF1CF"></rect>
+          </svg>
+          <div class="absolute top-2 left-2 flex flex-col items-center leading-none bg-cream px-1 py-0.5 border border-outline">
+            <span class="font-title text-[20px] leading-none text-outline">5</span>
+            <svg width="10" height="10" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-label="♥">
+              <rect x="2" y="2" width="2" height="3" fill="#E5414F"></rect>
+              <rect x="6" y="2" width="2" height="3" fill="#E5414F"></rect>
+              <rect x="1" y="3" width="8" height="3" fill="#E5414F"></rect>
+              <rect x="2" y="6" width="6" height="1" fill="#E5414F"></rect>
+              <rect x="3" y="7" width="4" height="1" fill="#E5414F"></rect>
+              <rect x="4" y="8" width="2" height="1" fill="#E5414F"></rect>
+            </svg>
+          </div>
+          <div class="absolute bottom-2 right-2 flex flex-col items-center leading-none bg-cream px-1 py-0.5 border border-outline">
+            <svg width="10" height="10" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-label="♥">
+              <rect x="2" y="2" width="2" height="3" fill="#E5414F"></rect>
+              <rect x="6" y="2" width="2" height="3" fill="#E5414F"></rect>
+              <rect x="1" y="3" width="8" height="3" fill="#E5414F"></rect>
+              <rect x="2" y="6" width="6" height="1" fill="#E5414F"></rect>
+              <rect x="3" y="7" width="4" height="1" fill="#E5414F"></rect>
+              <rect x="4" y="8" width="2" height="1" fill="#E5414F"></rect>
+            </svg>
+            <span class="font-title text-[20px] leading-none text-outline">5</span>
+          </div>
+        </div>
+        <div class="flex flex-col gap-0.5 px-1">
+          <h2 class="font-title text-title-sm text-cream leading-tight">Volátil</h2>
+          <p class="font-body text-body-sm text-paper leading-tight">×1,3 mult al puntuar.</p>
+        </div>
+      </article>
+
+      <!-- 7. J♣ Moneda (centered across 2 cols) -->
+      <article class="col-span-2 flex flex-col items-center text-center gap-px-2">
+        <div class="relative w-[132px] h-[184px] border-2 border-outline pixel-shadow bg-cream">
+          <svg width="132" height="184" viewBox="0 0 66 92" shape-rendering="crispEdges" class="block" aria-label="J♣ Moneda">
+            <rect x="0" y="0" width="66" height="92" fill="#FFF1CF"></rect>
+            <rect x="3" y="3" width="60" height="86" fill="#E9CFA0"></rect>
+            <rect x="5" y="5" width="56" height="82" fill="#FFF1CF"></rect>
+            <!-- Coin-edge notched frame -->
+            <rect x="1" y="1" width="64" height="3" fill="#A8691F"></rect>
+            <rect x="1" y="88" width="64" height="3" fill="#A8691F"></rect>
+            <rect x="1" y="1" width="3" height="90" fill="#A8691F"></rect>
+            <rect x="62" y="1" width="3" height="90" fill="#A8691F"></rect>
+            <!-- Notches -->
+            <rect x="8" y="1" width="4" height="3" fill="#F2B63C"></rect>
+            <rect x="20" y="1" width="4" height="3" fill="#F2B63C"></rect>
+            <rect x="32" y="1" width="4" height="3" fill="#F2B63C"></rect>
+            <rect x="44" y="1" width="4" height="3" fill="#F2B63C"></rect>
+            <rect x="54" y="1" width="4" height="3" fill="#F2B63C"></rect>
+            <rect x="8" y="88" width="4" height="3" fill="#F2B63C"></rect>
+            <rect x="20" y="88" width="4" height="3" fill="#F2B63C"></rect>
+            <rect x="32" y="88" width="4" height="3" fill="#F2B63C"></rect>
+            <rect x="44" y="88" width="4" height="3" fill="#F2B63C"></rect>
+            <rect x="54" y="88" width="4" height="3" fill="#F2B63C"></rect>
+            <!-- Round spinning pixel coin in center (3 tones: gold-dark, gold, cream) -->
+            <rect x="26" y="29" width="14" height="34" fill="#0A0710"></rect>
+            <rect x="22" y="31" width="22" height="30" fill="#0A0710"></rect>
+            <rect x="19" y="35" width="28" height="22" fill="#0A0710"></rect>
+            <rect x="17" y="39" width="32" height="14" fill="#0A0710"></rect>
+            <!-- Gold-dark rim -->
+            <rect x="26" y="31" width="14" height="30" fill="#A8691F"></rect>
+            <rect x="22" y="33" width="22" height="26" fill="#A8691F"></rect>
+            <rect x="19" y="37" width="28" height="18" fill="#A8691F"></rect>
+            <!-- Gold face -->
+            <rect x="26" y="33" width="14" height="26" fill="#F2B63C"></rect>
+            <rect x="22" y="35" width="22" height="22" fill="#F2B63C"></rect>
+            <rect x="20" y="39" width="26" height="14" fill="#F2B63C"></rect>
+            <!-- Cream top-left shine arc -->
+            <rect x="25" y="34" width="12" height="2" fill="#FFF1CF"></rect>
+            <rect x="22" y="36" width="4" height="3" fill="#FFF1CF"></rect>
+            <rect x="21" y="39" width="2" height="8" fill="#FFF1CF"></rect>
+            <!-- Green Club embossed on round coin -->
+            <rect x="31" y="39" width="4" height="4" fill="#5DBB4B"></rect>
+            <rect x="28" y="43" width="4" height="4" fill="#5DBB4B"></rect>
+            <rect x="34" y="43" width="4" height="4" fill="#5DBB4B"></rect>
+            <rect x="31" y="43" width="4" height="4" fill="#5DBB4B"></rect>
+            <rect x="32" y="47" width="2" height="4" fill="#5DBB4B"></rect>
+            <rect x="30" y="50" width="6" height="2" fill="#5DBB4B"></rect>
+            <!-- Motion spin arcs -->
+            <rect x="11" y="38" width="4" height="2" fill="#45D0B5"></rect>
+            <rect x="9" y="45" width="5" height="2" fill="#45D0B5"></rect>
+            <rect x="11" y="52" width="4" height="2" fill="#45D0B5"></rect>
+            <rect x="51" y="38" width="4" height="2" fill="#45D0B5"></rect>
+            <rect x="52" y="45" width="5" height="2" fill="#45D0B5"></rect>
+            <rect x="51" y="52" width="4" height="2" fill="#45D0B5"></rect>
+            <!-- Sparkles -->
+            <rect x="32" y="18" width="2" height="2" fill="#F2B63C"></rect>
+            <rect x="32" y="72" width="2" height="2" fill="#F2B63C"></rect>
+          </svg>
+          <div class="absolute top-2 left-2 flex flex-col items-center leading-none bg-cream px-1 py-0.5 border border-outline">
+            <span class="font-title text-[20px] leading-none text-outline">J</span>
+            <svg width="10" height="10" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-label="♣">
+              <rect x="3" y="1" width="4" height="3" fill="#5DBB4B"></rect>
+              <rect x="1" y="4" width="3" height="3" fill="#5DBB4B"></rect>
+              <rect x="6" y="4" width="3" height="3" fill="#5DBB4B"></rect>
+              <rect x="3" y="4" width="4" height="3" fill="#5DBB4B"></rect>
+              <rect x="4" y="7" width="2" height="2" fill="#5DBB4B"></rect>
+              <rect x="3" y="8" width="4" height="1" fill="#5DBB4B"></rect>
+            </svg>
+          </div>
+          <div class="absolute bottom-2 right-2 flex flex-col items-center leading-none bg-cream px-1 py-0.5 border border-outline">
+            <svg width="10" height="10" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-label="♣">
+              <rect x="3" y="1" width="4" height="3" fill="#5DBB4B"></rect>
+              <rect x="1" y="4" width="3" height="3" fill="#5DBB4B"></rect>
+              <rect x="6" y="4" width="3" height="3" fill="#5DBB4B"></rect>
+              <rect x="3" y="4" width="4" height="3" fill="#5DBB4B"></rect>
+              <rect x="4" y="7" width="2" height="2" fill="#5DBB4B"></rect>
+              <rect x="3" y="8" width="4" height="1" fill="#5DBB4B"></rect>
+            </svg>
+            <span class="font-title text-[20px] leading-none text-outline">J</span>
+          </div>
+        </div>
+        <div class="flex flex-col gap-0.5 px-1">
+          <h2 class="font-title text-title-sm text-cream leading-tight">Moneda</h2>
+          <p class="font-body text-body-sm text-paper leading-tight">1 de 2: +20 mult al puntuar.</p>
+        </div>
+      </article>
+
+    </section>
+  </main>
+
+
+
+</body></html>

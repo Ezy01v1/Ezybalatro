@@ -119,13 +119,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card.back,
     borderRadius: radii.card,
     borderWidth: 1,
-    borderColor: colors.card.edge,
+    borderColor: colors.card.backEdge,
     padding: 3,
   },
   backInner: {
     flex: 1,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.card.edge,
+    borderColor: colors.card.backEdge,
     borderRadius: radii.card - 2,
   },
 });

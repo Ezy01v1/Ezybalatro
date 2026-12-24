@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { formatNumber } from '@/game/format';
 import { useGame } from '@/game/store';
 import { es, HAND_NAMES } from '@/i18n/es';
-import { spacing } from '@/theme/tokens';
+import { outlineWidth, palette, spacing } from '@/theme/tokens';
 import { Button, Text } from '@/ui/primitives';
 import { useArmed } from '@/ui/useArmed';
 import { Sheet } from '@/components/shared/Sheet';
@@ -22,31 +22,32 @@ export function HandLevelsSheet({
   const [armed, setArmed] = useArmed();
   return (
     <Sheet visible={visible} title={es.game.handLevels} onClose={onClose}>
-      {[...HAND_CATEGORIES].reverse().map((hand) => {
-        const level = run.handLevels[hand];
-        const base = handBase(hand, level);
-        return (
-          <View key={hand} style={styles.row} accessible>
-            <Text variant="bodyMedium" style={styles.name}>
-              {HAND_NAMES[hand]}
-            </Text>
-            <Text variant="caption" tone="muted" style={styles.level}>
-              {es.game.levelShort(level)}
-            </Text>
-            <Text variant="bodyMedium" tone="chips" style={styles.num}>
-              {formatNumber(base.chips)}
-            </Text>
-            <Text variant="body" tone="muted">
-              ×
-            </Text>
-            <Text variant="bodyMedium" tone="mult" style={styles.num}>
-              {formatNumber(base.mult)}
-            </Text>
-          </View>
-        );
-      })}
+      <View style={styles.list}>
+        {[...HAND_CATEGORIES].reverse().map((hand) => {
+          const level = run.handLevels[hand];
+          const base = handBase(hand, level);
+          return (
+            <View key={hand} style={[styles.row, level > 1 && styles.raised]} accessible>
+              <Text numberOfLines={1} style={styles.name}>
+                {HAND_NAMES[hand]}
+              </Text>
+              <Text variant="caption" tone="muted">
+                {es.game.levelShort(level)}
+              </Text>
+              <View style={[styles.num, styles.chips]}>
+                <Text variant="subtitle">{formatNumber(base.chips)}</Text>
+              </View>
+              <Text variant="caption">×</Text>
+              <View style={[styles.num, styles.mult]}>
+                <Text variant="subtitle">{formatNumber(base.mult)}</Text>
+              </View>
+            </View>
+          );
+        })}
+      </View>
+      <Button label={es.game.close} onPress={onClose} />
       <Button
-        variant="ghost"
+        variant="danger"
         label={armed ? es.game.abandonConfirm : es.game.abandon}
         onPress={() => {
           if (!armed) return setArmed(true);
@@ -54,14 +55,32 @@ export function HandLevelsSheet({
           onClose();
         }}
       />
-      <Button variant="secondary" label={es.game.close} onPress={onClose} />
     </Sheet>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm },
+  list: { gap: spacing.xs },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    minHeight: 36,
+    paddingHorizontal: spacing.sm,
+    backgroundColor: palette.paper,
+    borderWidth: outlineWidth,
+    borderColor: palette.outline,
+  },
+  // A hand above level 1 stands out.
+  raised: { backgroundColor: palette.cream, borderColor: palette.goldDark },
   name: { flex: 1 },
-  level: { width: 40 },
-  num: { minWidth: 36, textAlign: 'right', fontVariant: ['tabular-nums'] },
+  num: {
+    alignItems: 'center',
+    minWidth: 40,
+    paddingHorizontal: spacing.xs,
+    borderWidth: outlineWidth,
+    borderColor: palette.outline,
+  },
+  chips: { backgroundColor: palette.turquoise },
+  mult: { backgroundColor: palette.red },
 });

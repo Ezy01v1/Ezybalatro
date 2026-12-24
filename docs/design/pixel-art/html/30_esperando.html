@@ -1,0 +1,314 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>30 Esperando</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'outline': '#0A0710',
+        'night': '#140F1F',
+        'plum': '#2A1638',
+        'plum-high': '#45235A',
+        'teal-deep': '#0F3B41',
+        'teal': '#1F7A78',
+        'turquoise': '#45D0B5',
+        'gold': '#F2B63C',
+        'gold-dark': '#A8691F',
+        'cream': '#FFF1CF',
+        'paper': '#E9CFA0',
+        'red': '#E5414F',
+        'orange': '#F47B3A',
+        'blue': '#3E8FE0',
+        'green': '#5DBB4B',
+        'lilac-gray': '#A997C0',
+      },
+      borderRadius: {
+        'none': '0px',
+        'DEFAULT': '0px',
+      },
+      spacing: {
+        'px-1': '4px',
+        'px-2': '8px',
+        'px-3': '12px',
+        'px-4': '16px',
+        'px-6': '24px',
+      },
+      fontFamily: {
+        'display': ['"Jersey 15"', 'sans-serif'],
+        'headline': ['"Jersey 15"', 'sans-serif'],
+        'title': ['"Jersey 15"', 'sans-serif'],
+        'stat': ['"Jersey 15"', 'sans-serif'],
+        'body': ['"VT323"', 'sans-serif'],
+        'label': ['"VT323"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '42px', letterSpacing: '0px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-sm': ['20px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'stat-lg': ['32px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['20px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['18px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['16px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['15px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'press': '80ms',
+      },
+      transitionDelay: {
+        'press': '0ms',
+      },
+      transitionTimingFunction: {
+        'press': 'steps(2, end)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Jersey+15&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=VT323&amp;display=swap" rel="stylesheet">
+  <style>
+    * { border-radius: 0 !important; box-sizing: border-box; }
+    .game-stage { width: 360px; min-height: 800px; }
+    .pixel-shadow { box-shadow: 4px 4px 0 #0A0710; }
+    .pixel-shadow-sm { box-shadow: 2px 2px 0 #0A0710; }
+    .dither-tin-table {
+      background-color: #0F3B41;
+      background-image: repeating-conic-gradient(#140F1F 0 25%, #0F3B41 0 50%);
+      background-size: 4px 4px;
+    }
+    .scanlines-bg {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(10, 7, 16, 0.3) 2px,
+        rgba(10, 7, 16, 0.3) 4px
+      );
+    }
+    .tin-frame {
+      background-color: #1F7A78;
+      box-shadow: inset 0 0 0 2px #45D0B5, 4px 4px 0 #0A0710;
+    }
+  </style>
+</head>
+<body class="bg-outline min-h-[884px] flex items-center justify-center p-0 m-0" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <main class="game-stage relative dither-tin-table border-2 border-outline overflow-hidden flex flex-col justify-between p-px-2 gap-px-2">
+    <div aria-hidden="true" class="absolute inset-0 scanlines-bg z-0 pointer-events-none"></div>
+
+    <!-- TOP BAR -->
+    <header class="relative z-10 flex items-center justify-between gap-px-2">
+      <div class="relative tin-frame border-2 border-outline px-px-3 py-px-1 flex items-center">
+        <span aria-hidden="true" class="absolute top-0.5 left-0.5 w-1 h-1 bg-cream"></span>
+        <span aria-hidden="true" class="absolute top-0.5 right-0.5 w-1 h-1 bg-cream"></span>
+        <span data-design-text-token="title-sm" class="font-title text-title-sm text-cream tabular-nums leading-none">Ciegas 10/20</span>
+      </div>
+      <button type="button" aria-label="Menú" class="min-h-12 min-w-12 bg-plum-high border-2 border-outline pixel-shadow-sm flex items-center justify-center">
+        <svg class="w-6 h-6" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="2" y="2" width="8" height="2" fill="#FFF1CF"></rect>
+          <rect x="2" y="5" width="8" height="2" fill="#FFF1CF"></rect>
+          <rect x="2" y="8" width="8" height="2" fill="#FFF1CF"></rect>
+        </svg>
+      </button>
+    </header>
+
+    <!-- OCTAGONAL TEAL FELT TABLE WITH RIVETED TIN RIM -->
+    <section class="relative z-10 flex-1 flex flex-col justify-between py-px-1">
+      <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 344 480" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="32" y="20" width="280" height="440" fill="#0A0710"></rect>
+        <rect x="16" y="44" width="312" height="392" fill="#0A0710"></rect>
+        <rect x="4" y="80" width="336" height="320" fill="#0A0710"></rect>
+        <rect x="36" y="24" width="272" height="432" fill="#A8691F"></rect>
+        <rect x="20" y="48" width="304" height="384" fill="#A8691F"></rect>
+        <rect x="8" y="84" width="328" height="312" fill="#A8691F"></rect>
+        <rect x="44" y="34" width="256" height="412" fill="#0A0710"></rect>
+        <rect x="28" y="58" width="288" height="364" fill="#0A0710"></rect>
+        <rect x="18" y="92" width="308" height="296" fill="#0A0710"></rect>
+        <rect x="48" y="38" width="248" height="404" fill="#1F7A78"></rect>
+        <rect x="32" y="62" width="280" height="356" fill="#1F7A78"></rect>
+        <rect x="22" y="96" width="300" height="288" fill="#1F7A78"></rect>
+        <rect x="58" y="50" width="228" height="380" fill="none" stroke="#45D0B5" stroke-width="2"></rect>
+        <rect x="40" y="28" width="4" height="4" fill="#FFF1CF"></rect>
+        <rect x="300" y="28" width="4" height="4" fill="#FFF1CF"></rect>
+        <rect x="12" y="88" width="4" height="4" fill="#FFF1CF"></rect>
+        <rect x="328" y="88" width="4" height="4" fill="#FFF1CF"></rect>
+        <rect x="12" y="388" width="4" height="4" fill="#FFF1CF"></rect>
+        <rect x="328" y="388" width="4" height="4" fill="#FFF1CF"></rect>
+        <rect x="40" y="448" width="4" height="4" fill="#FFF1CF"></rect>
+        <rect x="300" y="448" width="4" height="4" fill="#FFF1CF"></rect>
+      </svg>
+
+      <!-- TOP RIVAL: LUPE (DIMMED, TAG "Fuera") -->
+      <div class="relative z-10 flex justify-center">
+        <div class="bg-plum border-2 border-outline px-px-2 py-px-1 flex items-center gap-px-2">
+          <svg class="w-6 h-6 shrink-0 opacity-60" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="2" y="2" width="6" height="6" fill="#A997C0"></rect>
+            <rect x="2" y="1" width="2" height="2" fill="#A997C0"></rect>
+            <rect x="6" y="1" width="2" height="2" fill="#A997C0"></rect>
+            <rect x="3" y="4" width="1" height="1" fill="#0A0710"></rect>
+            <rect x="6" y="4" width="1" height="1" fill="#0A0710"></rect>
+          </svg>
+          <div class="flex flex-col leading-none">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-lilac-gray leading-none">Lupe</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-lilac-gray tabular-nums leading-none">640</span>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm bg-lilac-gray text-outline border border-outline px-1 leading-none">Fuera</span>
+        </div>
+      </div>
+
+      <!-- UPPER ROW RIVALS: SOL (HIGHLIGHTED + TIMER) & RITA (NORMAL + D) -->
+      <div class="relative z-10 flex items-start justify-between px-px-1">
+        <!-- Sol 2.140 (TURQUOISE FRAME + TIMER BAR) -->
+        <div class="bg-night border-2 border-turquoise pixel-shadow-sm px-px-2 py-px-1 flex flex-col gap-1">
+          <div class="flex items-center gap-px-1">
+            <svg class="w-6 h-6 shrink-0" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="2" y="2" width="6" height="6" fill="#F2B63C"></rect>
+              <rect x="3" y="4" width="1" height="1" fill="#0A0710"></rect>
+              <rect x="6" y="4" width="1" height="1" fill="#0A0710"></rect>
+              <rect x="4" y="6" width="2" height="1" fill="#E5414F"></rect>
+            </svg>
+            <div class="flex flex-col leading-none">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-turquoise leading-none">Sol</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-gold tabular-nums leading-none">2.140</span>
+            </div>
+            <div class="flex gap-0.5">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 14" shape-rendering="crispEdges" class="block w-2.5 h-3.5" aria-hidden="true"><path fill="#A8691F" d="M0 0h10v1H0zM0 1h1v1H0zM9 1h1v1H9zM0 2h1v1H0zM9 2h1v1H9zM0 3h1v1H0zM9 3h1v1H9zM0 4h1v1H0zM9 4h1v1H9zM0 5h1v1H0zM9 5h1v1H9zM0 6h1v1H0zM9 6h1v1H9zM0 7h1v1H0zM9 7h1v1H9zM0 8h1v1H0zM9 8h1v1H9zM0 9h1v1H0zM9 9h1v1H9zM0 10h1v1H0zM9 10h1v1H9zM0 11h1v1H0zM9 11h1v1H9zM0 12h1v1H0zM9 12h1v1H9zM0 13h10v1H0z"/><path fill="#140F1F" d="M1 1h8v1H1zM1 2h1v1H1zM3 2h4v1H3zM8 2h1v1H8zM1 3h1v1H1zM8 3h1v1H8zM1 4h1v1H1zM3 4h1v1H3zM6 4h1v1H6zM8 4h1v1H8zM1 5h2v1H1zM7 5h2v1H7zM1 6h8v1H1zM1 7h8v1H1zM1 8h2v1H1zM7 8h2v1H7zM1 9h1v1H1zM3 9h1v1H3zM6 9h1v1H6zM8 9h1v1H8zM1 10h1v1H1zM8 10h1v1H8zM1 11h1v1H1zM3 11h4v1H3zM8 11h1v1H8zM1 12h8v1H1z"/><path fill="#F2B63C" d="M2 2h1v1H2zM7 2h1v1H7zM2 3h6v1H2zM2 4h1v1H2zM4 4h2v1H4zM7 4h1v1H7zM3 5h1v1H3zM6 5h1v1H6zM3 8h1v1H3zM6 8h1v1H6zM2 9h1v1H2zM4 9h2v1H4zM7 9h1v1H7zM2 10h6v1H2zM2 11h1v1H2zM7 11h1v1H7z"/><path fill="#FFF1CF" d="M4 5h2v1H4zM4 8h2v1H4z"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 14" shape-rendering="crispEdges" class="block w-2.5 h-3.5" aria-hidden="true"><path fill="#A8691F" d="M0 0h10v1H0zM0 1h1v1H0zM9 1h1v1H9zM0 2h1v1H0zM9 2h1v1H9zM0 3h1v1H0zM9 3h1v1H9zM0 4h1v1H0zM9 4h1v1H9zM0 5h1v1H0zM9 5h1v1H9zM0 6h1v1H0zM9 6h1v1H9zM0 7h1v1H0zM9 7h1v1H9zM0 8h1v1H0zM9 8h1v1H9zM0 9h1v1H0zM9 9h1v1H9zM0 10h1v1H0zM9 10h1v1H9zM0 11h1v1H0zM9 11h1v1H9zM0 12h1v1H0zM9 12h1v1H9zM0 13h10v1H0z"/><path fill="#140F1F" d="M1 1h8v1H1zM1 2h1v1H1zM3 2h4v1H3zM8 2h1v1H8zM1 3h1v1H1zM8 3h1v1H8zM1 4h1v1H1zM3 4h1v1H3zM6 4h1v1H6zM8 4h1v1H8zM1 5h2v1H1zM7 5h2v1H7zM1 6h8v1H1zM1 7h8v1H1zM1 8h2v1H1zM7 8h2v1H7zM1 9h1v1H1zM3 9h1v1H3zM6 9h1v1H6zM8 9h1v1H8zM1 10h1v1H1zM8 10h1v1H8zM1 11h1v1H1zM3 11h4v1H3zM8 11h1v1H8zM1 12h8v1H1z"/><path fill="#F2B63C" d="M2 2h1v1H2zM7 2h1v1H7zM2 3h6v1H2zM2 4h1v1H2zM4 4h2v1H4zM7 4h1v1H7zM3 5h1v1H3zM6 5h1v1H6zM3 8h1v1H3zM6 8h1v1H6zM2 9h1v1H2zM4 9h2v1H4zM7 9h1v1H7zM2 10h6v1H2zM2 11h1v1H2zM7 11h1v1H7z"/><path fill="#FFF1CF" d="M4 5h2v1H4zM4 8h2v1H4z"/></svg>
+            </div>
+          </div>
+          <div class="w-full h-2 bg-plum border border-outline p-px flex">
+            <div class="h-full bg-turquoise" style="width: 55%;"></div>
+          </div>
+        </div>
+
+        <!-- Rita 960 + Dealer Button Disc -->
+        <div class="flex items-center gap-px-1">
+          <span class="w-6 h-6 bg-cream text-outline border-2 border-outline pixel-shadow-sm font-title text-label-md flex items-center justify-center leading-none">D</span>
+          <div class="bg-night border-2 border-outline pixel-shadow-sm px-px-2 py-px-1 flex items-center gap-px-1">
+            <svg class="w-6 h-6 shrink-0" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="2" y="3" width="6" height="5" fill="#5DBB4B"></rect>
+              <rect x="2" y="2" width="2" height="2" fill="#FFF1CF"></rect>
+              <rect x="6" y="2" width="2" height="2" fill="#FFF1CF"></rect>
+              <rect x="3" y="2" width="1" height="1" fill="#0A0710"></rect>
+              <rect x="6" y="2" width="1" height="1" fill="#0A0710"></rect>
+            </svg>
+            <div class="flex flex-col leading-none">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-cream leading-none">Rita</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-gold tabular-nums leading-none">960</span>
+            </div>
+            <div class="flex gap-0.5">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 14" shape-rendering="crispEdges" class="block w-2.5 h-3.5" aria-hidden="true"><path fill="#A8691F" d="M0 0h10v1H0zM0 1h1v1H0zM9 1h1v1H9zM0 2h1v1H0zM9 2h1v1H9zM0 3h1v1H0zM9 3h1v1H9zM0 4h1v1H0zM9 4h1v1H9zM0 5h1v1H0zM9 5h1v1H9zM0 6h1v1H0zM9 6h1v1H9zM0 7h1v1H0zM9 7h1v1H9zM0 8h1v1H0zM9 8h1v1H9zM0 9h1v1H0zM9 9h1v1H9zM0 10h1v1H0zM9 10h1v1H9zM0 11h1v1H0zM9 11h1v1H9zM0 12h1v1H0zM9 12h1v1H9zM0 13h10v1H0z"/><path fill="#140F1F" d="M1 1h8v1H1zM1 2h1v1H1zM3 2h4v1H3zM8 2h1v1H8zM1 3h1v1H1zM8 3h1v1H8zM1 4h1v1H1zM3 4h1v1H3zM6 4h1v1H6zM8 4h1v1H8zM1 5h2v1H1zM7 5h2v1H7zM1 6h8v1H1zM1 7h8v1H1zM1 8h2v1H1zM7 8h2v1H7zM1 9h1v1H1zM3 9h1v1H3zM6 9h1v1H6zM8 9h1v1H8zM1 10h1v1H1zM8 10h1v1H8zM1 11h1v1H1zM3 11h4v1H3zM8 11h1v1H8zM1 12h8v1H1z"/><path fill="#F2B63C" d="M2 2h1v1H2zM7 2h1v1H7zM2 3h6v1H2zM2 4h1v1H2zM4 4h2v1H4zM7 4h1v1H7zM3 5h1v1H3zM6 5h1v1H6zM3 8h1v1H3zM6 8h1v1H6zM2 9h1v1H2zM4 9h2v1H4zM7 9h1v1H7zM2 10h6v1H2zM2 11h1v1H2zM7 11h1v1H7z"/><path fill="#FFF1CF" d="M4 5h2v1H4zM4 8h2v1H4z"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 14" shape-rendering="crispEdges" class="block w-2.5 h-3.5" aria-hidden="true"><path fill="#A8691F" d="M0 0h10v1H0zM0 1h1v1H0zM9 1h1v1H9zM0 2h1v1H0zM9 2h1v1H9zM0 3h1v1H0zM9 3h1v1H9zM0 4h1v1H0zM9 4h1v1H9zM0 5h1v1H0zM9 5h1v1H9zM0 6h1v1H0zM9 6h1v1H9zM0 7h1v1H0zM9 7h1v1H9zM0 8h1v1H0zM9 8h1v1H9zM0 9h1v1H0zM9 9h1v1H9zM0 10h1v1H0zM9 10h1v1H9zM0 11h1v1H0zM9 11h1v1H9zM0 12h1v1H0zM9 12h1v1H9zM0 13h10v1H0z"/><path fill="#140F1F" d="M1 1h8v1H1zM1 2h1v1H1zM3 2h4v1H3zM8 2h1v1H8zM1 3h1v1H1zM8 3h1v1H8zM1 4h1v1H1zM3 4h1v1H3zM6 4h1v1H6zM8 4h1v1H8zM1 5h2v1H1zM7 5h2v1H7zM1 6h8v1H1zM1 7h8v1H1zM1 8h2v1H1zM7 8h2v1H7zM1 9h1v1H1zM3 9h1v1H3zM6 9h1v1H6zM8 9h1v1H8zM1 10h1v1H1zM8 10h1v1H8zM1 11h1v1H1zM3 11h4v1H3zM8 11h1v1H8zM1 12h8v1H1z"/><path fill="#F2B63C" d="M2 2h1v1H2zM7 2h1v1H7zM2 3h6v1H2zM2 4h1v1H2zM4 4h2v1H4zM7 4h1v1H7zM3 5h1v1H3zM6 5h1v1H6zM3 8h1v1H3zM6 8h1v1H6zM2 9h1v1H2zM4 9h2v1H4zM7 9h1v1H7zM2 10h6v1H2zM2 11h1v1H2zM7 11h1v1H7z"/><path fill="#FFF1CF" d="M4 5h2v1H4zM4 8h2v1H4z"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CENTER POT & COMMUNITY CARDS -->
+      <div class="relative z-10 flex flex-col items-center gap-px-2 my-auto">
+        <div class="bg-night border-2 border-outline pixel-shadow-sm px-px-3 py-px-1 flex items-center gap-px-2">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="2" y="6" width="6" height="3" fill="#E5414F"></rect>
+            <rect x="2" y="3" width="6" height="3" fill="#F2B63C"></rect>
+            <rect x="3" y="3" width="4" height="1" fill="#FFF1CF"></rect>
+          </svg>
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-gold tabular-nums leading-none">Bote 320</span>
+        </div>
+
+        <div class="flex items-center justify-center gap-px-1">
+          <div class="w-11 h-16 bg-cream border-2 border-outline pixel-shadow-sm p-1 flex flex-col justify-between">
+            <span data-design-text-token="title-sm" class="font-headline text-title-sm text-outline leading-none">J</span>
+            <svg class="w-5 h-5 self-center" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="1" height="1" fill="#0A0710"></rect><rect x="2" y="1" width="3" height="1" fill="#0A0710"></rect><rect x="1" y="2" width="5" height="2" fill="#0A0710"></rect><rect x="3" y="4" width="1" height="2" fill="#0A0710"></rect><rect x="2" y="6" width="3" height="1" fill="#0A0710"></rect></svg>
+          </div>
+          <div class="w-11 h-16 bg-cream border-2 border-outline pixel-shadow-sm p-1 flex flex-col justify-between">
+            <span data-design-text-token="title-sm" class="font-headline text-title-sm text-outline leading-none">9</span>
+            <svg class="w-5 h-5 self-center" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="1" height="1" fill="#0A0710"></rect><rect x="2" y="1" width="3" height="1" fill="#0A0710"></rect><rect x="1" y="2" width="5" height="2" fill="#0A0710"></rect><rect x="3" y="4" width="1" height="2" fill="#0A0710"></rect><rect x="2" y="6" width="3" height="1" fill="#0A0710"></rect></svg>
+          </div>
+          <div class="w-11 h-16 bg-cream border-2 border-outline pixel-shadow-sm p-1 flex flex-col justify-between">
+            <span data-design-text-token="title-sm" class="font-headline text-title-sm text-outline leading-none">4</span>
+            <svg class="w-5 h-5 self-center" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="4" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="0" y="2" width="7" height="2" fill="#E5414F"></rect><rect x="1" y="4" width="5" height="1" fill="#E5414F"></rect><rect x="2" y="5" width="3" height="1" fill="#E5414F"></rect><rect x="3" y="6" width="1" height="1" fill="#E5414F"></rect></svg>
+          </div>
+          <div class="w-11 h-16 border-2 border-outline pixel-shadow-sm"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 30" shape-rendering="crispEdges" class="block w-full h-full" aria-hidden="true"><path fill="#F2B63C" d="M0 0h20v1H0zM0 1h1v1H0zM19 1h1v1H19zM0 2h1v1H0zM19 2h1v1H19zM0 3h1v1H0zM4 3h3v1H4zM13 3h3v1H13zM19 3h1v1H19zM0 4h1v1H0zM4 4h1v1H4zM6 4h8v1H6zM15 4h1v1H15zM19 4h1v1H19zM0 5h1v1H0zM4 5h3v1H4zM8 5h1v1H8zM11 5h1v1H11zM13 5h3v1H13zM19 5h1v1H19zM0 6h1v1H0zM5 6h10v1H5zM19 6h1v1H19zM0 7h1v1H0zM5 7h1v1H5zM8 7h4v1H8zM14 7h1v1H14zM19 7h1v1H19zM0 8h1v1H0zM5 8h1v1H5zM8 8h4v1H8zM14 8h1v1H14zM19 8h1v1H19zM0 9h1v1H0zM5 9h1v1H5zM7 9h2v1H7zM11 9h2v1H11zM14 9h1v1H14zM19 9h1v1H19zM0 10h1v1H0zM5 10h3v1H5zM12 10h3v1H12zM19 10h1v1H19zM0 11h1v1H0zM6 11h1v1H6zM13 11h1v1H13zM19 11h1v1H19zM0 12h1v1H0zM7 12h1v1H7zM12 12h1v1H12zM19 12h1v1H19zM0 13h1v1H0zM19 13h1v1H19zM0 14h1v1H0zM9 14h2v1H9zM19 14h1v1H19zM0 15h1v1H0zM9 15h2v1H9zM19 15h1v1H19zM0 16h1v1H0zM19 16h1v1H19zM0 17h1v1H0zM7 17h1v1H7zM12 17h1v1H12zM19 17h1v1H19zM0 18h1v1H0zM6 18h1v1H6zM13 18h1v1H13zM19 18h1v1H19zM0 19h1v1H0zM5 19h3v1H5zM12 19h3v1H12zM19 19h1v1H19zM0 20h1v1H0zM5 20h1v1H5zM7 20h2v1H7zM11 20h2v1H11zM14 20h1v1H14zM19 20h1v1H19zM0 21h1v1H0zM5 21h1v1H5zM8 21h4v1H8zM14 21h1v1H14zM19 21h1v1H19zM0 22h1v1H0zM5 22h1v1H5zM8 22h4v1H8zM14 22h1v1H14zM19 22h1v1H19zM0 23h1v1H0zM5 23h10v1H5zM19 23h1v1H19zM0 24h1v1H0zM4 24h3v1H4zM8 24h1v1H8zM11 24h1v1H11zM13 24h3v1H13zM19 24h1v1H19zM0 25h1v1H0zM4 25h1v1H4zM6 25h8v1H6zM15 25h1v1H15zM19 25h1v1H19zM0 26h1v1H0zM4 26h3v1H4zM13 26h3v1H13zM19 26h1v1H19zM0 27h1v1H0zM19 27h1v1H19zM0 28h1v1H0zM19 28h1v1H19zM0 29h20v1H0z"/><path fill="#140F1F" d="M1 1h18v1H1zM1 2h18v1H1zM1 3h3v1H1zM7 3h6v1H7zM16 3h3v1H16zM1 4h1v1H1zM3 4h1v1H3zM16 4h1v1H16zM18 4h1v1H18zM1 5h3v1H1zM16 5h3v1H16zM1 6h1v1H1zM3 6h2v1H3zM15 6h2v1H15zM18 6h1v1H18zM1 7h4v1H1zM6 7h2v1H6zM12 7h2v1H12zM15 7h4v1H15zM1 8h1v1H1zM3 8h2v1H3zM7 8h1v1H7zM12 8h1v1H12zM15 8h2v1H15zM18 8h1v1H18zM1 9h4v1H1zM15 9h4v1H15zM1 10h1v1H1zM3 10h2v1H3zM9 10h2v1H9zM15 10h2v1H15zM18 10h1v1H18zM1 11h5v1H1zM14 11h5v1H14zM1 12h6v1H1zM9 12h2v1H9zM13 12h6v1H13zM1 13h18v1H1zM1 16h18v1H1zM1 17h6v1H1zM9 17h2v1H9zM13 17h6v1H13zM1 18h5v1H1zM14 18h5v1H14zM1 19h1v1H1zM3 19h2v1H3zM9 19h2v1H9zM15 19h2v1H15zM18 19h1v1H18zM1 20h4v1H1zM15 20h4v1H15zM1 21h1v1H1zM3 21h2v1H3zM7 21h1v1H7zM12 21h1v1H12zM15 21h2v1H15zM18 21h1v1H18zM1 22h4v1H1zM6 22h2v1H6zM12 22h2v1H12zM15 22h4v1H15zM1 23h1v1H1zM3 23h2v1H3zM15 23h2v1H15zM18 23h1v1H18zM1 24h3v1H1zM16 24h3v1H16zM1 25h1v1H1zM3 25h1v1H3zM16 25h1v1H16zM18 25h1v1H18zM1 26h3v1H1zM7 26h6v1H7zM16 26h3v1H16zM1 27h18v1H1zM1 28h18v1H1z"/><path fill="#2A1638" d="M2 4h1v1H2zM17 4h1v1H17zM2 6h1v1H2zM17 6h1v1H17zM2 8h1v1H2zM17 8h1v1H17zM2 10h1v1H2zM17 10h1v1H17zM2 19h1v1H2zM17 19h1v1H17zM2 21h1v1H2zM17 21h1v1H17zM2 23h1v1H2zM17 23h1v1H17zM2 25h1v1H2zM17 25h1v1H17z"/><path fill="#FFF1CF" d="M5 4h1v1H5zM14 4h1v1H14zM6 8h1v1H6zM13 8h1v1H13zM8 10h1v1H8zM11 10h1v1H11zM7 11h6v1H7zM8 12h1v1H8zM11 12h1v1H11zM8 17h1v1H8zM11 17h1v1H11zM7 18h6v1H7zM8 19h1v1H8zM11 19h1v1H11zM6 21h1v1H6zM13 21h1v1H13zM5 25h1v1H5zM14 25h1v1H14z"/><path fill="#A8691F" d="M7 5h1v1H7zM9 5h2v1H9zM12 5h1v1H12zM6 9h1v1H6zM9 9h2v1H9zM13 9h1v1H13zM1 14h8v1H1zM11 14h8v1H11zM1 15h8v1H1zM11 15h8v1H11zM6 20h1v1H6zM9 20h2v1H9zM13 20h1v1H13zM7 24h1v1H7zM9 24h2v1H9zM12 24h1v1H12z"/></svg></div>
+          <div class="w-11 h-16 border-2 border-outline pixel-shadow-sm"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 30" shape-rendering="crispEdges" class="block w-full h-full" aria-hidden="true"><path fill="#F2B63C" d="M0 0h20v1H0zM0 1h1v1H0zM19 1h1v1H19zM0 2h1v1H0zM19 2h1v1H19zM0 3h1v1H0zM4 3h3v1H4zM13 3h3v1H13zM19 3h1v1H19zM0 4h1v1H0zM4 4h1v1H4zM6 4h8v1H6zM15 4h1v1H15zM19 4h1v1H19zM0 5h1v1H0zM4 5h3v1H4zM8 5h1v1H8zM11 5h1v1H11zM13 5h3v1H13zM19 5h1v1H19zM0 6h1v1H0zM5 6h10v1H5zM19 6h1v1H19zM0 7h1v1H0zM5 7h1v1H5zM8 7h4v1H8zM14 7h1v1H14zM19 7h1v1H19zM0 8h1v1H0zM5 8h1v1H5zM8 8h4v1H8zM14 8h1v1H14zM19 8h1v1H19zM0 9h1v1H0zM5 9h1v1H5zM7 9h2v1H7zM11 9h2v1H11zM14 9h1v1H14zM19 9h1v1H19zM0 10h1v1H0zM5 10h3v1H5zM12 10h3v1H12zM19 10h1v1H19zM0 11h1v1H0zM6 11h1v1H6zM13 11h1v1H13zM19 11h1v1H19zM0 12h1v1H0zM7 12h1v1H7zM12 12h1v1H12zM19 12h1v1H19zM0 13h1v1H0zM19 13h1v1H19zM0 14h1v1H0zM9 14h2v1H9zM19 14h1v1H19zM0 15h1v1H0zM9 15h2v1H9zM19 15h1v1H19zM0 16h1v1H0zM19 16h1v1H19zM0 17h1v1H0zM7 17h1v1H7zM12 17h1v1H12zM19 17h1v1H19zM0 18h1v1H0zM6 18h1v1H6zM13 18h1v1H13zM19 18h1v1H19zM0 19h1v1H0zM5 19h3v1H5zM12 19h3v1H12zM19 19h1v1H19zM0 20h1v1H0zM5 20h1v1H5zM7 20h2v1H7zM11 20h2v1H11zM14 20h1v1H14zM19 20h1v1H19zM0 21h1v1H0zM5 21h1v1H5zM8 21h4v1H8zM14 21h1v1H14zM19 21h1v1H19zM0 22h1v1H0zM5 22h1v1H5zM8 22h4v1H8zM14 22h1v1H14zM19 22h1v1H19zM0 23h1v1H0zM5 23h10v1H5zM19 23h1v1H19zM0 24h1v1H0zM4 24h3v1H4zM8 24h1v1H8zM11 24h1v1H11zM13 24h3v1H13zM19 24h1v1H19zM0 25h1v1H0zM4 25h1v1H4zM6 25h8v1H6zM15 25h1v1H15zM19 25h1v1H19zM0 26h1v1H0zM4 26h3v1H4zM13 26h3v1H13zM19 26h1v1H19zM0 27h1v1H0zM19 27h1v1H19zM0 28h1v1H0zM19 28h1v1H19zM0 29h20v1H0z"/><path fill="#140F1F" d="M1 1h18v1H1zM1 2h18v1H1zM1 3h3v1H1zM7 3h6v1H7zM16 3h3v1H16zM1 4h1v1H1zM3 4h1v1H3zM16 4h1v1H16zM18 4h1v1H18zM1 5h3v1H1zM16 5h3v1H16zM1 6h1v1H1zM3 6h2v1H3zM15 6h2v1H15zM18 6h1v1H18zM1 7h4v1H1zM6 7h2v1H6zM12 7h2v1H12zM15 7h4v1H15zM1 8h1v1H1zM3 8h2v1H3zM7 8h1v1H7zM12 8h1v1H12zM15 8h2v1H15zM18 8h1v1H18zM1 9h4v1H1zM15 9h4v1H15zM1 10h1v1H1zM3 10h2v1H3zM9 10h2v1H9zM15 10h2v1H15zM18 10h1v1H18zM1 11h5v1H1zM14 11h5v1H14zM1 12h6v1H1zM9 12h2v1H9zM13 12h6v1H13zM1 13h18v1H1zM1 16h18v1H1zM1 17h6v1H1zM9 17h2v1H9zM13 17h6v1H13zM1 18h5v1H1zM14 18h5v1H14zM1 19h1v1H1zM3 19h2v1H3zM9 19h2v1H9zM15 19h2v1H15zM18 19h1v1H18zM1 20h4v1H1zM15 20h4v1H15zM1 21h1v1H1zM3 21h2v1H3zM7 21h1v1H7zM12 21h1v1H12zM15 21h2v1H15zM18 21h1v1H18zM1 22h4v1H1zM6 22h2v1H6zM12 22h2v1H12zM15 22h4v1H15zM1 23h1v1H1zM3 23h2v1H3zM15 23h2v1H15zM18 23h1v1H18zM1 24h3v1H1zM16 24h3v1H16zM1 25h1v1H1zM3 25h1v1H3zM16 25h1v1H16zM18 25h1v1H18zM1 26h3v1H1zM7 26h6v1H7zM16 26h3v1H16zM1 27h18v1H1zM1 28h18v1H1z"/><path fill="#2A1638" d="M2 4h1v1H2zM17 4h1v1H17zM2 6h1v1H2zM17 6h1v1H17zM2 8h1v1H2zM17 8h1v1H17zM2 10h1v1H2zM17 10h1v1H17zM2 19h1v1H2zM17 19h1v1H17zM2 21h1v1H2zM17 21h1v1H17zM2 23h1v1H2zM17 23h1v1H17zM2 25h1v1H2zM17 25h1v1H17z"/><path fill="#FFF1CF" d="M5 4h1v1H5zM14 4h1v1H14zM6 8h1v1H6zM13 8h1v1H13zM8 10h1v1H8zM11 10h1v1H11zM7 11h6v1H7zM8 12h1v1H8zM11 12h1v1H11zM8 17h1v1H8zM11 17h1v1H11zM7 18h6v1H7zM8 19h1v1H8zM11 19h1v1H11zM6 21h1v1H6zM13 21h1v1H13zM5 25h1v1H5zM14 25h1v1H14z"/><path fill="#A8691F" d="M7 5h1v1H7zM9 5h2v1H9zM12 5h1v1H12zM6 9h1v1H6zM9 9h2v1H9zM13 9h1v1H13zM1 14h8v1H1zM11 14h8v1H11zM1 15h8v1H1zM11 15h8v1H11zM6 20h1v1H6zM9 20h2v1H9zM13 20h1v1H13zM7 24h1v1H7zM9 24h2v1H9zM12 24h1v1H12z"/></svg></div>
+        </div>
+      </div>
+
+      <!-- LOWER ROW RIVALS: BETO (DIMMED, CARDS GONE) & NICO (RED TAG "TODO") -->
+      <div class="relative z-10 flex items-end justify-between px-px-1">
+        <!-- Beto 1.310 (dimmed, cards gone) -->
+        <div class="bg-plum border-2 border-outline px-px-2 py-px-1 flex items-center gap-px-1">
+          <svg class="w-6 h-6 shrink-0 opacity-60" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="2" y="2" width="6" height="6" fill="#A997C0"></rect>
+            <rect x="1" y="1" width="2" height="2" fill="#A997C0"></rect>
+            <rect x="7" y="1" width="2" height="2" fill="#A997C0"></rect>
+            <rect x="3" y="4" width="1" height="1" fill="#0A0710"></rect>
+            <rect x="6" y="4" width="1" height="1" fill="#0A0710"></rect>
+          </svg>
+          <div class="flex flex-col leading-none">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-lilac-gray leading-none">Beto</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-lilac-gray tabular-nums leading-none">1.310</span>
+          </div>
+        </div>
+
+        <!-- Nico 1.875 + Red Tag "TODO" -->
+        <div class="bg-night border-2 border-outline pixel-shadow-sm px-px-2 py-px-1 flex items-center gap-px-1">
+          <svg class="w-6 h-6 shrink-0" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="2" y="2" width="6" height="6" fill="#3E8FE0"></rect>
+            <rect x="2" y="1" width="2" height="1" fill="#3E8FE0"></rect>
+            <rect x="6" y="1" width="2" height="1" fill="#3E8FE0"></rect>
+            <rect x="3" y="4" width="1" height="1" fill="#FFF1CF"></rect>
+            <rect x="6" y="4" width="1" height="1" fill="#FFF1CF"></rect>
+            <rect x="4" y="6" width="2" height="1" fill="#F2B63C"></rect>
+          </svg>
+          <div class="flex flex-col leading-none">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-cream leading-none">Nico</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-gold tabular-nums leading-none">1.875</span>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm bg-red text-outline border border-outline px-1 leading-none">TODO</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOTTOM PLAYER AREA: YOUR CARDS K♠ Q♠ + PLATE "Tú 1.480" (NO HIGHLIGHT) + WIDE DARK TIN STRIP -->
+    <footer class="relative z-10 flex flex-col gap-px-2">
+      <div class="flex items-end justify-between gap-px-2">
+        <div class="flex items-center gap-px-2">
+          <div class="w-16 h-24 bg-cream border-2 border-outline pixel-shadow p-1.5 flex flex-col justify-between">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-outline leading-none">K</span>
+            <svg class="w-8 h-8 self-center" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="1" height="1" fill="#0A0710"></rect><rect x="2" y="1" width="3" height="1" fill="#0A0710"></rect><rect x="1" y="2" width="5" height="2" fill="#0A0710"></rect><rect x="3" y="4" width="1" height="2" fill="#0A0710"></rect><rect x="2" y="6" width="3" height="1" fill="#0A0710"></rect></svg>
+          </div>
+          <div class="w-16 h-24 bg-cream border-2 border-outline pixel-shadow p-1.5 flex flex-col justify-between">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-outline leading-none">Q</span>
+            <svg class="w-8 h-8 self-center" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="1" height="1" fill="#0A0710"></rect><rect x="2" y="1" width="3" height="1" fill="#0A0710"></rect><rect x="1" y="2" width="5" height="2" fill="#0A0710"></rect><rect x="3" y="4" width="1" height="2" fill="#0A0710"></rect><rect x="2" y="6" width="3" height="1" fill="#0A0710"></rect></svg>
+          </div>
+        </div>
+
+        <!-- Your Plate without highlight -->
+        <div class="flex-1 bg-night border-2 border-outline pixel-shadow p-px-2 flex items-baseline justify-between gap-px-1">
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-cream leading-none">Tú</span>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-gold tabular-nums leading-none">1.480</span>
+        </div>
+      </div>
+
+      <!-- WIDE DARK TIN STRIP (NO BUTTONS, NO GOLD) -->
+      <div class="min-h-12 w-full bg-night border-2 border-outline pixel-shadow px-px-3 flex items-center justify-center gap-px-2">
+        <span data-design-text-token="title-sm" class="font-title text-title-sm text-cream leading-none">Esperando a Sol…</span>
+        <div class="flex items-center gap-1" aria-hidden="true">
+          <span class="w-2.5 h-2.5 bg-turquoise border border-outline"></span>
+          <span class="w-2.5 h-2.5 bg-gold border border-outline"></span>
+          <span class="w-2.5 h-2.5 bg-turquoise border border-outline"></span>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+
+
+</body></html>

@@ -11,8 +11,17 @@ import Animated, {
 } from 'react-native-reanimated';
 import { formatMoney, formatMult, formatNumber } from '@/game/format';
 import { BOSS_TEXTS, CONSUMABLE_TEXTS, es, HAND_NAMES } from '@/i18n/es';
-import { colors, layout, motion, radii, spacing } from '@/theme/tokens';
+import {
+  layout,
+  motion,
+  outlineWidth,
+  palette,
+  shadows,
+  spacing,
+  touchTarget,
+} from '@/theme/tokens';
 import { HelpButton } from '@/ui/HelpButton';
+import { Chip, Panel } from '@/ui/Panel';
 import { Button, Text } from '@/ui/primitives';
 
 export function BlindBar({
@@ -33,30 +42,42 @@ export function BlindBar({
   const boss = bossId ? BOSS_TEXTS[bossId] : undefined;
   return (
     <View style={styles.blindBar}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityHint={es.game.handLevels}
-        onPress={onOpenLevels}
-        style={styles.blindInfo}
-        hitSlop={8}
-      >
-        <Text variant="caption" tone="muted">
-          {es.game.level(ante)} · {boss ? boss.name : es.game.blind[blind]}
-        </Text>
-        {boss ? (
-          <View style={styles.bossChip}>
-            <Text variant="caption" tone="mult">
-              {boss.rule}
+      <View style={styles.blindRow}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityHint={es.game.handLevels}
+          onPress={onOpenLevels}
+          style={styles.blindInfo}
+        >
+          <Panel tone="tin" contentStyle={styles.blindPlate}>
+            <Text
+              variant="subtitle"
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              style={styles.blindName}
+            >
+              {es.game.level(ante)} · {boss ? boss.name : es.game.blind[blind]}
             </Text>
-          </View>
-        ) : null}
-      </Pressable>
-      <View style={styles.blindRight}>
-        <Text variant="numeric" tone="money" accessibilityLabel={`Dinero ${formatMoney(money)}`}>
-          {formatMoney(money)}
-        </Text>
+            <Chip style={styles.money}>
+              <Text
+                variant="subtitle"
+                tone="money"
+                accessibilityLabel={`Dinero ${formatMoney(money)}`}
+              >
+                {formatMoney(money)}
+              </Text>
+            </Chip>
+          </Panel>
+        </Pressable>
         {onHelp ? <HelpButton onPress={onHelp} /> : null}
       </View>
+      {boss ? (
+        <View style={styles.bossChip}>
+          <Text variant="caption" tone="primaryFg">
+            {boss.rule}
+          </Text>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -72,27 +93,23 @@ export function ScoreHeader({ score, target }: { score: number; target: number }
   const bar = useAnimatedStyle(() => ({ transform: [{ scaleX: progress.value }] }));
   const done = score >= target;
   return (
-    <View
+    <Panel
+      tone="paper"
       style={styles.score}
+      contentStyle={styles.scoreContent}
       accessible
       accessibilityLabel={es.game.scoreA11y(formatNumber(score), formatNumber(target))}
       testID="score-header"
     >
       <View style={styles.scoreRow}>
         <Text variant="scoreXL">{formatNumber(score)}</Text>
-        <Text variant="caption" tone="muted">
-          {es.game.of(formatNumber(target))}
-        </Text>
-        {done ? (
-          <Text variant="bodyMedium" tone="success">
-            ✓
-          </Text>
-        ) : null}
+        <Text tone="muted">{es.game.of(formatNumber(target))}</Text>
+        {done ? <Text variant="bodyMedium">✓</Text> : null}
       </View>
       <View style={styles.track}>
         <Animated.View style={[styles.fill, bar]} />
       </View>
-    </View>
+    </Panel>
   );
 }
 
@@ -112,17 +129,17 @@ export function HandPreview({
 }) {
   if (!handType) {
     return (
-      <View style={styles.preview}>
-        <Text variant="body" tone="muted" center>
-          {es.game.pickCards}
-        </Text>
-      </View>
+      <Panel tone="tin" style={styles.preview} contentStyle={styles.previewContent}>
+        <Text center>{es.game.pickCards}</Text>
+      </Panel>
     );
   }
   const name = HAND_NAMES[handType];
   return (
-    <View
+    <Panel
+      tone="tin"
       style={styles.preview}
+      contentStyle={styles.previewContent}
       accessible
       accessibilityLiveRegion="polite"
       accessibilityLabel={es.game.previewA11y(
@@ -132,32 +149,35 @@ export function HandPreview({
       )}
       testID="hand-preview"
     >
-      <Text variant="title" center>
-        {name}
+      <Chip style={styles.handName}>
+        <Text variant="title" numberOfLines={1}>
+          {name}
+        </Text>
         {level ? (
-          <Text variant="caption" tone="muted">{`  ${es.game.levelShort(level)}`}</Text>
+          <Text variant="caption" tone="muted">
+            {es.game.levelShort(level)}
+          </Text>
         ) : null}
-      </Text>
+        {score != null ? (
+          <Text variant="title" tone="money" testID="hand-score">
+            {formatNumber(score)}
+          </Text>
+        ) : null}
+      </Chip>
       <View style={styles.equation}>
-        <Text variant="numeric" tone="chips">
-          {formatNumber(chips ?? 0)}
-        </Text>
-        <Text variant="body" tone="muted">
-          {` ${es.game.chips}  ${es.game.times}  `}
-        </Text>
-        <Text variant="numeric" tone="mult">
-          {formatMult(mult ?? 0)}
-        </Text>
-        <Text variant="body" tone="muted">
-          {` ${es.game.mult}`}
-        </Text>
+        <View style={[styles.factor, styles.chips]}>
+          <Text variant="scoreXL" tone="primaryFg" center numberOfLines={1} adjustsFontSizeToFit>
+            {formatNumber(chips ?? 0)}
+          </Text>
+        </View>
+        <Text variant="subtitle">{es.game.times}</Text>
+        <View style={[styles.factor, styles.mult]}>
+          <Text variant="scoreXL" tone="primaryFg" center numberOfLines={1} adjustsFontSizeToFit>
+            {formatMult(mult ?? 0)}
+          </Text>
+        </View>
       </View>
-      {score != null ? (
-        <Text variant="display" tone="primary" center testID="hand-score">
-          {formatNumber(score)}
-        </Text>
-      ) : null}
-    </View>
+    </Panel>
   );
 }
 
@@ -188,7 +208,7 @@ export function ActionBar({
   return (
     <View>
       {overCap ? (
-        <Text variant="caption" tone="danger" center testID="play-limit">
+        <Text variant="caption" tone="danger" center testID="play-limit" style={styles.playLimit}>
           {es.game.playLimit(maxPlay)}
         </Text>
       ) : null}
@@ -250,30 +270,35 @@ export function TargetingPanel({
       style={styles.panel}
       testID="targeting-panel"
     >
-      {/* Not one merged node: the hint below is a live region and must be announced by itself. */}
-      <Text
-        variant="title"
-        numberOfLines={1}
-        accessibilityLabel={es.consumables.targeting.panelA11y(name, count, max)}
-      >
-        {name}
-      </Text>
-      <Text
-        variant="body"
-        tone={error ? 'danger' : limitHit ? 'mult' : 'fg'}
-        accessibilityLiveRegion="polite"
-        testID="targeting-hint"
-      >
-        {error ??
-          (limitHit
-            ? es.consumables.targeting.limit(max)
-            : es.consumables.targeting.pick(min, max))}
-      </Text>
-      {destroys ? (
-        <Text variant="caption" tone="danger">
-          {es.consumables.targeting.destroyWarning}
+      <Panel tone="tin" contentStyle={styles.panelContent}>
+        {/* Not one merged node: the hint below is a live region and must be announced by itself. */}
+        <Text
+          variant="title"
+          center
+          numberOfLines={1}
+          accessibilityLabel={es.consumables.targeting.panelA11y(name, count, max)}
+        >
+          {name}
         </Text>
-      ) : null}
+        <Chip>
+          <Text
+            center
+            tone={error ? 'danger' : limitHit ? 'mult' : 'money'}
+            accessibilityLiveRegion="polite"
+            testID="targeting-hint"
+          >
+            {error ??
+              (limitHit
+                ? es.consumables.targeting.limit(max)
+                : es.consumables.targeting.pick(min, max))}
+          </Text>
+        </Chip>
+        {destroys ? (
+          <Text variant="caption" tone="danger">
+            {es.consumables.targeting.destroyWarning}
+          </Text>
+        ) : null}
+      </Panel>
     </Animated.View>
   );
 }
@@ -325,54 +350,72 @@ export function TargetingBar({
   );
 }
 
+const box = { borderWidth: outlineWidth, borderColor: palette.outline } as const;
+
 const styles = StyleSheet.create({
-  panel: {
-    alignSelf: 'stretch',
-    marginHorizontal: layout.gutter,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.primary,
-    borderRadius: radii.md,
-    padding: spacing.md,
-    gap: spacing.xs,
-  },
-  cancel: { flex: 2, minHeight: layout.actionBarHeight },
-  apply: { flex: 3, minHeight: layout.actionBarHeight },
-  blindBar: {
+  panel: { alignSelf: 'stretch', marginHorizontal: layout.gutter },
+  panelContent: { alignItems: 'center', gap: spacing.xs, paddingVertical: spacing.md },
+  cancel: { flex: 1, minHeight: layout.actionBarHeight },
+  apply: { flex: 1, minHeight: layout.actionBarHeight },
+  blindBar: { paddingHorizontal: layout.gutter, paddingTop: spacing.sm, gap: spacing.sm },
+  blindRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  blindInfo: { flex: 1 },
+  blindPlate: {
     flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    paddingHorizontal: layout.gutter,
-    paddingTop: spacing.sm,
-    minHeight: 48,
-  },
-  blindRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  blindInfo: { flexShrink: 1, gap: spacing.xs, minHeight: 32 },
-  bossChip: {
-    alignSelf: 'flex-start',
-    borderWidth: 1,
-    borderColor: colors.mult,
-    borderRadius: radii.pill,
-    paddingHorizontal: spacing.sm,
+    gap: spacing.sm,
+    minHeight: touchTarget - 2 * outlineWidth,
     paddingVertical: spacing.xxs,
   },
-  score: { paddingHorizontal: layout.gutter, paddingVertical: spacing.sm, gap: spacing.xs },
+  blindName: { flex: 1, paddingLeft: spacing.xxs },
+  money: { marginRight: spacing.xs },
+  bossChip: {
+    ...box,
+    alignSelf: 'flex-start',
+    backgroundColor: palette.red,
+    boxShadow: shadows.small,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+  },
+  score: { marginHorizontal: layout.gutter, marginTop: spacing.sm },
+  scoreContent: { gap: spacing.xs, paddingVertical: spacing.xs },
   scoreRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm },
-  track: { height: 8, borderRadius: 4, backgroundColor: colors.surfaceRaised, overflow: 'hidden' },
-  fill: { flex: 1, backgroundColor: colors.primary, transformOrigin: 'left' },
-  preview: { alignItems: 'center', justifyContent: 'center', gap: spacing.xs, minHeight: 96 },
-  equation: {
+  track: { ...box, height: 14, backgroundColor: palette.night, overflow: 'hidden' },
+  fill: { flex: 1, backgroundColor: palette.red, transformOrigin: 'left' },
+  preview: { marginHorizontal: layout.gutter },
+  // The same height with and without cards picked: the hand never jumps.
+  previewContent: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+    minHeight: 100,
+    paddingVertical: spacing.xs,
+  },
+  handName: {
     flexDirection: 'row',
     alignItems: 'baseline',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xxs,
   },
+  equation: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'stretch',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.xs,
+  },
+  factor: { ...box, flex: 1, boxShadow: shadows.small, paddingHorizontal: spacing.sm },
+  chips: { backgroundColor: palette.turquoise },
+  mult: { backgroundColor: palette.red },
+  playLimit: { alignSelf: 'center', backgroundColor: palette.night, marginBottom: spacing.sm },
   actions: {
     flexDirection: 'row',
-    gap: spacing.sm,
+    gap: spacing.md,
     paddingHorizontal: layout.gutter,
     paddingBottom: spacing.sm,
   },
-  discard: { flex: 2, minHeight: layout.actionBarHeight },
-  play: { flex: 3, minHeight: layout.actionBarHeight },
+  discard: { flex: 1, minHeight: layout.actionBarHeight },
+  play: { flex: 1, minHeight: layout.actionBarHeight },
 });

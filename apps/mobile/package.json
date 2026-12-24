@@ -3,8 +3,8 @@
   "main": "expo-router/entry",
   "version": "0.0.0",
   "dependencies": {
-    "@expo-google-fonts/barlow": "^0.4.1",
-    "@expo-google-fonts/big-shoulders-display": "^0.2.3",
+    "@expo-google-fonts/jersey-15": "^0.4.1",
+    "@expo-google-fonts/vt323": "^0.4.1",
     "@naipes/engine": "workspace:*",
     "@naipes/shared": "workspace:*",
     "@react-native-community/netinfo": "12.0.1",

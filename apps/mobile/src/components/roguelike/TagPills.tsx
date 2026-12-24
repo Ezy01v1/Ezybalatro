@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { es, TAG_TEXTS } from '@/i18n/es';
-import { colors, radii, spacing } from '@/theme/tokens';
+import { colors, outlineWidth, radii, spacing } from '@/theme/tokens';
 import { Text } from '@/ui/primitives';
 
 /** Tags won that still wait for their shop or boss. Renders nothing when there are none. */
@@ -37,9 +37,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     borderRadius: radii.md,
     backgroundColor: colors.surfaceRaised,
-    borderWidth: 1,
+    borderWidth: outlineWidth,
     borderColor: colors.border,
   },
-  name: { fontWeight: '700' },
+  name: {},
   description: { flex: 1 },
 });

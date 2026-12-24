@@ -2,7 +2,7 @@ import type { RunCard } from '@naipes/engine';
 import { useState } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { es } from '@/i18n/es';
-import { layout } from '@/theme/tokens';
+import { layout, spacing } from '@/theme/tokens';
 import { PlayingCard } from '@/components/shared/PlayingCard';
 
 export interface HandFanProps {
@@ -15,24 +15,25 @@ export interface HandFanProps {
 }
 
 /**
- * Cards in a gentle fan. With 8 cards at 360 px each card shows at least 38 px, enough for the
- * corner index (the only part that is always visible). Wider screens grow the cards up to 72 px.
+ * Cards overlapping in a gentle arc (moved up and down, never rotated: pixels stay square). With 8
+ * cards at 360 px each one shows about 37 px: the corner index, always visible.
  */
 export function computeFan(count: number, width: number) {
   const cardWidth = Math.min(
     layout.card.maxWidth,
-    Math.max(layout.card.width, Math.floor(width / 6.2)),
+    Math.max(layout.card.width, Math.floor(width / 5)),
   );
   const cardHeight = Math.round(cardWidth * (layout.card.height / layout.card.width));
   const step = count <= 1 ? 0 : Math.min(cardWidth + 4, (width - cardWidth) / (count - 1));
   const used = cardWidth + step * Math.max(0, count - 1);
   const offset = (width - used) / 2;
+  const middle = (count - 1) / 2;
   return {
     cardWidth,
     cardHeight,
     positions: Array.from({ length: count }, (_, i) => ({
       x: offset + i * step,
-      rotation: count <= 1 ? 0 : (i - (count - 1) / 2) * 1.5,
+      y: count <= 1 ? 0 : Math.round(layout.card.arc * ((i - middle) / middle) ** 2),
     })),
   };
 }
@@ -44,7 +45,10 @@ export function HandFan({ cards, selected, debuffedIds, dimmedIds, onToggle }: H
 
   return (
     <View
-      style={[styles.fan, { height: fan.cardHeight + layout.card.lift * 2 }]}
+      style={[
+        styles.fan,
+        { height: fan.cardHeight + layout.card.lift + layout.card.arc + spacing.sm },
+      ]}
       onLayout={onLayout}
       accessibilityLabel={es.game.handLabel}
     >
@@ -56,7 +60,7 @@ export function HandFan({ cards, selected, debuffedIds, dimmedIds, onToggle }: H
           width={fan.cardWidth}
           height={fan.cardHeight}
           x={fan.positions[i]!.x}
-          rotation={fan.positions[i]!.rotation}
+          y={fan.positions[i]!.y}
           selected={selected.includes(card.id)}
           debuffed={debuffedIds.has(card.id)}
           dimmed={dimmedIds?.has(card.id) ?? false}

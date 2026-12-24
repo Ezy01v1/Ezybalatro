@@ -75,5 +75,5 @@ const styles = StyleSheet.create({
   pressed: { backgroundColor: colors.primaryPressed },
   sold: { backgroundColor: colors.secondary, borderColor: colors.border },
   inactive: { opacity: 0.45 },
-  verb: { fontWeight: '700' },
+  verb: {},
 });

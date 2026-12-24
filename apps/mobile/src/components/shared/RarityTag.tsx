@@ -1,19 +1,19 @@
 import { DEFAULT_CONTENT, type Rarity } from '@naipes/engine';
 import { StyleSheet, View } from 'react-native';
 import { RARITY_TEXTS } from '@/i18n/es';
-import { colors, layout, radii, spacing } from '@/theme/tokens';
+import { colors, layout, outlineWidth, palette, radii, spacing, typography } from '@/theme/tokens';
 import { Text } from '@/ui/primitives';
 
 /** Accent per rarity. The written label is always shown too: color is never the only cue. */
 const RARITY_COLOR: Record<Rarity, string> = {
-  common: colors.muted,
-  uncommon: colors.chips,
-  rare: colors.mult,
-  legendary: colors.money,
+  common: palette.cream,
+  uncommon: palette.green,
+  rare: palette.red,
+  legendary: palette.gold,
 };
 
 export function rarityColor(rarity: Rarity): string {
-  return RARITY_COLOR[rarity] ?? colors.muted;
+  return RARITY_COLOR[rarity] ?? palette.cream;
 }
 
 /** The rarity of a joker of the default content (undefined for an id it does not know). */
@@ -43,8 +43,8 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     backgroundColor: colors.bg,
     borderRadius: radii.sm,
-    borderWidth: 1,
+    borderWidth: outlineWidth,
     paddingHorizontal: spacing.xs,
   },
-  text: { fontSize: 11, lineHeight: 14, fontWeight: '700' },
+  text: typography.badge,
 });

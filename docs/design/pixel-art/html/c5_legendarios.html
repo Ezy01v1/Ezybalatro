@@ -1,0 +1,457 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>C5 Legendarios</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'outline': '#0A0710',
+        'night': '#140F1F',
+        'plum': '#2A1638',
+        'plum-high': '#45235A',
+        'teal-deep': '#0F3B41',
+        'teal': '#1F7A78',
+        'turquoise': '#45D0B5',
+        'gold': '#F2B63C',
+        'gold-dark': '#A8691F',
+        'cream': '#FFF1CF',
+        'paper': '#E9CFA0',
+        'red': '#E5414F',
+        'orange': '#F47B3A',
+        'blue': '#3E8FE0',
+        'green': '#5DBB4B',
+        'lilac-gray': '#A997C0',
+      },
+      borderRadius: {
+        'none': '0px',
+        'DEFAULT': '0px',
+      },
+      spacing: {
+        'px-1': '4px',
+        'px-2': '8px',
+        'px-3': '12px',
+        'px-4': '16px',
+        'px-6': '24px',
+      },
+      fontFamily: {
+        'display': ['"Jersey 15"', 'sans-serif'],
+        'headline': ['"Jersey 15"', 'sans-serif'],
+        'title': ['"Jersey 15"', 'sans-serif'],
+        'stat': ['"Jersey 15"', 'sans-serif'],
+        'body': ['"VT323"', 'sans-serif'],
+        'label': ['"VT323"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '42px', letterSpacing: '0px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-sm': ['20px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'stat-lg': ['32px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['20px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['18px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['16px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['15px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'press': '80ms',
+      },
+      transitionDelay: {
+        'press': '0ms',
+      },
+      transitionTimingFunction: {
+        'press': 'steps(2, end)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Jersey+15&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=VT323&amp;display=swap" rel="stylesheet">
+  <style>
+    * { border-radius: 0 !important; box-sizing: border-box; }
+    .sheet-stage { width: 360px; }
+    .pixel-shadow { box-shadow: 4px 4px 0 #0A0710; }
+    .dither-tin-table {
+      background-color: #0F3B41;
+      background-image: repeating-conic-gradient(#140F1F 0 25%, #0F3B41 0 50%);
+      background-size: 4px 4px;
+    }
+    .scanlines-bg {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(10, 7, 16, 0.3) 2px,
+        rgba(10, 7, 16, 0.3) 4px
+      );
+    }
+  </style>
+</head>
+<body class="bg-outline min-h-[884px] flex items-start justify-center p-0 m-0" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <!-- Reusable ornate marquee frame with light bulbs (80x112) -->
+  <svg width="0" height="0" class="absolute" aria-hidden="true">
+    <defs>
+      <g id="marquee-frame">
+        <!-- Outer gold & plum marquee border -->
+        <rect x="0" y="0" width="80" height="112" fill="#A8691F"></rect>
+        <rect x="1" y="1" width="78" height="110" fill="#F2B63C"></rect>
+        <rect x="5" y="5" width="70" height="102" fill="#2A1638"></rect>
+        <rect x="7" y="7" width="66" height="98" fill="#0A0710"></rect>
+        <!-- Ornate corner crowns -->
+        <rect x="0" y="0" width="9" height="9" fill="#0A0710"></rect>
+        <rect x="1" y="1" width="7" height="7" fill="#F2B63C"></rect>
+        <rect x="2" y="2" width="5" height="5" fill="#E5414F"></rect>
+        <rect x="3" y="3" width="3" height="3" fill="#FFF1CF"></rect>
+
+        <rect x="71" y="0" width="9" height="9" fill="#0A0710"></rect>
+        <rect x="72" y="1" width="7" height="7" fill="#F2B63C"></rect>
+        <rect x="73" y="2" width="5" height="5" fill="#E5414F"></rect>
+        <rect x="74" y="3" width="3" height="3" fill="#FFF1CF"></rect>
+
+        <rect x="0" y="103" width="9" height="9" fill="#0A0710"></rect>
+        <rect x="1" y="104" width="7" height="7" fill="#F2B63C"></rect>
+        <rect x="2" y="105" width="5" height="5" fill="#E5414F"></rect>
+        <rect x="3" y="106" width="3" height="3" fill="#FFF1CF"></rect>
+
+        <rect x="71" y="103" width="9" height="9" fill="#0A0710"></rect>
+        <rect x="72" y="104" width="7" height="7" fill="#F2B63C"></rect>
+        <rect x="73" y="105" width="5" height="5" fill="#E5414F"></rect>
+        <rect x="74" y="106" width="3" height="3" fill="#FFF1CF"></rect>
+
+        <!-- Marquee light bulbs along top & bottom -->
+        <rect x="12" y="2" width="2" height="2" fill="#FFF1CF"></rect>
+        <rect x="20" y="2" width="2" height="2" fill="#45D0B5"></rect>
+        <rect x="28" y="2" width="2" height="2" fill="#FFF1CF"></rect>
+        <rect x="36" y="2" width="2" height="2" fill="#F47B3A"></rect>
+        <rect x="44" y="2" width="2" height="2" fill="#FFF1CF"></rect>
+        <rect x="52" y="2" width="2" height="2" fill="#45D0B5"></rect>
+        <rect x="60" y="2" width="2" height="2" fill="#FFF1CF"></rect>
+        <rect x="66" y="2" width="2" height="2" fill="#F47B3A"></rect>
+
+        <rect x="12" y="108" width="2" height="2" fill="#FFF1CF"></rect>
+        <rect x="20" y="108" width="2" height="2" fill="#45D0B5"></rect>
+        <rect x="28" y="108" width="2" height="2" fill="#FFF1CF"></rect>
+        <rect x="36" y="108" width="2" height="2" fill="#F47B3A"></rect>
+        <rect x="44" y="108" width="2" height="2" fill="#FFF1CF"></rect>
+        <rect x="52" y="108" width="2" height="2" fill="#45D0B5"></rect>
+        <rect x="60" y="108" width="2" height="2" fill="#FFF1CF"></rect>
+        <rect x="66" y="108" width="2" height="2" fill="#F47B3A"></rect>
+
+        <!-- Marquee light bulbs along left & right -->
+        <rect x="2" y="14" width="2" height="2" fill="#FFF1CF"></rect>
+        <rect x="2" y="24" width="2" height="2" fill="#45D0B5"></rect>
+        <rect x="2" y="34" width="2" height="2" fill="#FFF1CF"></rect>
+        <rect x="2" y="44" width="2" height="2" fill="#F47B3A"></rect>
+        <rect x="2" y="54" width="2" height="2" fill="#FFF1CF"></rect>
+        <rect x="2" y="64" width="2" height="2" fill="#45D0B5"></rect>
+        <rect x="2" y="74" width="2" height="2" fill="#FFF1CF"></rect>
+        <rect x="2" y="84" width="2" height="2" fill="#F47B3A"></rect>
+        <rect x="2" y="94" width="2" height="2" fill="#FFF1CF"></rect>
+
+        <rect x="76" y="14" width="2" height="2" fill="#FFF1CF"></rect>
+        <rect x="76" y="24" width="2" height="2" fill="#45D0B5"></rect>
+        <rect x="76" y="34" width="2" height="2" fill="#FFF1CF"></rect>
+        <rect x="76" y="44" width="2" height="2" fill="#F47B3A"></rect>
+        <rect x="76" y="54" width="2" height="2" fill="#FFF1CF"></rect>
+        <rect x="76" y="64" width="2" height="2" fill="#45D0B5"></rect>
+        <rect x="76" y="74" width="2" height="2" fill="#FFF1CF"></rect>
+        <rect x="76" y="84" width="2" height="2" fill="#F47B3A"></rect>
+        <rect x="76" y="94" width="2" height="2" fill="#FFF1CF"></rect>
+      </g>
+    </defs>
+  </svg>
+
+  <main class="sheet-stage relative dither-tin-table border-2 border-outline p-px-4 flex flex-col gap-px-6">
+    <div aria-hidden="true" class="absolute inset-0 scanlines-bg z-0 pointer-events-none"></div>
+
+    <!-- 3 Full-size Legendary Joker Cards (240x336px) -->
+    <section class="relative z-10 flex flex-col items-center gap-px-6">
+
+      <!-- 1. Repartidor Estelar -->
+      <article class="flex flex-col items-center text-center gap-px-2">
+        <div class="w-[240px] h-[336px] border-2 border-outline pixel-shadow bg-night">
+          <svg width="240" height="336" viewBox="0 0 80 112" shape-rendering="crispEdges" class="block" aria-label="Repartidor Estelar">
+            <use href="#marquee-frame"></use>
+            <!-- Deep cosmic night background -->
+            <rect x="8" y="8" width="64" height="96" fill="#140F1F"></rect>
+            <!-- Distant stars & nebula pixels -->
+            <rect x="12" y="14" width="2" height="2" fill="#FFF1CF"></rect>
+            <rect x="64" y="16" width="2" height="2" fill="#45D0B5"></rect>
+            <rect x="16" y="34" width="1" height="1" fill="#A997C0"></rect>
+            <rect x="62" y="42" width="1" height="1" fill="#F2B63C"></rect>
+            <rect x="14" y="86" width="2" height="2" fill="#3E8FE0"></rect>
+            <rect x="63" y="88" width="2" height="2" fill="#FFF1CF"></rect>
+            <!-- Orbiting ring -->
+            <rect x="14" y="60" width="52" height="1" fill="#3E8FE0"></rect>
+            <rect x="11" y="56" width="4" height="4" fill="#3E8FE0"></rect>
+            <rect x="65" y="61" width="4" height="4" fill="#3E8FE0"></rect>
+
+            <!-- Elegant Dealer Coat & Bowtie (3 tones: plum, plum-high, lilac-gray) -->
+            <rect x="24" y="66" width="32" height="38" fill="#2A1638"></rect>
+            <rect x="27" y="68" width="26" height="36" fill="#45235A"></rect>
+            <!-- Lapels & crisp shirt -->
+            <rect x="35" y="68" width="10" height="22" fill="#FFF1CF"></rect>
+            <rect x="36" y="69" width="8" height="4" fill="#E5414F"></rect>
+            <rect x="39" y="70" width="2" height="2" fill="#F2B63C"></rect>
+            <!-- Gold buttons -->
+            <rect x="39" y="77" width="2" height="2" fill="#F2B63C"></rect>
+            <rect x="39" y="83" width="2" height="2" fill="#F2B63C"></rect>
+            <!-- Dealer face (3 tones: paper, cream, gold-dark) -->
+            <rect x="31" y="48" width="18" height="18" fill="#E9CFA0"></rect>
+            <rect x="33" y="50" width="14" height="14" fill="#FFF1CF"></rect>
+            <!-- Eyes & mustache -->
+            <rect x="35" y="55" width="3" height="2" fill="#0A0710"></rect>
+            <rect x="42" y="55" width="3" height="2" fill="#0A0710"></rect>
+            <rect x="35" y="60" width="10" height="2" fill="#2A1638"></rect>
+
+            <!-- Night-Sky Top Hat (brim + tall starry crown) -->
+            <rect x="22" y="44" width="36" height="4" fill="#0A0710"></rect>
+            <rect x="23" y="45" width="34" height="2" fill="#3E8FE0"></rect>
+            <rect x="27" y="16" width="26" height="29" fill="#0A0710"></rect>
+            <rect x="28" y="17" width="24" height="27" fill="#140F1F"></rect>
+            <!-- Hat band -->
+            <rect x="28" y="40" width="24" height="3" fill="#F2B63C"></rect>
+            <!-- Stars & crescent moon inside hat -->
+            <rect x="32" y="22" width="3" height="6" fill="#F2B63C"></rect>
+            <rect x="34" y="21" width="3" height="2" fill="#F2B63C"></rect>
+            <rect x="34" y="27" width="3" height="2" fill="#F2B63C"></rect>
+            <rect x="44" y="24" width="1" height="5" fill="#FFF1CF"></rect>
+            <rect x="42" y="26" width="5" height="1" fill="#FFF1CF"></rect>
+            <rect x="38" y="33" width="2" height="2" fill="#45D0B5"></rect>
+            <rect x="46" y="34" width="2" height="2" fill="#FFF1CF"></rect>
+
+            <!-- Orbiting Playing Cards like planets -->
+            <!-- Card 1 (top-left) -->
+            <rect x="11" y="26" width="10" height="14" fill="#0A0710"></rect>
+            <rect x="12" y="27" width="8" height="12" fill="#FFF1CF"></rect>
+            <rect x="15" y="31" width="2" height="4" fill="#E5414F"></rect>
+            <rect x="14" y="32" width="4" height="2" fill="#E5414F"></rect>
+            <!-- Card 2 (right) -->
+            <rect x="59" y="28" width="10" height="14" fill="#0A0710"></rect>
+            <rect x="60" y="29" width="8" height="12" fill="#FFF1CF"></rect>
+            <rect x="63" y="33" width="2" height="4" fill="#0A0710"></rect>
+            <rect x="62" y="34" width="4" height="2" fill="#0A0710"></rect>
+            <!-- Card 3 (bottom-left) -->
+            <rect x="12" y="70" width="10" height="14" fill="#0A0710"></rect>
+            <rect x="13" y="71" width="8" height="12" fill="#FFF1CF"></rect>
+            <rect x="16" y="75" width="2" height="4" fill="#1F7A78"></rect>
+            <!-- Card 4 (bottom-right) -->
+            <rect x="58" y="70" width="10" height="14" fill="#0A0710"></rect>
+            <rect x="59" y="71" width="8" height="12" fill="#FFF1CF"></rect>
+            <rect x="62" y="75" width="2" height="4" fill="#E5414F"></rect>
+          </svg>
+        </div>
+        <div class="flex flex-col gap-0.5 px-2 max-w-[300px]">
+          <h2 class="font-title text-headline-md text-cream leading-tight">Repartidor Estelar</h2>
+          <p class="font-body text-body-md text-paper leading-tight">+1 mano, +1 descarte y +1 carta en la mano en cada ciega.</p>
+        </div>
+      </article>
+
+      <!-- 2. Edad de Oro -->
+      <article class="flex flex-col items-center text-center gap-px-2">
+        <div class="w-[240px] h-[336px] border-2 border-outline pixel-shadow bg-night">
+          <svg width="240" height="336" viewBox="0 0 80 112" shape-rendering="crispEdges" class="block" aria-label="Edad de Oro">
+            <use href="#marquee-frame"></use>
+            <!-- Warm twilight sky -->
+            <rect x="8" y="8" width="64" height="96" fill="#2A1638"></rect>
+            <!-- Radiant Sun at top -->
+            <rect x="39" y="10" width="2" height="4" fill="#FFF1CF"></rect>
+            <rect x="33" y="15" width="14" height="12" fill="#F2B63C"></rect>
+            <rect x="35" y="17" width="10" height="8" fill="#FFF1CF"></rect>
+            <!-- Sun rays -->
+            <rect x="27" y="19" width="4" height="2" fill="#F2B63C"></rect>
+            <rect x="49" y="19" width="4" height="2" fill="#F2B63C"></rect>
+            <rect x="29" y="13" width="3" height="3" fill="#F47B3A"></rect>
+            <rect x="48" y="13" width="3" height="3" fill="#F47B3A"></rect>
+
+            <!-- Marigolds flanking the sun (orange, gold, green leaves) -->
+            <rect x="18" y="24" width="6" height="6" fill="#F47B3A"></rect>
+            <rect x="20" y="26" width="2" height="2" fill="#F2B63C"></rect>
+            <rect x="16" y="29" width="4" height="3" fill="#5DBB4B"></rect>
+            <rect x="56" y="24" width="6" height="6" fill="#F47B3A"></rect>
+            <rect x="58" y="26" width="2" height="2" fill="#F2B63C"></rect>
+            <rect x="60" y="29" width="4" height="3" fill="#5DBB4B"></rect>
+
+            <!-- Golden Carousel Canopy -->
+            <rect x="16" y="34" width="48" height="4" fill="#A8691F"></rect>
+            <rect x="18" y="30" width="44" height="4" fill="#F2B63C"></rect>
+            <rect x="22" y="27" width="36" height="3" fill="#FFF1CF"></rect>
+            <!-- Scalloped canopy trim -->
+            <rect x="16" y="38" width="6" height="4" fill="#E5414F"></rect>
+            <rect x="22" y="38" width="6" height="4" fill="#FFF1CF"></rect>
+            <rect x="28" y="38" width="6" height="4" fill="#E5414F"></rect>
+            <rect x="34" y="38" width="6" height="4" fill="#FFF1CF"></rect>
+            <rect x="40" y="38" width="6" height="4" fill="#E5414F"></rect>
+            <rect x="46" y="38" width="6" height="4" fill="#FFF1CF"></rect>
+            <rect x="52" y="38" width="6" height="4" fill="#E5414F"></rect>
+            <rect x="58" y="38" width="6" height="4" fill="#FFF1CF"></rect>
+
+            <!-- Carousel Poles -->
+            <rect x="22" y="42" width="3" height="44" fill="#F2B63C"></rect>
+            <rect x="38" y="42" width="4" height="44" fill="#A8691F"></rect>
+            <rect x="39" y="42" width="2" height="44" fill="#F2B63C"></rect>
+            <rect x="55" y="42" width="3" height="44" fill="#F2B63C"></rect>
+
+            <!-- Carousel Tin Horse (center-left) -->
+            <rect x="25" y="56" width="16" height="10" fill="#FFF1CF"></rect>
+            <rect x="26" y="58" width="14" height="6" fill="#E9CFA0"></rect>
+            <!-- Saddle -->
+            <rect x="30" y="55" width="6" height="4" fill="#E5414F"></rect>
+            <!-- Horse neck & head -->
+            <rect x="22" y="48" width="6" height="10" fill="#FFF1CF"></rect>
+            <rect x="18" y="48" width="6" height="5" fill="#FFF1CF"></rect>
+            <rect x="20" y="49" width="2" height="2" fill="#0A0710"></rect>
+            <!-- Mane -->
+            <rect x="27" y="48" width="2" height="8" fill="#F2B63C"></rect>
+            <!-- Legs -->
+            <rect x="26" y="66" width="2" height="8" fill="#FFF1CF"></rect>
+            <rect x="38" y="66" width="2" height="8" fill="#FFF1CF"></rect>
+
+            <!-- Second Tin Horse (right) -->
+            <rect x="44" y="60" width="14" height="8" fill="#F2B63C"></rect>
+            <rect x="52" y="52" width="5" height="8" fill="#F2B63C"></rect>
+            <rect x="55" y="52" width="4" height="4" fill="#F2B63C"></rect>
+            <rect x="48" y="59" width="4" height="3" fill="#45D0B5"></rect>
+            <rect x="45" y="68" width="2" height="6" fill="#A8691F"></rect>
+            <rect x="55" y="68" width="2" height="6" fill="#A8691F"></rect>
+
+            <!-- Golden Carousel Platform -->
+            <rect x="14" y="86" width="52" height="6" fill="#F2B63C"></rect>
+            <rect x="16" y="87" width="48" height="2" fill="#FFF1CF"></rect>
+            <rect x="12" y="92" width="56" height="6" fill="#A8691F"></rect>
+            <!-- Bottom marigolds -->
+            <rect x="16" y="96" width="6" height="6" fill="#F47B3A"></rect>
+            <rect x="18" y="98" width="2" height="2" fill="#F2B63C"></rect>
+            <rect x="58" y="96" width="6" height="6" fill="#F47B3A"></rect>
+            <rect x="60" y="98" width="2" height="2" fill="#F2B63C"></rect>
+          </svg>
+        </div>
+        <div class="flex flex-col gap-0.5 px-2 max-w-[300px]">
+          <h2 class="font-title text-headline-md text-cream leading-tight">Edad de Oro</h2>
+          <p class="font-body text-body-md text-paper leading-tight">Multiplica el mult por 1 + 0,2 por cada nivel en el que vas.</p>
+        </div>
+      </article>
+
+      <!-- 3. Última Función -->
+      <article class="flex flex-col items-center text-center gap-px-2">
+        <div class="w-[240px] h-[336px] border-2 border-outline pixel-shadow bg-night">
+          <svg width="240" height="336" viewBox="0 0 80 112" shape-rendering="crispEdges" class="block" aria-label="Última Función">
+            <use href="#marquee-frame"></use>
+            <!-- Dark theater interior -->
+            <rect x="8" y="8" width="64" height="96" fill="#140F1F"></rect>
+            <!-- Single spotlight cone (cream & gold) -->
+            <rect x="36" y="14" width="8" height="6" fill="#FFF1CF"></rect>
+            <rect x="34" y="20" width="12" height="12" fill="#F2B63C" opacity="0.25"></rect>
+            <rect x="30" y="32" width="20" height="18" fill="#F2B63C" opacity="0.25"></rect>
+            <rect x="24" y="50" width="32" height="38" fill="#FFF1CF" opacity="0.2"></rect>
+            <!-- Spotlight pool on stage -->
+            <rect x="22" y="86" width="36" height="6" fill="#F2B63C"></rect>
+            <rect x="26" y="87" width="28" height="4" fill="#FFF1CF"></rect>
+            <!-- Wooden stage floor -->
+            <rect x="8" y="92" width="64" height="12" fill="#A8691F"></rect>
+            <rect x="8" y="92" width="64" height="2" fill="#F2B63C"></rect>
+
+            <!-- Tin Puppet taking a bow in spotlight -->
+            <!-- Puppet strings -->
+            <rect x="33" y="14" width="1" height="38" fill="#A997C0"></rect>
+            <rect x="46" y="14" width="1" height="42" fill="#A997C0"></rect>
+            <!-- Bowed tin body (teal, turquoise, gold) -->
+            <rect x="34" y="56" width="14" height="16" fill="#1F7A78"></rect>
+            <rect x="36" y="58" width="10" height="12" fill="#45D0B5"></rect>
+            <!-- Bowed head & jester/puppet hat -->
+            <rect x="26" y="54" width="10" height="10" fill="#FFF1CF"></rect>
+            <rect x="28" y="57" width="2" height="2" fill="#0A0710"></rect>
+            <rect x="25" y="48" width="10" height="6" fill="#E5414F"></rect>
+            <rect x="23" y="46" width="4" height="4" fill="#F2B63C"></rect>
+            <!-- Sweeping arm bowing -->
+            <rect x="28" y="66" width="8" height="3" fill="#45D0B5"></rect>
+            <rect x="25" y="68" width="4" height="3" fill="#FFF1CF"></rect>
+            <!-- Legs -->
+            <rect x="38" y="72" width="3" height="15" fill="#0F3B41"></rect>
+            <rect x="43" y="72" width="3" height="15" fill="#0F3B41"></rect>
+            <rect x="36" y="85" width="5" height="3" fill="#F2B63C"></rect>
+            <rect x="42" y="85" width="5" height="3" fill="#F2B63C"></rect>
+
+            <!-- Closing red stage curtains on both sides -->
+            <rect x="8" y="8" width="18" height="84" fill="#E5414F"></rect>
+            <rect x="12" y="8" width="4" height="84" fill="#45235A"></rect>
+            <rect x="20" y="8" width="3" height="84" fill="#F47B3A"></rect>
+            <rect x="26" y="8" width="2" height="84" fill="#0A0710"></rect>
+
+            <rect x="54" y="8" width="18" height="84" fill="#E5414F"></rect>
+            <rect x="64" y="8" width="4" height="84" fill="#45235A"></rect>
+            <rect x="57" y="8" width="3" height="84" fill="#F47B3A"></rect>
+            <rect x="52" y="8" width="2" height="84" fill="#0A0710"></rect>
+
+            <!-- Top red valance -->
+            <rect x="8" y="8" width="64" height="8" fill="#E5414F"></rect>
+            <rect x="8" y="16" width="64" height="2" fill="#F2B63C"></rect>
+          </svg>
+        </div>
+        <div class="flex flex-col gap-0.5 px-2 max-w-[300px]">
+          <h2 class="font-title text-headline-md text-cream leading-tight">Última Función</h2>
+          <p class="font-body text-body-md text-paper leading-tight">Una mano menos en cada ciega, pero ×4 mult en la última mano de la ronda.</p>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- Row of 4 rarity frames -->
+    <section class="relative z-10 grid grid-cols-4 gap-1 pt-2">
+      <!-- Común -->
+      <div class="flex flex-col items-center gap-px-1 min-w-0">
+        <div class="w-[72px] h-[96px] border-2 border-outline pixel-shadow bg-cream p-1">
+          <div class="w-full h-full border-2 border-teal bg-night flex items-center justify-center">
+            <div class="w-3 h-3 bg-cream border border-outline"></div>
+          </div>
+        </div>
+        <span class="font-title text-[15px] leading-tight text-cream">Común</span>
+      </div>
+
+      <!-- Poco común -->
+      <div class="flex flex-col items-center gap-px-1 min-w-0">
+        <div class="w-[72px] h-[96px] border-2 border-outline pixel-shadow bg-green p-1">
+          <div class="w-full h-full border-2 border-cream bg-teal-deep flex items-center justify-center">
+            <div class="w-3 h-3 bg-green border border-outline"></div>
+          </div>
+        </div>
+        <span class="font-title text-[15px] leading-tight text-cream">Poco común</span>
+      </div>
+
+      <!-- Raro -->
+      <div class="flex flex-col items-center gap-px-1 min-w-0">
+        <div class="w-[72px] h-[96px] border-2 border-outline pixel-shadow bg-red p-1">
+          <div class="w-full h-full border-2 border-gold bg-plum flex items-center justify-center">
+            <div class="w-3 h-3 bg-red border border-outline"></div>
+          </div>
+        </div>
+        <span class="font-title text-[15px] leading-tight text-cream">Raro</span>
+      </div>
+
+      <!-- Legendario -->
+      <div class="flex flex-col items-center gap-px-1 min-w-0">
+        <div class="w-[72px] h-[96px] border-2 border-outline pixel-shadow bg-gold p-1 relative">
+          <div class="w-full h-full border-2 border-red bg-night flex items-center justify-center">
+            <div class="w-3 h-3 bg-gold border border-outline"></div>
+          </div>
+          <span class="absolute top-0 left-0 w-1 h-1 bg-cream"></span>
+          <span class="absolute top-0 right-0 w-1 h-1 bg-cream"></span>
+          <span class="absolute bottom-0 left-0 w-1 h-1 bg-cream"></span>
+          <span class="absolute bottom-0 right-0 w-1 h-1 bg-cream"></span>
+        </div>
+        <span class="font-title text-[15px] leading-tight text-cream">Legendario</span>
+      </div>
+    </section>
+
+  </main>
+
+
+
+</body></html>

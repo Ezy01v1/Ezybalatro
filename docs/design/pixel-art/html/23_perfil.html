@@ -1,0 +1,210 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>23 Perfil</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'outline': '#0A0710',
+        'night': '#140F1F',
+        'plum': '#2A1638',
+        'plum-high': '#45235A',
+        'teal-deep': '#0F3B41',
+        'teal': '#1F7A78',
+        'turquoise': '#45D0B5',
+        'gold': '#F2B63C',
+        'gold-dark': '#A8691F',
+        'cream': '#FFF1CF',
+        'paper': '#E9CFA0',
+        'red': '#E5414F',
+        'orange': '#F47B3A',
+        'blue': '#3E8FE0',
+        'green': '#5DBB4B',
+        'lilac-gray': '#A997C0',
+      },
+      borderRadius: {
+        'none': '0px',
+        'DEFAULT': '0px',
+      },
+      spacing: {
+        'px-1': '4px',
+        'px-2': '8px',
+        'px-3': '12px',
+        'px-4': '16px',
+        'px-6': '24px',
+      },
+      fontFamily: {
+        'display': ['"Jersey 15"', 'sans-serif'],
+        'headline': ['"Jersey 15"', 'sans-serif'],
+        'title': ['"Jersey 15"', 'sans-serif'],
+        'stat': ['"Jersey 15"', 'sans-serif'],
+        'body': ['"VT323"', 'sans-serif'],
+        'label': ['"VT323"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '42px', letterSpacing: '0px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-sm': ['20px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'stat-lg': ['32px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['20px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['18px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['16px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['15px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'press': '80ms',
+      },
+      transitionDelay: {
+        'press': '0ms',
+      },
+      transitionTimingFunction: {
+        'press': 'steps(2, end)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Jersey+15&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=VT323&amp;display=swap" rel="stylesheet">
+  <style>
+    * { border-radius: 0 !important; box-sizing: border-box; }
+    .game-stage { width: 360px; min-height: 800px; }
+    .pixel-shadow { box-shadow: 4px 4px 0 #0A0710; }
+    .pixel-shadow-sm { box-shadow: 2px 2px 0 #0A0710; }
+    .dither-tin-table {
+      background-color: #0F3B41;
+      background-image: repeating-conic-gradient(#140F1F 0 25%, #0F3B41 0 50%);
+      background-size: 4px 4px;
+    }
+    .scanlines-bg {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(10, 7, 16, 0.3) 2px,
+        rgba(10, 7, 16, 0.3) 4px
+      );
+    }
+    .tin-frame {
+      background-color: #1F7A78;
+      box-shadow: inset 0 0 0 2px #45D0B5, 4px 4px 0 #0A0710;
+    }
+    .loteria-tile {
+      background-color: #E9CFA0;
+      box-shadow: inset 0 0 0 2px #A8691F, 4px 4px 0 #0A0710;
+    }
+  </style>
+</head>
+<body class="bg-outline min-h-[884px] flex items-center justify-center p-0 m-0" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <main class="game-stage relative dither-tin-table border-2 border-outline overflow-hidden flex flex-col justify-between p-px-3 gap-px-2">
+    <div aria-hidden="true" class="absolute inset-0 scanlines-bg z-0 pointer-events-none"></div>
+
+    <!-- HEADER -->
+    <header class="relative z-10 tin-frame border-2 border-outline p-px-2 flex items-center justify-center">
+      <span aria-hidden="true" class="absolute top-1 left-1 w-1 h-1 bg-cream"></span>
+      <span aria-hidden="true" class="absolute top-1 right-1 w-1 h-1 bg-cream"></span>
+      <span aria-hidden="true" class="absolute bottom-1 left-1 w-1 h-1 bg-cream"></span>
+      <span aria-hidden="true" class="absolute bottom-1 right-1 w-1 h-1 bg-cream"></span>
+      <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-cream leading-none">Perfil</h1>
+    </header>
+
+    <!-- AVATAR + APODO -->
+    <section class="relative z-10 bg-night border-2 border-outline pixel-shadow p-px-3 flex flex-col gap-px-2">
+      <div class="flex items-center gap-px-3">
+        <!-- Framed Tin-Toy Hummingbird Avatar -->
+        <div class="relative w-20 h-20 shrink-0 bg-plum border-2 border-outline flex items-center justify-center" style="box-shadow: inset 0 0 0 2px #F2B63C, 2px 2px 0 #0A0710;">
+          <span aria-hidden="true" class="absolute top-1 left-1 w-1 h-1 bg-cream"></span>
+          <span aria-hidden="true" class="absolute top-1 right-1 w-1 h-1 bg-cream"></span>
+          <span aria-hidden="true" class="absolute bottom-1 left-1 w-1 h-1 bg-cream"></span>
+          <span aria-hidden="true" class="absolute bottom-1 right-1 w-1 h-1 bg-cream"></span>
+          <svg class="w-16 h-16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+            <!-- Wing -->
+            <rect x="3" y="3" width="4" height="2" fill="#45D0B5"></rect>
+            <rect x="2" y="5" width="4" height="2" fill="#1F7A78"></rect>
+            <!-- Body -->
+            <rect x="5" y="6" width="5" height="5" fill="#1F7A78"></rect>
+            <rect x="6" y="7" width="3" height="3" fill="#45D0B5"></rect>
+            <!-- Red Throat -->
+            <rect x="8" y="6" width="2" height="2" fill="#E5414F"></rect>
+            <!-- Head & Eye -->
+            <rect x="8" y="4" width="3" height="3" fill="#1F7A78"></rect>
+            <rect x="9" y="5" width="1" height="1" fill="#FFF1CF"></rect>
+            <!-- Beak -->
+            <rect x="11" y="5" width="4" height="1" fill="#F2B63C"></rect>
+            <!-- Tail -->
+            <rect x="2" y="10" width="3" height="2" fill="#0F3B41"></rect>
+            <rect x="1" y="11" width="2" height="2" fill="#45D0B5"></rect>
+            <!-- Wind-up Key -->
+            <rect x="4" y="8" width="1" height="2" fill="#F2B63C"></rect>
+            <rect x="3" y="8" width="1" height="1" fill="#A8691F"></rect>
+          </svg>
+        </div>
+
+        <div class="flex flex-col gap-px-1 flex-1 min-w-0">
+          <label for="apodo-input" data-design-text-token="title-sm" class="font-title text-title-sm text-cream leading-none">Apodo</label>
+          <input id="apodo-input" type="text" value="Colibri_7" readonly class="min-h-12 w-full bg-cream text-outline border-2 border-outline px-px-2 font-headline text-headline-md focus-visible:ring-2 focus-visible:ring-gold">
+        </div>
+      </div>
+
+      <p data-design-text-token="label-sm" class="font-label text-label-sm text-lilac-gray leading-tight">De 3 a 20 letras, números o guion bajo (_).</p>
+
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="min-h-12 w-full bg-gold text-outline border-2 border-outline pixel-shadow font-title text-title-sm flex items-center justify-center">
+        <span data-design-text-token="title-sm">Guardar apodo</span>
+      </button>
+    </section>
+
+    <!-- TIN PLATE: FICHAS -->
+    <section class="relative z-10 tin-frame border-2 border-outline p-px-3 flex flex-col gap-px-2">
+      <span aria-hidden="true" class="absolute top-1 left-1 w-1 h-1 bg-cream"></span>
+      <span aria-hidden="true" class="absolute top-1 right-1 w-1 h-1 bg-cream"></span>
+      <span aria-hidden="true" class="absolute bottom-1 left-1 w-1 h-1 bg-cream"></span>
+      <span aria-hidden="true" class="absolute bottom-1 right-1 w-1 h-1 bg-cream"></span>
+      <div class="flex items-center justify-between gap-px-2">
+        <div class="flex items-center gap-px-2">
+          <!-- Chip Stack Illustration -->
+          <svg class="w-10 h-10 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="2" y="11" width="6" height="3" fill="#E5414F"></rect>
+            <rect x="3" y="11" width="4" height="1" fill="#FFF1CF"></rect>
+            <rect x="2" y="8" width="6" height="3" fill="#F2B63C"></rect>
+            <rect x="3" y="8" width="4" height="1" fill="#FFF1CF"></rect>
+            <rect x="2" y="5" width="6" height="3" fill="#45D0B5"></rect>
+            <rect x="3" y="5" width="4" height="1" fill="#FFF1CF"></rect>
+            <rect x="8" y="10" width="6" height="4" fill="#A8691F"></rect>
+            <rect x="8" y="7" width="6" height="3" fill="#F2B63C"></rect>
+            <rect x="9" y="7" width="4" height="1" fill="#FFF1CF"></rect>
+          </svg>
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-cream">Fichas</span>
+        </div>
+        <span data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-gold bg-night border-2 border-outline px-px-2 py-px-1 tabular-nums leading-none">10.000</span>
+      </div>
+      <p data-design-text-token="body-sm" class="font-body text-body-sm text-cream leading-tight">Cada día (UTC), si tienes menos de 2.000 fichas, te las completamos hasta 2.000.</p>
+    </section>
+
+    <!-- PAPER CARD: CUENTA DE INVITADO -->
+    <section class="relative z-10 loteria-tile border-2 border-outline p-px-3 flex flex-col gap-px-1">
+      <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-outline leading-none">Cuenta de invitado</h2>
+      <p data-design-text-token="body-sm" class="font-body text-body-sm text-plum leading-tight">Tu cuenta vive en este teléfono. Si desinstalas la app o borras sus datos, la pierdes junto con tus fichas.</p>
+    </section>
+
+    <!-- BOTTOM ACTIONS -->
+    <footer class="relative z-10 flex flex-col gap-px-2">
+      <button type="button" class="min-h-12 w-full bg-night text-red border-2 border-red pixel-shadow font-title text-title-sm flex items-center justify-center">
+        <span data-design-text-token="title-sm">Borrar mi cuenta</span>
+      </button>
+      <button type="button" class="min-h-12 w-full bg-night text-cream border-2 border-cream pixel-shadow font-title text-title-sm flex items-center justify-center">
+        <span data-design-text-token="title-sm">Volver</span>
+      </button>
+    </footer>
+  </main>
+
+
+
+</body></html>

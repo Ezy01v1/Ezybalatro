@@ -1,0 +1,161 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>05 Ciega superada</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'outline': '#0A0710',
+        'night': '#140F1F',
+        'plum': '#2A1638',
+        'plum-high': '#45235A',
+        'teal-deep': '#0F3B41',
+        'teal': '#1F7A78',
+        'turquoise': '#45D0B5',
+        'gold': '#F2B63C',
+        'gold-dark': '#A8691F',
+        'cream': '#FFF1CF',
+        'paper': '#E9CFA0',
+        'red': '#E5414F',
+        'orange': '#F47B3A',
+        'blue': '#3E8FE0',
+        'green': '#5DBB4B',
+        'lilac-gray': '#A997C0',
+      },
+      borderRadius: {
+        'none': '0px',
+        'DEFAULT': '0px',
+      },
+      spacing: {
+        'px-1': '4px',
+        'px-2': '8px',
+        'px-3': '12px',
+        'px-4': '16px',
+        'px-6': '24px',
+      },
+      fontFamily: {
+        'display': ['"Jersey 15"', 'sans-serif'],
+        'headline': ['"Jersey 15"', 'sans-serif'],
+        'title': ['"Jersey 15"', 'sans-serif'],
+        'stat': ['"Jersey 15"', 'sans-serif'],
+        'body': ['"VT323"', 'sans-serif'],
+        'label': ['"VT323"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '42px', letterSpacing: '0px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-sm': ['20px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'stat-lg': ['32px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['20px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['18px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['16px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['15px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'press': '80ms',
+      },
+      transitionDelay: {
+        'press': '0ms',
+      },
+      transitionTimingFunction: {
+        'press': 'steps(2, end)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Jersey+15&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=VT323&amp;display=swap" rel="stylesheet">
+  <style>
+    * { border-radius: 0 !important; box-sizing: border-box; }
+    .game-stage { width: 360px; min-height: 800px; }
+    .pixel-shadow { box-shadow: 4px 4px 0 #0A0710; }
+    .dither-tin-table {
+      background-color: #0F3B41;
+      background-image: repeating-conic-gradient(#140F1F 0 25%, #0F3B41 0 50%);
+      background-size: 4px 4px;
+    }
+    .dither-scrim {
+      background-image: repeating-conic-gradient(#0A0710 0 25%, transparent 0 50%);
+      background-size: 4px 4px;
+    }
+    .scanlines-bg {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(10, 7, 16, 0.3) 2px,
+        rgba(10, 7, 16, 0.3) 4px
+      );
+    }
+    .loteria-sheet {
+      background-color: #FFF1CF;
+      box-shadow: inset 0 0 0 2px #A8691F, 4px 4px 0 #0A0710;
+    }
+  </style>
+</head>
+<body class="bg-outline min-h-[884px] flex items-center justify-center p-0 m-0" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <main class="game-stage relative dither-tin-table border-2 border-outline overflow-hidden flex flex-col justify-end p-px-3">
+    <!-- Dimmed Table Backdrop (purely visual, no text) -->
+    <div aria-hidden="true" class="absolute inset-0 z-0 pointer-events-none">
+      <div class="absolute top-3 left-3 right-3 h-12 bg-teal-deep border-2 border-outline opacity-60"></div>
+      <div class="absolute top-20 left-3 right-3 h-20 bg-paper border-2 border-outline opacity-35"></div>
+      <div class="absolute top-44 left-3 right-3 grid grid-cols-5 gap-1 opacity-40">
+        <div class="h-24 bg-paper border-2 border-outline"></div>
+        <div class="h-24 bg-paper border-2 border-outline"></div>
+        <div class="h-24 bg-teal-deep border-2 border-dashed border-paper"></div>
+        <div class="h-24 bg-teal-deep border-2 border-dashed border-paper"></div>
+        <div class="h-24 bg-teal-deep border-2 border-dashed border-paper"></div>
+      </div>
+      <div class="absolute inset-0 dither-scrim opacity-75"></div>
+      <div class="absolute inset-0 scanlines-bg"></div>
+    </div>
+
+    <!-- CREAM PAPER BOTTOM SHEET -->
+    <section class="relative z-10 loteria-sheet border-2 border-outline p-px-4 flex flex-col gap-px-3 mb-px-1">
+      <div class="w-12 h-1 bg-gold-dark mx-auto"></div>
+      <h1 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-outline text-center">Ciega superada</h1>
+
+      <div class="flex flex-col gap-px-2 border-t-2 border-outline pt-px-3">
+        <div class="flex items-baseline justify-between gap-px-2">
+          <span data-design-text-token="body-md" class="font-body text-body-md text-outline">Recompensa de la ciega</span>
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-outline">$3</span>
+        </div>
+        <div class="flex items-baseline justify-between gap-px-2">
+          <span data-design-text-token="body-md" class="font-body text-body-md text-outline">Manos sobrantes (2)</span>
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-outline">$2</span>
+        </div>
+        <div class="flex items-baseline justify-between gap-px-2">
+          <span data-design-text-token="body-md" class="font-body text-body-md text-outline">Interés por ahorro</span>
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-outline">$1</span>
+        </div>
+        <div class="flex items-baseline justify-between gap-px-2">
+          <span data-design-text-token="body-md" class="font-body text-body-md text-outline">Comodines</span>
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-outline">$3</span>
+        </div>
+      </div>
+
+      <!-- Divider + Big Total -->
+      <div class="border-t-2 border-outline pt-px-3 flex items-center justify-between">
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md text-outline">Total</span>
+        <span data-design-text-token="display-lg" class="font-display text-display-lg bg-night text-gold px-px-2 border-2 border-outline">$9</span>
+      </div>
+
+      <!-- Single Gold Button -->
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="min-h-12 w-full bg-gold text-outline border-2 border-outline pixel-shadow font-title text-title-sm flex items-center justify-center mt-px-2">
+        <span data-design-text-token="title-sm">Ir a la tienda</span>
+      </button>
+    </section>
+  </main>
+
+
+
+</body></html>

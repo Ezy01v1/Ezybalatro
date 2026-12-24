@@ -1,7 +1,8 @@
 import type { RunCard } from '@naipes/engine';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOutUp, useReducedMotion } from 'react-native-reanimated';
-import { colors, layout, radii, spacing } from '@/theme/tokens';
+import { layout, spacing } from '@/theme/tokens';
+import { Chip } from '@/ui/Panel';
 import { Text } from '@/ui/primitives';
 import { PlayingCard } from '@/components/shared/PlayingCard';
 
@@ -18,12 +19,11 @@ export function ScoringStage({
   labels: Readonly<Record<string, string>>;
 }) {
   const reduced = useReducedMotion();
-  const width = layout.card.width;
-  const gap = spacing.sm;
+  const { width, height, gap } = layout.stageCard;
   const total = cards.length * width + (cards.length - 1) * gap;
   return (
     <View
-      style={[styles.stage, { width: total, height: layout.card.height + layout.card.lift * 2 }]}
+      style={[styles.stage, { width: total, height: height + layout.card.lift + spacing.sm }]}
       testID="scoring-stage"
     >
       {cards.map((card, i) => (
@@ -31,7 +31,7 @@ export function ScoringStage({
           <PlayingCard
             card={card}
             width={width}
-            height={layout.card.height}
+            height={height}
             x={i * (width + gap)}
             dimmed={!scoringIds.includes(card.id)}
             pulseKey={pulses[card.id] ?? 0}
@@ -45,13 +45,15 @@ export function ScoringStage({
               style={[styles.label, { left: i * (width + gap) }]}
               pointerEvents="none"
             >
-              <Text
-                variant="caption"
-                tone={labels[card.id]!.includes('mult') ? 'mult' : 'chips'}
-                style={styles.labelText}
-              >
-                {labels[card.id]}
-              </Text>
+              <Chip style={styles.labelBox}>
+                <Text
+                  variant="caption"
+                  tone={labels[card.id]!.includes('mult') ? 'mult' : 'chips'}
+                  numberOfLines={1}
+                >
+                  {labels[card.id]}
+                </Text>
+              </Chip>
             </Animated.View>
           ) : null}
         </View>
@@ -62,17 +64,13 @@ export function ScoringStage({
 
 const styles = StyleSheet.create({
   stage: { alignSelf: 'center' },
+  // Wider than the card, so "+20 mult" fits in one line.
   label: {
     position: 'absolute',
-    top: 0,
-    width: layout.card.width,
+    top: -spacing.xs,
+    width: layout.stageCard.width + spacing.xl,
+    marginLeft: -spacing.md,
     alignItems: 'center',
   },
-  labelText: {
-    fontWeight: '700',
-    backgroundColor: colors.bg,
-    borderRadius: radii.sm,
-    paddingHorizontal: spacing.xs,
-    overflow: 'hidden',
-  },
+  labelBox: { paddingHorizontal: spacing.xs, paddingVertical: 0 },
 });

@@ -1,83 +1,115 @@
 /**
- * Design tokens — direction B "Gran Salón" (docs/design/fase2-roguelike-diseno.md, ADR 0007).
+ * Design tokens — «Hojalata y lotería», pixel art (docs/design/pixel-art/DESIGN.md, ADR 0007).
  * Components use these tokens, never raw hex values or magic numbers.
  */
-export const colors = {
-  bg: '#0E1714',
-  surface: '#16231F',
-  surfaceRaised: '#1F302A',
-  fg: '#F1EBDD',
-  muted: '#A9B3A9',
-  border: '#2E443C',
-  primary: '#C9A35A',
-  primaryPressed: '#B08A45',
-  primaryFg: '#1E1606',
-  secondary: '#1F302A',
-  secondaryPressed: '#28403A',
-  secondaryFg: '#F1EBDD',
-  chips: '#4FB3A1',
-  mult: '#E0606F',
-  money: '#E7C873',
-  success: '#6CC28E',
-  danger: '#E5675F',
-  focus: '#E7C873',
-  card: { face: '#F4EEE0', ink: '#18201D', edge: '#C9A35A', back: '#16231F', debuff: '#7A6F5A' },
-  suit: { s: '#18201D', h: '#C8233F', d: '#1A5E9A', c: '#276B43' },
-  overlay: 'rgba(5, 10, 8, 0.78)',
+
+/** The 16 colors of the design. Prefer the semantic `colors` below; art and panels use these. */
+export const palette = {
+  outline: '#0A0710',
+  night: '#140F1F',
+  plum: '#2A1638',
+  plumHigh: '#45235A',
+  tealDeep: '#0F3B41',
+  teal: '#1F7A78',
+  turquoise: '#45D0B5',
+  gold: '#F2B63C',
+  goldDark: '#A8691F',
+  cream: '#FFF1CF',
+  paper: '#E9CFA0',
+  red: '#E5414F',
+  orange: '#F47B3A',
+  blue: '#3E8FE0',
+  green: '#5DBB4B',
+  lilac: '#A997C0',
 } as const;
 
+/** Semantic colors, for text and boxes over `night`. On paper, `Text` picks readable ones itself. */
+export const colors = {
+  bg: palette.night,
+  surface: palette.night,
+  surfaceRaised: palette.plum,
+  fg: palette.cream,
+  muted: palette.lilac,
+  border: palette.plumHigh,
+  primary: palette.gold,
+  primaryPressed: palette.gold,
+  primaryFg: palette.outline,
+  secondary: palette.plumHigh,
+  secondaryPressed: palette.plum,
+  secondaryFg: palette.cream,
+  chips: palette.turquoise,
+  mult: palette.red,
+  money: palette.gold,
+  success: palette.green,
+  danger: palette.red,
+  focus: palette.turquoise,
+  card: {
+    face: palette.cream,
+    dimmed: palette.paper,
+    ink: palette.outline,
+    edge: palette.outline,
+    back: palette.night,
+    backEdge: palette.goldDark,
+  },
+  suit: { s: palette.outline, h: palette.red, d: palette.blue, c: palette.green },
+  overlay: 'rgba(10, 7, 16, 0.78)',
+} as const;
+
+/** Both families have a single weight: never set `fontWeight`, Android would smear the pixels. */
 export const fonts = {
-  display: 'BigShouldersDisplay_800ExtraBold',
-  displayBold: 'BigShouldersDisplay_700Bold',
-  ui: 'Barlow_400Regular',
-  uiMedium: 'Barlow_500Medium',
-  uiBold: 'Barlow_700Bold',
+  /** Titles, numbers, buttons, card ranks. */
+  display: 'Jersey15_400Regular',
+  /** Body text and labels. */
+  text: 'VT323_400Regular',
+  /** Symbols the other two lack (scripts/generate-icon-font.mjs). `Text` switches to it by itself. */
+  icons: 'NaipesIcons',
 } as const;
 
 /** Sizes in px at text scale 1.0. Text follows the system text size (allowFontScaling). */
 export const typography = {
-  display: { fontFamily: fonts.display, fontSize: 34, lineHeight: 38 },
-  title: { fontFamily: fonts.display, fontSize: 26, lineHeight: 30 },
-  subtitle: { fontFamily: fonts.uiMedium, fontSize: 18, lineHeight: 24 },
-  body: { fontFamily: fonts.ui, fontSize: 16, lineHeight: 22 },
-  bodyMedium: { fontFamily: fonts.uiMedium, fontSize: 16, lineHeight: 22 },
-  caption: { fontFamily: fonts.ui, fontSize: 13, lineHeight: 18 },
-  button: { fontFamily: fonts.uiBold, fontSize: 17, lineHeight: 22 },
-  scoreXL: {
-    fontFamily: fonts.uiBold,
-    fontSize: 32,
-    lineHeight: 38,
-    fontVariant: ['tabular-nums'],
-  },
-  numeric: {
-    fontFamily: fonts.uiBold,
-    fontSize: 20,
-    lineHeight: 24,
-    fontVariant: ['tabular-nums'],
-  },
-  cardIndex: { fontFamily: fonts.display, fontSize: 19, lineHeight: 20 },
+  display: { fontFamily: fonts.display, fontSize: 32, lineHeight: 34 },
+  title: { fontFamily: fonts.display, fontSize: 24, lineHeight: 26 },
+  subtitle: { fontFamily: fonts.display, fontSize: 20, lineHeight: 22 },
+  body: { fontFamily: fonts.text, fontSize: 20, lineHeight: 22 },
+  bodyMedium: { fontFamily: fonts.display, fontSize: 20, lineHeight: 22 },
+  caption: { fontFamily: fonts.text, fontSize: 16, lineHeight: 18 },
+  button: { fontFamily: fonts.display, fontSize: 20, lineHeight: 22 },
+  scoreXL: { fontFamily: fonts.display, fontSize: 32, lineHeight: 34 },
+  numeric: { fontFamily: fonts.display, fontSize: 24, lineHeight: 26 },
+  cardIndex: { fontFamily: fonts.display, fontSize: 20, lineHeight: 22 },
   /** Rank on a deck-viewer tile. */
-  tileIndex: { fontFamily: fonts.display, fontSize: 14, lineHeight: 15 },
-  /** Three-letter enhancement tag on a card. */
-  badge: { fontFamily: fonts.uiBold, fontSize: 11, lineHeight: 14 },
+  tileIndex: { fontFamily: fonts.display, fontSize: 15, lineHeight: 16 },
+  /** Three-letter tags (enhancement, edition, rarity). */
+  badge: { fontFamily: fonts.text, fontSize: 15, lineHeight: 16 },
 } as const;
 
 export const spacing = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
-export const radii = { sm: 6, md: 10, lg: 16, card: 6, pill: 999 } as const;
-export const elevation = { card: 2, raised: 6, sheet: 12 } as const;
+/** Pixel art has no round corners. */
+export const radii = { sm: 0, md: 0, lg: 0, card: 0, pill: 0 } as const;
+/** Outline of every box, in dp. */
+export const outlineWidth = 2;
+/** Hard shadows, no blur (`boxShadow`). `picked` and `ring` mark a selected card. */
+export const shadows = {
+  small: `2px 2px 0px ${palette.outline}`,
+  hard: `4px 4px 0px ${palette.outline}`,
+  picked: `0px -4px 0px ${palette.turquoise}, 4px 4px 0px ${palette.outline}`,
+  ring: `0px 0px 0px 2px ${palette.gold}, 4px 4px 0px ${palette.outline}`,
+} as const;
 
 /** Minimum touch target (AA requires 24; 44–48 recommended on touch). */
 export const touchTarget = 48;
 
 export const layout = {
   gutter: 16,
-  card: { width: 60, height: 84, maxWidth: 72, minVisible: 38, lift: 16 },
-  jokerSlot: { width: 58, height: 80 },
-  actionBarHeight: 56,
+  card: { width: 70, height: 98, maxWidth: 77, lift: 16, arc: 10 },
+  /** The played cards while they are counted: five of them fit in 328 px. */
+  stageCard: { width: 60, height: 88, gap: 6 },
+  jokerSlot: { width: 62, height: 96, gap: 4 },
+  actionBarHeight: 48,
   /** Consumable tickets: compact (blind tool row) and wide (shop). Height = touch target. */
-  consumableSlot: { minWidth: 56, height: 48, heightWide: 56 },
+  consumableSlot: { minWidth: 48, height: 48, heightWide: 56 },
   /** Tile of a card in the deck viewer. */
-  deckTile: { width: 36, height: 50, suitSize: 12 },
+  deckTile: { width: 36, height: 50, suitSize: 14 },
   /** Thumbnail of an option in the pack sheet. */
   packThumb: { width: 52, height: 72 },
   /** Two-line buy button of the compact offer rows. */
@@ -89,6 +121,8 @@ export const layout = {
 } as const;
 
 export const motion = {
+  /** A button going down. */
+  pressMs: 80,
   duration: { instant: 0, fast: 120, base: 220, slow: 300, scoreStep: 220, scoreStepMin: 90 },
   /** Cubic-bezier control points for Reanimated `Easing.bezier`. */
   easing: {
@@ -112,10 +146,10 @@ export const motion = {
   waitingHintAfterMs: 5000,
 } as const;
 
-/** Table mode colors, built from the existing palette (no new hues). */
+/** Table mode colors, from the same palette. */
 export const table = {
-  felt: colors.surface,
-  feltEdge: 'rgba(201,163,90,0.4)',
+  felt: palette.tealDeep,
+  feltEdge: palette.goldDark,
   seatEmpty: colors.border,
   timer: colors.chips,
   timerLow: colors.mult,

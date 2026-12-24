@@ -90,5 +90,5 @@ const styles = StyleSheet.create({
   voucher: { borderLeftWidth: 3, borderLeftColor: colors.primary },
   sold: { opacity: 0.7 },
   text: { flex: 1, gap: spacing.xxs },
-  line2: { fontWeight: '700' },
+  line2: {},
 });

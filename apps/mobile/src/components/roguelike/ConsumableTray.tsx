@@ -2,8 +2,9 @@ import type { RunState } from '@naipes/engine';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { Easing, FadeIn, ZoomIn, useReducedMotion } from 'react-native-reanimated';
 import { es, CONSUMABLE_TEXTS } from '@/i18n/es';
-import { colors, fonts, layout, motion, radii, spacing } from '@/theme/tokens';
+import { layout, motion, outlineWidth, palette, shadows, spacing } from '@/theme/tokens';
 import { Text } from '@/ui/primitives';
+import { SurfaceContext } from '@/ui/surface';
 
 export interface ConsumableTrayProps {
   run: RunState;
@@ -25,8 +26,8 @@ const textFor = (consumableId: string) =>
   };
 
 /**
- * The consumable inventory as fixed horizontal "tickets" (jade border), always showing every slot.
- * Jokers are tall brass cards in their own row; these are short and wide so they never get mixed up.
+ * The consumable inventory as fixed horizontal "tickets", always showing every slot.
+ * Jokers are tall cards in their own row; these are short and wide so they never get mixed up.
  */
 export function ConsumableTray({
   run,
@@ -100,49 +101,50 @@ export function ConsumableTray({
                 disabled && !active && styles.dimmed,
               ]}
             >
-              {wide ? (
-                <>
-                  <Text
-                    variant="bodyMedium"
-                    numberOfLines={2}
-                    maxFontSizeMultiplier={layout.fixedBoxFontScale}
-                  >
-                    {text.name}
-                  </Text>
-                  <Text
-                    variant="caption"
-                    tone="muted"
-                    numberOfLines={1}
-                    maxFontSizeMultiplier={layout.fixedBoxFontScale}
-                  >
-                    {text.kind}
-                  </Text>
-                </>
-              ) : (
-                <>
-                  <Text
-                    variant="caption"
-                    tone="muted"
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
-                    minimumFontScale={0.7}
-                    maxFontSizeMultiplier={layout.fixedBoxFontScale}
-                  >
-                    {text.kind}
-                  </Text>
-                  <Text
-                    variant="caption"
-                    tone="primary"
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
-                    minimumFontScale={0.7}
-                    maxFontSizeMultiplier={layout.fixedBoxFontScale}
-                    style={styles.short}
-                  >
-                    {text.short}
-                  </Text>
-                </>
-              )}
+              <SurfaceContext value="paper">
+                {wide ? (
+                  <>
+                    <Text
+                      variant="bodyMedium"
+                      numberOfLines={2}
+                      maxFontSizeMultiplier={layout.fixedBoxFontScale}
+                    >
+                      {text.name}
+                    </Text>
+                    <Text
+                      variant="caption"
+                      tone="muted"
+                      numberOfLines={1}
+                      maxFontSizeMultiplier={layout.fixedBoxFontScale}
+                    >
+                      {text.kind}
+                    </Text>
+                  </>
+                ) : (
+                  <>
+                    <Text
+                      variant="caption"
+                      tone="muted"
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.7}
+                      maxFontSizeMultiplier={layout.fixedBoxFontScale}
+                    >
+                      {text.kind}
+                    </Text>
+                    <Text
+                      variant="caption"
+                      tone="primary"
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.7}
+                      maxFontSizeMultiplier={layout.fixedBoxFontScale}
+                    >
+                      {text.short}
+                    </Text>
+                  </>
+                )}
+              </SurfaceContext>
             </Pressable>
           </Animated.View>
         );
@@ -152,7 +154,7 @@ export function ConsumableTray({
 }
 
 const styles = StyleSheet.create({
-  tray: { flexDirection: 'row', gap: spacing.sm },
+  tray: { flexDirection: 'row', gap: spacing.xs },
   // In the blind tool row the tray takes whatever width Ordenar and the deck counter leave.
   trayCompact: { flex: 1 },
   entering: { flex: 1, minWidth: layout.consumableSlot.minWidth },
@@ -160,23 +162,22 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: layout.consumableSlot.minWidth,
     justifyContent: 'center',
-    paddingHorizontal: spacing.sm,
-    borderRadius: radii.sm,
+    paddingHorizontal: spacing.xs,
+    borderWidth: outlineWidth,
   },
-  slotCompact: { height: layout.consumableSlot.height },
+  slotCompact: { height: layout.consumableSlot.height, alignItems: 'center' },
   slotWide: { height: layout.consumableSlot.heightWide },
-  slotFull: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.chips },
+  slotFull: {
+    backgroundColor: palette.cream,
+    borderColor: palette.outline,
+    boxShadow: shadows.small,
+  },
   slotEmpty: {
     alignItems: 'center',
-    borderWidth: 1,
     borderStyle: 'dashed',
-    borderColor: colors.border,
+    borderColor: palette.lilac,
+    backgroundColor: palette.night,
   },
-  slotActive: {
-    borderWidth: 2,
-    borderColor: colors.primary,
-    backgroundColor: colors.surfaceRaised,
-  },
+  slotActive: { borderColor: palette.gold },
   dimmed: { opacity: 0.45 },
-  short: { fontFamily: fonts.uiBold },
 });

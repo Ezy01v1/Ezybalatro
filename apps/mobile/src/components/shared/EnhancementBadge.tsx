@@ -1,13 +1,15 @@
 import { StyleSheet, View } from 'react-native';
 import { ENHANCEMENT_TEXTS } from '@/i18n/es';
-import { colors, radii, spacing, typography } from '@/theme/tokens';
+import { colors, outlineWidth, radii, spacing, typography } from '@/theme/tokens';
 import { Text } from '@/ui/primitives';
 
 export interface EnhancementBadgeProps {
   /** Engine enhancement id. Unknown ids paint nothing. */
   enhancement: string;
-  /** `card` sits in the bottom-left corner of a card; `tile` flows inside a deck-viewer tile. */
+  /** `card` sits under the corner index, the part a fan leaves visible; `tile` flows inside a deck-viewer tile. */
   size?: 'card' | 'tile';
+  /** On a card, leaves room for the cross of a debuffed one. */
+  lowered?: boolean;
   testID?: string;
 }
 
@@ -15,7 +17,12 @@ export interface EnhancementBadgeProps {
  * Three-letter tag. The shape says when it acts, so it reads without color:
  * filled = when the card scores, outlined = while the card stays in the hand.
  */
-export function EnhancementBadge({ enhancement, size = 'card', testID }: EnhancementBadgeProps) {
+export function EnhancementBadge({
+  enhancement,
+  size = 'card',
+  lowered,
+  testID,
+}: EnhancementBadgeProps) {
   const text = ENHANCEMENT_TEXTS[enhancement];
   if (!text) return null;
   const filled = text.timing === 'scored';
@@ -26,6 +33,7 @@ export function EnhancementBadge({ enhancement, size = 'card', testID }: Enhance
       style={[
         styles.badge,
         size === 'card' && styles.onCard,
+        lowered && styles.lowered,
         filled ? styles.filled : styles.outlined,
       ]}
     >
@@ -42,12 +50,17 @@ export function EnhancementBadge({ enhancement, size = 'card', testID }: Enhance
 const styles = StyleSheet.create({
   badge: {
     height: spacing.lg,
-    paddingHorizontal: spacing.xs,
+    paddingHorizontal: spacing.xxs,
     borderRadius: radii.sm,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  onCard: { position: 'absolute', left: spacing.xs, bottom: spacing.xs },
+  onCard: { position: 'absolute', left: spacing.xxs, top: 42 },
+  lowered: { top: 58 },
   filled: { backgroundColor: colors.primary },
-  outlined: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.card.ink },
+  outlined: {
+    backgroundColor: 'transparent',
+    borderWidth: outlineWidth,
+    borderColor: colors.card.ink,
+  },
 });

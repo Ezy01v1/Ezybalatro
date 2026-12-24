@@ -1,0 +1,257 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>18 Inicio con run</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'outline': '#0A0710',
+        'night': '#140F1F',
+        'plum': '#2A1638',
+        'plum-high': '#45235A',
+        'teal-deep': '#0F3B41',
+        'teal': '#1F7A78',
+        'turquoise': '#45D0B5',
+        'gold': '#F2B63C',
+        'gold-dark': '#A8691F',
+        'cream': '#FFF1CF',
+        'paper': '#E9CFA0',
+        'red': '#E5414F',
+        'orange': '#F47B3A',
+        'blue': '#3E8FE0',
+        'green': '#5DBB4B',
+        'lilac-gray': '#A997C0',
+      },
+      borderRadius: {
+        'none': '0px',
+        'DEFAULT': '0px',
+      },
+      spacing: {
+        'px-1': '4px',
+        'px-2': '8px',
+        'px-3': '12px',
+        'px-4': '16px',
+        'px-6': '24px',
+      },
+      fontFamily: {
+        'display': ['"Jersey 15"', 'sans-serif'],
+        'headline': ['"Jersey 15"', 'sans-serif'],
+        'title': ['"Jersey 15"', 'sans-serif'],
+        'stat': ['"Jersey 15"', 'sans-serif'],
+        'body': ['"VT323"', 'sans-serif'],
+        'label': ['"VT323"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '42px', letterSpacing: '0px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-sm': ['20px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'stat-lg': ['32px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['20px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['18px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['16px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['15px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'press': '80ms',
+      },
+      transitionDelay: {
+        'press': '0ms',
+      },
+      transitionTimingFunction: {
+        'press': 'steps(2, end)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Jersey+15&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=VT323&amp;display=swap" rel="stylesheet">
+  <style>
+    * { border-radius: 0 !important; box-sizing: border-box; }
+    .game-stage { width: 360px; min-height: 800px; }
+    .pixel-shadow { box-shadow: 4px 4px 0 #0A0710; }
+    .pixel-shadow-sm { box-shadow: 2px 2px 0 #0A0710; }
+    .dither-night-sky {
+      background-color: #140F1F;
+      background-image: repeating-conic-gradient(#2A1638 0 25%, #140F1F 0 50%);
+      background-size: 4px 4px;
+    }
+    .scanlines-bg {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(10, 7, 16, 0.3) 2px,
+        rgba(10, 7, 16, 0.3) 4px
+      );
+    }
+    .tin-frame {
+      background-color: #1F7A78;
+      box-shadow: inset 0 0 0 2px #45D0B5, 4px 4px 0 #0A0710;
+    }
+    .loteria-tile {
+      background-color: #FFF1CF;
+      box-shadow: inset 0 0 0 2px #A8691F, 4px 4px 0 #0A0710;
+    }
+  </style>
+</head>
+<body class="bg-outline min-h-[884px] flex items-center justify-center p-0 m-0" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <main class="game-stage relative dither-night-sky border-2 border-outline overflow-hidden flex flex-col justify-between p-px-3">
+    <!-- Pixel Night Fair Background -->
+    <div aria-hidden="true" class="absolute inset-0 z-0 pointer-events-none">
+      <div class="flex items-center justify-between px-px-4 pt-px-2">
+        <span class="w-2 h-2 bg-gold"></span>
+        <span class="w-2 h-2 bg-turquoise"></span>
+        <span class="w-2 h-2 bg-red"></span>
+        <span class="w-2 h-2 bg-gold"></span>
+        <span class="w-2 h-2 bg-turquoise"></span>
+        <span class="w-2 h-2 bg-red"></span>
+      </div>
+      <svg class="absolute top-6 left-1/2 -translate-x-1/2 w-72 h-72 opacity-95" viewBox="0 0 48 48" shape-rendering="crispEdges">
+        <!-- A-frame legs -->
+        <rect x="21" y="24" width="2" height="22" fill="#45235A"></rect>
+        <rect x="25" y="24" width="2" height="22" fill="#45235A"></rect>
+        <rect x="19" y="34" width="2" height="12" fill="#2A1638"></rect>
+        <rect x="27" y="34" width="2" height="12" fill="#2A1638"></rect>
+        <!-- Spokes -->
+        <rect x="23" y="6" width="2" height="36" fill="#1F7A78"></rect>
+        <rect x="6" y="23" width="36" height="2" fill="#1F7A78"></rect>
+        <rect x="12" y="12" width="24" height="2" fill="#0F3B41"></rect>
+        <rect x="12" y="34" width="24" height="2" fill="#0F3B41"></rect>
+        <!-- Rim -->
+        <rect x="15" y="5" width="18" height="2" fill="#45D0B5"></rect>
+        <rect x="15" y="41" width="18" height="2" fill="#45D0B5"></rect>
+        <rect x="5" y="15" width="2" height="18" fill="#45D0B5"></rect>
+        <rect x="41" y="15" width="2" height="18" fill="#45D0B5"></rect>
+        <rect x="9" y="9" width="6" height="2" fill="#45D0B5"></rect>
+        <rect x="33" y="9" width="6" height="2" fill="#45D0B5"></rect>
+        <rect x="9" y="37" width="6" height="2" fill="#45D0B5"></rect>
+        <rect x="33" y="37" width="6" height="2" fill="#45D0B5"></rect>
+        <rect x="7" y="11" width="2" height="4" fill="#45D0B5"></rect>
+        <rect x="39" y="11" width="2" height="4" fill="#45D0B5"></rect>
+        <rect x="7" y="33" width="2" height="4" fill="#45D0B5"></rect>
+        <rect x="39" y="33" width="2" height="4" fill="#45D0B5"></rect>
+        <!-- Center hub -->
+        <rect x="21" y="21" width="6" height="6" fill="#F2B63C"></rect>
+        <rect x="23" y="23" width="2" height="2" fill="#FFF1CF"></rect>
+        <!-- Colored cabins -->
+        <rect x="22" y="2" width="4" height="4" fill="#F2B63C"></rect>
+        <rect x="22" y="42" width="4" height="4" fill="#45D0B5"></rect>
+        <rect x="2" y="22" width="4" height="4" fill="#E5414F"></rect>
+        <rect x="42" y="22" width="4" height="4" fill="#F2B63C"></rect>
+        <rect x="8" y="7" width="4" height="4" fill="#3E8FE0"></rect>
+        <rect x="36" y="7" width="4" height="4" fill="#5DBB4B"></rect>
+        <rect x="8" y="37" width="4" height="4" fill="#F47B3A"></rect>
+        <rect x="36" y="37" width="4" height="4" fill="#E5414F"></rect>
+        <!-- Lit bulbs -->
+        <rect x="17" y="5" width="1" height="1" fill="#FFF1CF"></rect>
+        <rect x="30" y="5" width="1" height="1" fill="#FFF1CF"></rect>
+        <rect x="5" y="18" width="1" height="1" fill="#FFF1CF"></rect>
+        <rect x="42" y="18" width="1" height="1" fill="#FFF1CF"></rect>
+      </svg>
+      <div class="absolute inset-0 scanlines-bg"></div>
+    </div>
+
+    <!-- TOP BAR: CHIP COUNTER '10.000' + GEAR ICON -->
+    <div class="relative z-10 flex items-center justify-between pt-px-2">
+      <div class="min-h-12 bg-night border-2 border-outline pixel-shadow px-px-3 flex items-center gap-px-2">
+        <svg class="w-5 h-5 shrink-0" viewBox="0 0 10 10" shape-rendering="crispEdges">
+          <rect x="2" y="0" width="6" height="10" fill="#45D0B5"></rect>
+          <rect x="0" y="2" width="10" height="6" fill="#45D0B5"></rect>
+          <rect x="2" y="2" width="6" height="6" fill="#1F7A78"></rect>
+          <rect x="4" y="4" width="2" height="2" fill="#F2B63C"></rect>
+        </svg>
+        <span data-design-text-token="title-sm" class="font-title text-title-sm text-gold">10.000</span>
+      </div>
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Ajustes" class="w-12 h-12 bg-plum-high text-cream border-2 border-outline pixel-shadow flex items-center justify-center">
+        <svg class="w-7 h-7" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <!-- 8-tooth pixel gear -->
+          <rect x="7" y="1" width="2" height="2" fill="#FFF1CF"></rect>
+          <rect x="7" y="13" width="2" height="2" fill="#FFF1CF"></rect>
+          <rect x="1" y="7" width="2" height="2" fill="#FFF1CF"></rect>
+          <rect x="13" y="7" width="2" height="2" fill="#FFF1CF"></rect>
+          <rect x="3" y="3" width="2" height="2" fill="#FFF1CF"></rect>
+          <rect x="11" y="3" width="2" height="2" fill="#FFF1CF"></rect>
+          <rect x="3" y="11" width="2" height="2" fill="#FFF1CF"></rect>
+          <rect x="11" y="11" width="2" height="2" fill="#FFF1CF"></rect>
+          <rect x="4" y="4" width="8" height="8" fill="#FFF1CF"></rect>
+          <rect x="6" y="6" width="4" height="4" fill="#45235A"></rect>
+        </svg>
+      </button>
+    </div>
+
+    <!-- BIG SIGN 'NAIPES' -->
+    <header class="relative z-10 flex flex-col items-center justify-center py-px-1">
+      <div aria-hidden="true" class="relative flex items-center justify-center mb-[-20px]">
+        <div class="w-9 h-12 bg-cream border-2 border-outline -rotate-12 mr-px-4 flex items-center justify-center">
+          <svg class="w-4 h-4" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="3" y="0" width="1" height="1" fill="#0A0710"></rect><rect x="2" y="1" width="3" height="1" fill="#0A0710"></rect><rect x="1" y="2" width="5" height="2" fill="#0A0710"></rect><rect x="3" y="4" width="1" height="2" fill="#0A0710"></rect><rect x="2" y="6" width="3" height="1" fill="#0A0710"></rect></svg>
+        </div>
+        <div class="w-9 h-12 bg-cream border-2 border-outline rotate-12 flex items-center justify-center">
+          <svg class="w-4 h-4" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="1" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="4" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="0" y="2" width="7" height="2" fill="#E5414F"></rect><rect x="1" y="4" width="5" height="1" fill="#E5414F"></rect><rect x="2" y="5" width="3" height="1" fill="#E5414F"></rect><rect x="3" y="6" width="1" height="1" fill="#E5414F"></rect></svg>
+        </div>
+      </div>
+      <div class="relative tin-frame border-2 border-outline px-px-4 py-px-1 flex items-center">
+        <span aria-hidden="true" class="absolute -top-1 left-2 w-2 h-2 bg-gold border border-outline"></span>
+        <span aria-hidden="true" class="absolute -top-1 right-2 w-2 h-2 bg-gold border border-outline"></span>
+        <span aria-hidden="true" class="absolute -bottom-1 left-2 w-2 h-2 bg-gold border border-outline"></span>
+        <span aria-hidden="true" class="absolute -bottom-1 right-2 w-2 h-2 bg-gold border border-outline"></span>
+        <h1 data-design-text-token="display-lg" class="font-display text-display-lg text-cream tracking-widest">NAIPES</h1>
+      </div>
+    </header>
+
+    <!-- TWO MODE CARDS -->
+    <section class="relative z-10 flex flex-col gap-px-2 my-auto">
+      <!-- 1. TIN CARD: Roguelike (with Run en curso) -->
+      <article class="relative tin-frame border-2 border-outline p-px-3 flex flex-col gap-px-2">
+        <span aria-hidden="true" class="absolute top-1 left-1 w-1 h-1 bg-cream"></span>
+        <span aria-hidden="true" class="absolute top-1 right-1 w-1 h-1 bg-cream"></span>
+        <span aria-hidden="true" class="absolute bottom-1 left-1 w-1 h-1 bg-cream"></span>
+        <span aria-hidden="true" class="absolute bottom-1 right-1 w-1 h-1 bg-cream"></span>
+        <div class="flex items-center justify-between gap-px-2">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-cream">Roguelike</h2>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm bg-turquoise text-outline border border-outline px-px-2 py-0.5">Run en curso · Nivel 3</span>
+        </div>
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="min-h-12 w-full bg-gold text-outline border-2 border-outline pixel-shadow font-title text-title-sm flex items-center justify-center">
+          <span data-design-text-token="title-sm">Continuar run</span>
+        </button>
+        <div class="grid grid-cols-2 gap-px-2">
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="min-h-12 bg-plum-high text-cream border-2 border-outline pixel-shadow-sm font-title text-title-sm flex items-center justify-center">
+            <span data-design-text-token="title-sm">Nueva run</span>
+          </button>
+          <button type="button" class="min-h-12 bg-night text-cream border-2 border-cream pixel-shadow-sm font-title text-title-sm flex items-center justify-center px-px-1 text-center leading-tight">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Jugar con semilla</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- 2. PAPER CARD: Mesa -->
+      <article class="loteria-tile border-2 border-outline p-px-3 flex flex-col gap-px-2">
+        <div class="flex flex-col">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-outline">Mesa</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-plum">Hold&#39;em en vivo · fichas virtuales</p>
+        </div>
+        <button type="button" class="min-h-12 w-full bg-turquoise text-outline border-2 border-outline pixel-shadow-sm font-title text-title-sm flex items-center justify-center">
+          <span data-design-text-token="title-sm">Mesa rápida</span>
+        </button>
+      </article>
+    </section>
+
+    <!-- BOTTOM OUTLINED BUTTON: Progreso -->
+    <footer class="relative z-10 pb-px-1">
+      <button type="button" class="min-h-12 w-full bg-night text-cream border-2 border-cream pixel-shadow font-title text-title-sm flex items-center justify-center">
+        <span data-design-text-token="title-sm">Progreso</span>
+      </button>
+    </footer>
+  </main>
+
+
+
+</body></html>

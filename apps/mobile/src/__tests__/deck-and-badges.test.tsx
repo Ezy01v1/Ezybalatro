@@ -82,7 +82,7 @@ describe('enhancement badge on a card', () => {
     expect(badge).toHaveTextContent('Anc');
     expect(badge).toHaveStyle({
       backgroundColor: 'transparent',
-      borderWidth: 1,
+      borderWidth: 2,
       borderColor: colors.card.ink,
     });
     expect(screen.getByText('Anc')).toHaveStyle({ color: colors.card.ink });

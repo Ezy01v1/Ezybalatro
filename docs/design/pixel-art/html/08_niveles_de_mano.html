@@ -1,0 +1,237 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>08 Niveles de mano</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'outline': '#0A0710',
+        'night': '#140F1F',
+        'plum': '#2A1638',
+        'plum-high': '#45235A',
+        'teal-deep': '#0F3B41',
+        'teal': '#1F7A78',
+        'turquoise': '#45D0B5',
+        'gold': '#F2B63C',
+        'gold-dark': '#A8691F',
+        'cream': '#FFF1CF',
+        'paper': '#E9CFA0',
+        'red': '#E5414F',
+        'orange': '#F47B3A',
+        'blue': '#3E8FE0',
+        'green': '#5DBB4B',
+        'lilac-gray': '#A997C0',
+      },
+      borderRadius: {
+        'none': '0px',
+        'DEFAULT': '0px',
+      },
+      spacing: {
+        'px-1': '4px',
+        'px-2': '8px',
+        'px-3': '12px',
+        'px-4': '16px',
+        'px-6': '24px',
+      },
+      fontFamily: {
+        'display': ['"Jersey 15"', 'sans-serif'],
+        'headline': ['"Jersey 15"', 'sans-serif'],
+        'title': ['"Jersey 15"', 'sans-serif'],
+        'stat': ['"Jersey 15"', 'sans-serif'],
+        'body': ['"VT323"', 'sans-serif'],
+        'label': ['"VT323"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '42px', letterSpacing: '0px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-sm': ['20px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'stat-lg': ['32px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['20px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['18px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['16px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['15px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'press': '80ms',
+      },
+      transitionDelay: {
+        'press': '0ms',
+      },
+      transitionTimingFunction: {
+        'press': 'steps(2, end)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Jersey+15&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=VT323&amp;display=swap" rel="stylesheet">
+  <style>
+    * { border-radius: 0 !important; box-sizing: border-box; }
+    .game-stage { width: 360px; min-height: 800px; }
+    .pixel-shadow { box-shadow: 4px 4px 0 #0A0710; }
+    .pixel-shadow-sm { box-shadow: 2px 2px 0 #0A0710; }
+    .dither-tin-table {
+      background-color: #0F3B41;
+      background-image: repeating-conic-gradient(#140F1F 0 25%, #0F3B41 0 50%);
+      background-size: 4px 4px;
+    }
+    .dither-scrim {
+      background-image: repeating-conic-gradient(#0A0710 0 25%, transparent 0 50%);
+      background-size: 4px 4px;
+    }
+    .scanlines-bg {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(10, 7, 16, 0.3) 2px,
+        rgba(10, 7, 16, 0.3) 4px
+      );
+    }
+    .loteria-sheet {
+      background-color: #FFF1CF;
+      box-shadow: inset 0 0 0 2px #A8691F, 4px 4px 0 #0A0710;
+    }
+  </style>
+</head>
+<body class="bg-outline min-h-[884px] flex items-center justify-center p-0 m-0" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <main class="game-stage relative dither-tin-table border-2 border-outline overflow-hidden flex flex-col justify-between p-px-3">
+    <!-- Dimmed Table Backdrop -->
+    <div aria-hidden="true" class="absolute inset-0 z-0 pointer-events-none">
+      <div class="absolute top-3 left-3 right-3 h-12 bg-teal-deep border-2 border-outline opacity-60"></div>
+      <div class="absolute top-20 left-3 right-3 h-20 bg-paper border-2 border-outline opacity-35"></div>
+      <div class="absolute inset-0 dither-scrim opacity-75"></div>
+      <div class="absolute inset-0 scanlines-bg"></div>
+    </div>
+
+    <!-- TALL PAPER SHEET: 9 HAND LEVELS -->
+    <section class="relative z-10 loteria-sheet border-2 border-outline p-px-3 flex flex-col gap-px-2 my-auto">
+      <h1 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-outline text-center border-b-2 border-outline pb-px-1">Niveles de mano</h1>
+
+      <div class="flex flex-col gap-px-1">
+        <!-- 1. Escalera de color -->
+        <div class="flex items-center justify-between gap-px-1 bg-paper border-2 border-outline px-px-2 py-px-1">
+          <div class="flex items-center gap-px-1 min-w-0">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-outline truncate">Escalera de color</span>
+          </div>
+          <div class="flex items-center gap-px-1 shrink-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm bg-night text-lilac-gray px-px-1">nv 1</span>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm bg-turquoise text-outline border border-outline px-px-1 min-w-9 text-center">110</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">×</span>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm bg-red text-outline border border-outline px-px-1 min-w-[24px] text-center">8</span>
+          </div>
+        </div>
+
+        <!-- 2. Póker -->
+        <div class="flex items-center justify-between gap-px-1 bg-paper border-2 border-outline px-px-2 py-px-1">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-outline">Póker</span>
+          <div class="flex items-center gap-px-1 shrink-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm bg-night text-lilac-gray px-px-1">nv 1</span>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm bg-turquoise text-outline border border-outline px-px-1 min-w-9 text-center">70</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">×</span>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm bg-red text-outline border border-outline px-px-1 min-w-[24px] text-center">7</span>
+          </div>
+        </div>
+
+        <!-- 3. Full -->
+        <div class="flex items-center justify-between gap-px-1 bg-paper border-2 border-outline px-px-2 py-px-1">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-outline">Full</span>
+          <div class="flex items-center gap-px-1 shrink-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm bg-night text-lilac-gray px-px-1">nv 1</span>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm bg-turquoise text-outline border border-outline px-px-1 min-w-9 text-center">48</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">×</span>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm bg-red text-outline border border-outline px-px-1 min-w-[24px] text-center">4</span>
+          </div>
+        </div>
+
+        <!-- 4. Color (nv 2) -->
+        <div class="flex items-center justify-between gap-px-1 bg-cream border-2 border-outline px-px-2 py-px-1">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-outline">Color</span>
+          <div class="flex items-center gap-px-1 shrink-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm bg-teal text-cream px-px-1">nv 2</span>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm bg-turquoise text-outline border border-outline px-px-1 min-w-9 text-center">60</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">×</span>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm bg-red text-outline border border-outline px-px-1 min-w-[24px] text-center">6</span>
+          </div>
+        </div>
+
+        <!-- 5. Escalera -->
+        <div class="flex items-center justify-between gap-px-1 bg-paper border-2 border-outline px-px-2 py-px-1">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-outline">Escalera</span>
+          <div class="flex items-center gap-px-1 shrink-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm bg-night text-lilac-gray px-px-1">nv 1</span>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm bg-turquoise text-outline border border-outline px-px-1 min-w-9 text-center">36</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">×</span>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm bg-red text-outline border border-outline px-px-1 min-w-[24px] text-center">4</span>
+          </div>
+        </div>
+
+        <!-- 6. Trío -->
+        <div class="flex items-center justify-between gap-px-1 bg-paper border-2 border-outline px-px-2 py-px-1">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-outline">Trío</span>
+          <div class="flex items-center gap-px-1 shrink-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm bg-night text-lilac-gray px-px-1">nv 1</span>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm bg-turquoise text-outline border border-outline px-px-1 min-w-9 text-center">32</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">×</span>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm bg-red text-outline border border-outline px-px-1 min-w-[24px] text-center">3</span>
+          </div>
+        </div>
+
+        <!-- 7. Doble par -->
+        <div class="flex items-center justify-between gap-px-1 bg-paper border-2 border-outline px-px-2 py-px-1">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-outline">Doble par</span>
+          <div class="flex items-center gap-px-1 shrink-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm bg-night text-lilac-gray px-px-1">nv 1</span>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm bg-turquoise text-outline border border-outline px-px-1 min-w-9 text-center">24</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">×</span>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm bg-red text-outline border border-outline px-px-1 min-w-[24px] text-center">2</span>
+          </div>
+        </div>
+
+        <!-- 8. Par -->
+        <div class="flex items-center justify-between gap-px-1 bg-paper border-2 border-outline px-px-2 py-px-1">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-outline">Par</span>
+          <div class="flex items-center gap-px-1 shrink-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm bg-night text-lilac-gray px-px-1">nv 1</span>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm bg-turquoise text-outline border border-outline px-px-1 min-w-9 text-center">12</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">×</span>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm bg-red text-outline border border-outline px-px-1 min-w-[24px] text-center">2</span>
+          </div>
+        </div>
+
+        <!-- 9. Carta alta -->
+        <div class="flex items-center justify-between gap-px-1 bg-paper border-2 border-outline px-px-2 py-px-1">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-outline">Carta alta</span>
+          <div class="flex items-center gap-px-1 shrink-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm bg-night text-lilac-gray px-px-1">nv 1</span>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm bg-turquoise text-outline border border-outline px-px-1 min-w-9 text-center">5</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">×</span>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm bg-red text-outline border border-outline px-px-1 min-w-[24px] text-center">1</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Actions -->
+      <div class="flex flex-col gap-px-2 pt-px-2 border-t-2 border-outline">
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="min-h-12 w-full bg-gold text-outline border-2 border-outline pixel-shadow font-title text-title-sm flex items-center justify-center">
+          <span data-design-text-token="title-sm">Cerrar</span>
+        </button>
+        <button type="button" class="min-h-12 w-full bg-outline text-red border-2 border-red pixel-shadow font-title text-title-sm flex items-center justify-center">
+          <span data-design-text-token="title-sm">Abandonar run</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+
+
+</body></html>
