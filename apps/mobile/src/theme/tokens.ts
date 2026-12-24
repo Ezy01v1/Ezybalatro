@@ -108,12 +108,10 @@ export const layout = {
   actionBarHeight: 48,
   /** Consumable tickets: compact (blind tool row) and wide (shop). Height = touch target. */
   consumableSlot: { minWidth: 48, height: 48, heightWide: 56 },
-  /** Tile of a card in the deck viewer. */
-  deckTile: { width: 36, height: 50, suitSize: 14 },
-  /** Thumbnail of an option in the pack sheet. */
-  packThumb: { width: 52, height: 72 },
-  /** Two-line buy button of the compact offer rows. */
-  priceButton: { minWidth: 80 },
+  /** Tile of a card in the deck viewer: seven per row at 360 px. */
+  deckTile: { width: 38, height: 36 },
+  /** A card inside an open pack: three of them fit in 328 px. */
+  packCard: { width: 96, height: 134 },
   /** An option row of the pack sheet. */
   packRow: { minHeight: 80 },
   /** Cards and other fixed-size boxes cap text scaling so they do not overflow. */

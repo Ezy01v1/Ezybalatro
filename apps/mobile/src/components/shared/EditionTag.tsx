@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { EDITION_TEXTS } from '@/i18n/es';
+import { EDITION_TEXTS, es } from '@/i18n/es';
 import { colors, layout, outlineWidth, palette, radii, spacing, typography } from '@/theme/tokens';
 import { Text } from '@/ui/primitives';
 
@@ -32,6 +32,27 @@ export function EditionTag({ edition, testID }: { edition: string; testID?: stri
   );
 }
 
+/** "Edición Lámina: +50 fichas cada mano." */
+export const editionDetail = (edition: string) =>
+  es.editions.detail(
+    EDITION_TEXTS[edition]?.name ?? edition,
+    EDITION_TEXTS[edition]?.description ?? '',
+  );
+
+/** What an edition does, on its own dark strip (readable over paper). */
+export function EditionStrip({ edition, testID }: { edition: string; testID?: string }) {
+  return (
+    <Text
+      testID={testID}
+      variant="caption"
+      center
+      style={[styles.strip, { color: editionColor(edition) }]}
+    >
+      {editionDetail(edition)}
+    </Text>
+  );
+}
+
 const styles = StyleSheet.create({
   tag: {
     alignSelf: 'flex-start',
@@ -41,4 +62,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xs,
   },
   text: typography.badge,
+  strip: { backgroundColor: palette.night, padding: spacing.xs },
 });

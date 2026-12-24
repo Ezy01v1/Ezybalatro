@@ -86,8 +86,8 @@ export interface ButtonProps extends Omit<PressableProps, 'style' | 'children'> 
   label: string;
   /** Secondary detail shown after the label ("Jugar mano 3"). */
   detail?: string;
-  /** `primary` (gold) is the one main action of a screen. */
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+  /** `primary` (gold) is the one main action of a screen; `buy` (turquoise) pays for an offer. */
+  variant?: 'primary' | 'buy' | 'secondary' | 'ghost' | 'danger';
   style?: StyleProp<ViewStyle>;
   /** Visually and semantically disabled but still announced with a reason. */
   inactive?: boolean;
@@ -170,6 +170,7 @@ export function DecoRule({ style }: { style?: StyleProp<ViewStyle> }) {
 
 const LABEL_COLOR = {
   primary: palette.outline,
+  buy: palette.outline,
   secondary: palette.cream,
   ghost: palette.cream,
   danger: palette.red,
@@ -191,6 +192,7 @@ const styles = StyleSheet.create({
     boxShadow: shadows.hard,
   },
   primary: { backgroundColor: palette.gold },
+  buy: { backgroundColor: palette.turquoise },
   secondary: { backgroundColor: palette.plumHigh },
   ghost: { backgroundColor: palette.night, borderColor: palette.cream },
   ghostOnPaper: { backgroundColor: palette.cream, borderColor: palette.outline },
