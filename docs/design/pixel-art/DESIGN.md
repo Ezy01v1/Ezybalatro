@@ -4,7 +4,8 @@ Resultado del encargo de [PROMPT.md](PROMPT.md). El usuario eligió el estilo C,
 
 - Proyecto de Stitch: https://stitch.google.com/projects/6619034544671075206
 - `png/`: 42 imágenes a 2x (las pantallas miden 360x800; las láminas son más altas).
-- `html/`: el código que exportó Stitch, tal cual. Carga Tailwind y las letras desde internet: sirve de referencia, no para copiarlo en la app.
+- `reversos/`: el Jaguar en SVG, en tres tamaños.
+- `html/`: el código que exportó Stitch. Solo se cambió el reverso en `28`, `30`, `32`, `33` y `34`. Carga Tailwind y las letras desde internet: sirve de referencia, no para copiarlo en la app.
 
 | Archivos     | Contenido                                                                            |
 | ------------ | ------------------------------------------------------------------------------------ |
@@ -69,7 +70,15 @@ SVG de 64x90 con rejilla entera. La mitad superior se dibuja una vez y se repite
 - C1: Colibrí, Jaguar, Luna y sol, Cempasúchil, Gallo, Noria.
 - C2: Alebrije, Estrellas, Guacamayas, Papel picado, Trompo, Serpiente.
 
-Falta que el usuario elija el reverso por defecto. En las pantallas de la mesa aparece uno provisional, rojo y liso.
+**Reverso por defecto: Jaguar** (elegido por el usuario el 2026-12-23). El dibujo completo se emborrona al encogerlo, así que hay una versión para cada tamaño:
+
+| Archivo                    | Rejilla | Uso                                              |
+| -------------------------- | ------- | ------------------------------------------------ |
+| `reversos/jaguar.svg`      | 64x90   | Carta grande                                     |
+| `reversos/jaguar-mesa.svg` | 20x30   | Cartas de la mesa: 40x60 px más 2 px de contorno |
+| `reversos/jaguar-mini.svg` | 10x14   | Cartas de los rivales, 10x14 px                  |
+
+Mostrarlas solo a múltiplos enteros de su rejilla. Los otros 11 quedan disponibles, pero no tienen versiones pequeñas.
 
 ## Comprobado
 
