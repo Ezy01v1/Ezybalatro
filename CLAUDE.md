@@ -82,7 +82,7 @@ Notas del esqueleto:
 ## Diseño
 
 - No hay Figma: el agente `disenador-ui-ux` (modo DISEÑAR) produce contrato de diseño y tokens antes de implementar pantallas.
-- Temática visual: por definir. Se proponen 3 direcciones originales en la Fase 2. No imitar el estilo de Balatro (fondo con shader psicodélico, tipografía pixel, paleta, layout de su pantalla).
+- Temática visual: por definir. Se proponen 3 direcciones originales en la Fase 2. El usuario quiere un estilo pixel art cercano al de Balatro (decisión del 2026-12-23), con arte, tipografía y pantallas propios: ver "Propiedad intelectual".
 - Orientación vertical, uso con una mano, 360 px de ancho como referencia mínima.
 - Densidad: compacta en la mesa de juego; equilibrada en menús.
 - Tema oscuro: el juego es de fondo oscuro por diseño; no hace falta toggle de tema.
