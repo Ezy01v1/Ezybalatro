@@ -6,6 +6,9 @@ import { RunOverScreen } from '@/components/roguelike/RunOverScreen';
 import { ShopScreen } from '@/components/roguelike/ShopScreen';
 import { useGame } from '@/game/store';
 
+/** The run stays mounted underneath: coming back returns to the same point. */
+const openHelp = () => router.push('/help');
+
 /** The run route renders the screen that matches the engine phase. */
 export default function RunRoute() {
   const run = useGame((s) => s.run);
@@ -32,13 +35,14 @@ export default function RunRoute() {
     );
   }
 
-  if (run.phase === 'shop' && !playback && !roundSummary) return <ShopScreen run={run} />;
+  if (run.phase === 'shop' && !playback && !roundSummary)
+    return <ShopScreen run={run} onHelp={openHelp} />;
 
-  if (run.phase === 'blindSelect') return <BlindSelectScreen run={run} />;
+  if (run.phase === 'blindSelect') return <BlindSelectScreen run={run} onHelp={openHelp} />;
 
   return (
     <>
-      <GameScreen run={run} />
+      <GameScreen run={run} onHelp={openHelp} />
       <RoundWonSheet summary={playback ? null : roundSummary} onContinue={dismissRoundSummary} />
     </>
   );

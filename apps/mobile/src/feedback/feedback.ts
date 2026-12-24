@@ -1,5 +1,6 @@
 import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 import * as Haptics from 'expo-haptics';
+import { useSettings } from '@/settings/settings';
 
 /** Sound never carries information on its own: every sound has a visual counterpart. */
 const SOURCES = {
@@ -22,6 +23,7 @@ export type Sound = keyof typeof SOURCES;
 const players = new Map<Sound, AudioPlayer>();
 
 export function playSound(sound: Sound): void {
+  if (!useSettings.getState().sound) return;
   try {
     let player = players.get(sound);
     if (!player) {
@@ -37,6 +39,7 @@ export function playSound(sound: Sound): void {
 }
 
 const safe = (promise: () => Promise<void>) => {
+  if (!useSettings.getState().haptics) return;
   try {
     void promise().catch(() => {});
   } catch {

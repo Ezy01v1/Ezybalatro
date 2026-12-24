@@ -12,6 +12,7 @@ import Animated, {
 import { formatMoney, formatMult, formatNumber } from '@/game/format';
 import { BOSS_TEXTS, CONSUMABLE_TEXTS, es, HAND_NAMES } from '@/i18n/es';
 import { colors, layout, motion, radii, spacing } from '@/theme/tokens';
+import { HelpButton } from '@/ui/HelpButton';
 import { Button, Text } from '@/ui/primitives';
 
 export function BlindBar({
@@ -20,12 +21,14 @@ export function BlindBar({
   bossId,
   money,
   onOpenLevels,
+  onHelp,
 }: {
   ante: number;
   blind: BlindKind;
   bossId: string | null;
   money: number;
   onOpenLevels?: () => void;
+  onHelp?: () => void;
 }) {
   const boss = bossId ? BOSS_TEXTS[bossId] : undefined;
   return (
@@ -48,9 +51,12 @@ export function BlindBar({
           </View>
         ) : null}
       </Pressable>
-      <Text variant="numeric" tone="money" accessibilityLabel={`Dinero ${formatMoney(money)}`}>
-        {formatMoney(money)}
-      </Text>
+      <View style={styles.blindRight}>
+        <Text variant="numeric" tone="money" accessibilityLabel={`Dinero ${formatMoney(money)}`}>
+          {formatMoney(money)}
+        </Text>
+        {onHelp ? <HelpButton onPress={onHelp} /> : null}
+      </View>
     </View>
   );
 }
@@ -161,6 +167,7 @@ export function ActionBar({
   selectedCount,
   maxPlay,
   busy,
+  only,
   onPlay,
   onDiscard,
 }: {
@@ -170,12 +177,14 @@ export function ActionBar({
   /** Most cards a play may have right now (the engine says: a boss can lower it). */
   maxPlay: number;
   busy: boolean;
+  /** Leaves just this action available (tutorial). */
+  only?: 'play' | 'discard';
   onPlay: () => void;
   onDiscard: () => void;
 }) {
   const overCap = selectedCount > maxPlay;
-  const canPlay = selectedCount > 0 && !overCap && !busy;
-  const canDiscard = selectedCount > 0 && discardsLeft > 0 && !busy;
+  const canPlay = selectedCount > 0 && !overCap && !busy && only !== 'discard';
+  const canDiscard = selectedCount > 0 && discardsLeft > 0 && !busy && only !== 'play';
   return (
     <View>
       {overCap ? (
@@ -337,6 +346,7 @@ const styles = StyleSheet.create({
     paddingTop: spacing.sm,
     minHeight: 48,
   },
+  blindRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   blindInfo: { flexShrink: 1, gap: spacing.xs, minHeight: 32 },
   bossChip: {
     alignSelf: 'flex-start',

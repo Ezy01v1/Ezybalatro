@@ -7,6 +7,7 @@ import { BalanceBadge } from '@/components/menu/BalanceBadge';
 import { ModeCard } from '@/components/menu/ModeCard';
 import { useGame } from '@/game/store';
 import { es } from '@/i18n/es';
+import { useSettings } from '@/settings/settings';
 import { colors, layout, spacing } from '@/theme/tokens';
 import { Button, DecoRule, Screen, Text } from '@/ui/primitives';
 
@@ -14,6 +15,7 @@ export default function HomeScreen() {
   const run = useGame((s) => s.run);
   const saveStatus = useGame((s) => s.saveStatus);
   const startRun = useGame((s) => s.startRun);
+  const tutorialDone = useSettings((s) => s.tutorialDone);
   const canContinue = !!run && run.status === 'in_progress';
 
   const me = useMe();
@@ -52,7 +54,7 @@ export default function HomeScreen() {
           variant="ghost"
           label={es.menu.settingsGlyph}
           accessibilityLabel={es.menu.settings}
-          onPress={() => router.push('/profile')}
+          onPress={() => router.push('/settings')}
           style={styles.gear}
         />
       </View>
@@ -88,6 +90,8 @@ export default function HomeScreen() {
             variant={canContinue ? 'secondary' : 'primary'}
             label={es.home.newRun}
             onPress={() => {
+              // The very first run opens the tutorial, which can be skipped.
+              if (!tutorialDone && !canContinue) return router.push('/tutorial');
               startRun();
               router.push('/run');
             }}

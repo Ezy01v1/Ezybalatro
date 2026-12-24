@@ -23,7 +23,7 @@ export const es = {
     corruptSave: 'No pudimos recuperar tu run anterior. Puedes empezar una nueva.',
   },
   menu: {
-    settings: 'Perfil',
+    settings: 'Ajustes',
     settingsGlyph: '⚙︎',
     balanceA11y: (n: string) => `Tu saldo: ${n} fichas`,
     welcomeChips: 'Te damos 10.000 fichas al entrar',
@@ -34,9 +34,32 @@ export const es = {
     tableTitle: 'Mesa',
     tableHint: "Hold'em en vivo · fichas virtuales",
   },
+  settings: {
+    title: 'Ajustes',
+    sound: 'Sonido',
+    soundHelp: 'Efectos de cartas, fichas y premios.',
+    haptics: 'Vibración',
+    hapticsHelp: 'Un toque al elegir cartas y al puntuar.',
+    repeatTutorial: 'Repetir tutorial',
+    profile: 'Perfil y cuenta',
+    back: 'Volver',
+  },
+  help: {
+    title: 'Cómo se juega',
+    open: 'Ayuda',
+    openGlyph: '?',
+    back: 'Volver',
+  },
+  tutorial: {
+    progress: (n: number, total: number) => `Paso ${n} de ${total}`,
+    next: 'Siguiente',
+    skip: 'Saltar tutorial',
+    startRun: 'Jugar mi primera run',
+    finish: 'Volver',
+  },
   profile: {
     title: 'Perfil',
-    back: 'Volver al menú',
+    back: 'Volver',
     nicknameLabel: 'Apodo',
     nicknameHelp: 'De 3 a 20 letras, números o guion bajo (_).',
     nicknameInvalid: 'Usa de 3 a 20 letras, números o guion bajo (_).',
@@ -344,6 +367,124 @@ export const HAND_NAMES: Record<HandCategory, string> = {
   four_of_a_kind: 'Póker',
   straight_flush: 'Escalera de color',
 };
+
+/** One example per hand, for the help screen. */
+export const HAND_EXAMPLES: Record<HandCategory, string> = {
+  high_card: 'A♠︎',
+  pair: '8♣︎ 8♥︎',
+  two_pair: 'K♠︎ K♦︎ 5♥︎ 5♣︎',
+  three_of_a_kind: '7♠︎ 7♥︎ 7♦︎',
+  straight: '5♣︎ 6♦︎ 7♠︎ 8♥︎ 9♣︎',
+  flush: '2♥︎ 6♥︎ 9♥︎ J♥︎ K♥︎',
+  full_house: 'Q♠︎ Q♥︎ Q♦︎ 4♣︎ 4♠︎',
+  four_of_a_kind: '9♠︎ 9♥︎ 9♦︎ 9♣︎',
+  straight_flush: '6♠︎ 7♠︎ 8♠︎ 9♠︎ 10♠︎',
+};
+
+export type TutorialStepId =
+  | 'goal'
+  | 'pickPair'
+  | 'chipsMult'
+  | 'playPair'
+  | 'notEnough'
+  | 'pickJunk'
+  | 'discard'
+  | 'pickFlush'
+  | 'playFlush'
+  | 'reward'
+  | 'buyJoker'
+  | 'done';
+
+export const TUTORIAL_TEXTS: Record<TutorialStepId, string> = {
+  goal: 'Cada ciega pide un puntaje. Aquí necesitas 250 puntos, y los consigues jugando manos de póker.',
+  pickPair: 'Tienes dos ochos: eso es un par. Tócalos para elegirlos.',
+  chipsMult:
+    'Cada mano vale fichas × mult. Al jugarla, cada carta que puntúa suma además sus propias fichas.',
+  playPair: 'Juega la mano para ver cuánto suma.',
+  notEnough:
+    'Sumaste 56: todavía falta. Mira tus picas (♠︎): con cinco del mismo palo tendrías un color, que vale mucho más.',
+  pickJunk: 'Elige las cuatro cartas que no son picas para cambiarlas.',
+  discard:
+    'Descártalas y robarás otras cuatro. Descartar no gasta manos, pero tienes pocos descartes.',
+  pickFlush: '¡Salió la quinta pica! Elige las cinco.',
+  playFlush: 'Juega tu color.',
+  reward:
+    '¡Superaste la ciega! Ganas dinero por la ciega y por cada mano que te sobró. Se gasta en la tienda.',
+  buyJoker: 'Los comodines son la clave: su efecto se aplica en todas tus manos. Compra este.',
+  done: 'Listo, ya sabes lo básico. Los objetivos suben en cada ciega y el jefe trae una regla que estorba, así que busca comodines que se ayuden entre sí. Si tienes dudas, toca el botón «?».',
+};
+
+/** The help screen: short definitions, in the order a new player meets each thing. */
+export const HELP_SECTIONS: readonly {
+  readonly id: string;
+  readonly title: string;
+  readonly items: readonly { readonly term?: string; readonly text: string }[];
+}[] = [
+  {
+    id: 'goal',
+    title: 'Objetivo',
+    items: [
+      { text: 'Supera el puntaje de cada ciega antes de quedarte sin manos. Hay 8 niveles.' },
+      { text: 'Cada nivel tiene una ciega chica, una grande y un jefe con una regla que estorba.' },
+    ],
+  },
+  {
+    id: 'turn',
+    title: 'En cada ciega',
+    items: [
+      { term: 'Jugar mano', text: 'elige de 1 a 5 cartas. Suman puntos y gastan una mano.' },
+      { term: 'Descartar', text: 'cambia hasta 5 cartas por otras. Gasta un descarte.' },
+      {
+        term: 'Puntaje',
+        text: 'fichas × mult. Primero suman las cartas que forman la mano y después los comodines, de izquierda a derecha.',
+      },
+    ],
+  },
+  {
+    id: 'hands',
+    title: 'Las manos',
+    items: [{ text: 'Fichas × mult de cada mano en el nivel 1. Los estudios suben su nivel.' }],
+  },
+  {
+    id: 'shop',
+    title: 'La tienda',
+    items: [
+      {
+        term: 'Comodines',
+        text: 'su efecto dura mientras los tengas. Puedes ordenarlos y venderlos.',
+      },
+      {
+        term: 'Consumibles',
+        text: 'se usan una vez: suben una mano de nivel o cambian tus cartas.',
+      },
+      { term: 'Sobres', text: 'se abren al comprarlos y eliges una opción.' },
+      { term: 'Vales', text: 'mejoras para toda la run.' },
+      {
+        term: 'Interés',
+        text: 'al superar una ciega ganas $1 por cada $5 que tengas, hasta un máximo.',
+      },
+    ],
+  },
+  {
+    id: 'skip',
+    title: 'Saltar ciegas',
+    items: [
+      {
+        text: 'Puedes saltar la chica y la grande a cambio de una etiqueta, pero pierdes su recompensa y su tienda. El jefe no se salta.',
+      },
+    ],
+  },
+  {
+    id: 'table',
+    title: 'Modo Mesa',
+    items: [
+      {
+        text: "Es Texas Hold'em sin límite: ganas con la mejor mano de cinco cartas o si todos se retiran.",
+      },
+      { text: 'Las fichas son virtuales. No se compran, no se cambian por dinero ni por premios.' },
+    ],
+  },
+];
 
 export const SUIT_NAMES: Record<Suit, string> = {
   s: 'picas',

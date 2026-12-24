@@ -9,6 +9,8 @@ export interface HandFanProps {
   cards: readonly RunCard[];
   selected: readonly string[];
   debuffedIds: ReadonlySet<string>;
+  /** Faded cards (the tutorial fades the ones it is not asking for). */
+  dimmedIds?: ReadonlySet<string>;
   onToggle: (cardId: string) => void;
 }
 
@@ -35,7 +37,7 @@ export function computeFan(count: number, width: number) {
   };
 }
 
-export function HandFan({ cards, selected, debuffedIds, onToggle }: HandFanProps) {
+export function HandFan({ cards, selected, debuffedIds, dimmedIds, onToggle }: HandFanProps) {
   const [width, setWidth] = useState(360 - layout.gutter * 2);
   const fan = computeFan(cards.length, width);
   const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
@@ -57,6 +59,7 @@ export function HandFan({ cards, selected, debuffedIds, onToggle }: HandFanProps
           rotation={fan.positions[i]!.rotation}
           selected={selected.includes(card.id)}
           debuffed={debuffedIds.has(card.id)}
+          dimmed={dimmedIds?.has(card.id) ?? false}
           dealIndex={i}
           onPress={onToggle}
         />

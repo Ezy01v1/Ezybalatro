@@ -13,6 +13,7 @@ import { formatMoney, formatNumber } from '@/game/format';
 import { useGame } from '@/game/store';
 import { BOSS_TEXTS, es, HAND_NAMES, TAG_TEXTS } from '@/i18n/es';
 import { colors, layout, radii, spacing } from '@/theme/tokens';
+import { HelpButton } from '@/ui/HelpButton';
 import { Notice } from '@/ui/Notice';
 import { Button, DecoRule, Screen, Text } from '@/ui/primitives';
 import { useArmed } from '@/ui/useArmed';
@@ -92,7 +93,7 @@ function BlindRow({ run, blind }: { run: RunState; blind: BlindKind }) {
 }
 
 /** Between the shop and the next blind: play it, or give it up (with its shop) for a tag. */
-export function BlindSelectScreen({ run }: { run: RunState }) {
+export function BlindSelectScreen({ run, onHelp }: { run: RunState; onHelp?: () => void }) {
   const startBlind = useGame((s) => s.startBlind);
   const skipBlind = useGame((s) => s.skipBlind);
   const moveJoker = useGame((s) => s.moveJoker);
@@ -119,13 +120,16 @@ export function BlindSelectScreen({ run }: { run: RunState }) {
         <Text variant="display" accessibilityRole="header">
           {es.game.level(run.ante)}
         </Text>
-        <Text
-          variant="numeric"
-          tone="money"
-          accessibilityLabel={t.moneyA11y(formatMoney(run.money))}
-        >
-          {formatMoney(run.money)}
-        </Text>
+        <View style={styles.headerRight}>
+          <Text
+            variant="numeric"
+            tone="money"
+            accessibilityLabel={t.moneyA11y(formatMoney(run.money))}
+          >
+            {formatMoney(run.money)}
+          </Text>
+          {onHelp ? <HelpButton onPress={onHelp} /> : null}
+        </View>
       </View>
       <DecoRule style={styles.rule} />
       <ScrollView contentContainerStyle={styles.content}>
@@ -174,10 +178,11 @@ export function BlindSelectScreen({ run }: { run: RunState }) {
 }
 
 const styles = StyleSheet.create({
+  headerRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'baseline',
+    alignItems: 'center',
     paddingHorizontal: layout.gutter,
     paddingTop: spacing.md,
   },
