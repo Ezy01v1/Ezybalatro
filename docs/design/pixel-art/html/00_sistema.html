@@ -1,0 +1,407 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>00 Sistema</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'outline': '#0A0710',
+        'night': '#140F1F',
+        'plum': '#2A1638',
+        'plum-high': '#45235A',
+        'teal-deep': '#0F3B41',
+        'teal': '#1F7A78',
+        'turquoise': '#45D0B5',
+        'gold': '#F2B63C',
+        'gold-dark': '#A8691F',
+        'cream': '#FFF1CF',
+        'paper': '#E9CFA0',
+        'red': '#E5414F',
+        'orange': '#F47B3A',
+        'blue': '#3E8FE0',
+        'green': '#5DBB4B',
+        'lilac-gray': '#A997C0',
+      },
+      borderRadius: {
+        'none': '0px',
+        'DEFAULT': '0px',
+      },
+      spacing: {
+        'px-1': '4px',
+        'px-2': '8px',
+        'px-3': '12px',
+        'px-4': '16px',
+        'px-6': '24px',
+      },
+      fontFamily: {
+        'display': ['"Jersey 15"', 'sans-serif'],
+        'headline': ['"Jersey 15"', 'sans-serif'],
+        'title': ['"Jersey 15"', 'sans-serif'],
+        'stat': ['"Jersey 15"', 'sans-serif'],
+        'body': ['"VT323"', 'sans-serif'],
+        'label': ['"VT323"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '42px', letterSpacing: '0px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-sm': ['20px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'stat-lg': ['32px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['20px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['18px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['16px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['15px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'press': '80ms',
+      },
+      transitionDelay: {
+        'press': '0ms',
+      },
+      transitionTimingFunction: {
+        'press': 'steps(2, end)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Jersey+15&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=VT323&amp;display=swap" rel="stylesheet">
+  <style>
+    * { border-radius: 0 !important; box-sizing: border-box; }
+    .sheet-stage { width: 360px; }
+    .pixel-shadow { box-shadow: 4px 4px 0 #0A0710; }
+    .pixel-shadow-sm { box-shadow: 2px 2px 0 #0A0710; }
+    .dither-tin-table {
+      background-color: #0F3B41;
+      background-image: repeating-conic-gradient(#140F1F 0 25%, #0F3B41 0 50%);
+      background-size: 4px 4px;
+    }
+    .scanlines-bg {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(10, 7, 16, 0.3) 2px,
+        rgba(10, 7, 16, 0.3) 4px
+      );
+    }
+    .tin-frame {
+      background-color: #1F7A78;
+      box-shadow: inset 0 0 0 2px #45D0B5, 4px 4px 0 #0A0710;
+    }
+    .loteria-tile {
+      background-color: #E9CFA0;
+      box-shadow: inset 0 0 0 2px #A8691F, 4px 4px 0 #0A0710;
+    }
+    .btn-pressed {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 #0A0710;
+    }
+    .mini-card { width: 68px; height: 96px; }
+  </style>
+</head>
+<body class="bg-outline min-h-[884px] flex items-start justify-center p-0 m-0" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <main class="sheet-stage relative dither-tin-table border-2 border-outline flex flex-col gap-px-4 p-px-3">
+    <div aria-hidden="true" class="absolute inset-0 scanlines-bg z-0 pointer-events-none"></div>
+
+    <!-- HEADER -->
+    <header class="relative z-10 tin-frame border-2 border-outline p-px-3 flex items-center justify-between">
+      <span aria-hidden="true" class="absolute top-1 left-1 w-1 h-1 bg-cream"></span>
+      <span aria-hidden="true" class="absolute top-1 right-1 w-1 h-1 bg-cream"></span>
+      <span aria-hidden="true" class="absolute bottom-1 left-1 w-1 h-1 bg-cream"></span>
+      <span aria-hidden="true" class="absolute bottom-1 right-1 w-1 h-1 bg-cream"></span>
+      <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-cream">00 Sistema</h1>
+      <span data-design-text-token="label-md" class="font-label text-label-md text-gold bg-night border-2 border-outline px-px-2 py-px-1">Hojalata y lotería</span>
+    </header>
+
+    <!-- 1. 16 COLOR SWATCHES -->
+    <section class="relative z-10 bg-night border-2 border-outline pixel-shadow p-px-3 flex flex-col gap-px-2">
+      <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-cream">Paleta (16 colores)</h2>
+      <div class="grid grid-cols-4 gap-px-2">
+        <div class="flex flex-col gap-px-1">
+          <div class="h-8 bg-outline border-2 border-cream"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-cream leading-none">outline</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-lilac-gray leading-none">#0A0710</span>
+        </div>
+        <div class="flex flex-col gap-px-1">
+          <div class="h-8 bg-night border-2 border-cream"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-cream leading-none">night</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-lilac-gray leading-none">#140F1F</span>
+        </div>
+        <div class="flex flex-col gap-px-1">
+          <div class="h-8 bg-plum border-2 border-outline"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-cream leading-none">plum</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-lilac-gray leading-none">#2A1638</span>
+        </div>
+        <div class="flex flex-col gap-px-1">
+          <div class="h-8 bg-plum-high border-2 border-outline"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-cream leading-none">plum-high</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-lilac-gray leading-none">#45235A</span>
+        </div>
+        <div class="flex flex-col gap-px-1">
+          <div class="h-8 bg-teal-deep border-2 border-outline"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-cream leading-none">teal-deep</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-lilac-gray leading-none">#0F3B41</span>
+        </div>
+        <div class="flex flex-col gap-px-1">
+          <div class="h-8 bg-teal border-2 border-outline"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-cream leading-none">teal</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-lilac-gray leading-none">#1F7A78</span>
+        </div>
+        <div class="flex flex-col gap-px-1">
+          <div class="h-8 bg-turquoise border-2 border-outline"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-cream leading-none">turquoise</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-lilac-gray leading-none">#45D0B5</span>
+        </div>
+        <div class="flex flex-col gap-px-1">
+          <div class="h-8 bg-gold border-2 border-outline"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-cream leading-none">gold</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-lilac-gray leading-none">#F2B63C</span>
+        </div>
+        <div class="flex flex-col gap-px-1">
+          <div class="h-8 bg-gold-dark border-2 border-outline"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-cream leading-none">gold-dark</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-lilac-gray leading-none">#A8691F</span>
+        </div>
+        <div class="flex flex-col gap-px-1">
+          <div class="h-8 bg-cream border-2 border-outline"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-cream leading-none">cream</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-lilac-gray leading-none">#FFF1CF</span>
+        </div>
+        <div class="flex flex-col gap-px-1">
+          <div class="h-8 bg-paper border-2 border-outline"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-cream leading-none">paper</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-lilac-gray leading-none">#E9CFA0</span>
+        </div>
+        <div class="flex flex-col gap-px-1">
+          <div class="h-8 bg-red border-2 border-outline"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-cream leading-none">red</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-lilac-gray leading-none">#E5414F</span>
+        </div>
+        <div class="flex flex-col gap-px-1">
+          <div class="h-8 bg-orange border-2 border-outline"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-cream leading-none">orange</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-lilac-gray leading-none">#F47B3A</span>
+        </div>
+        <div class="flex flex-col gap-px-1">
+          <div class="h-8 bg-blue border-2 border-outline"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-cream leading-none">blue</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-lilac-gray leading-none">#3E8FE0</span>
+        </div>
+        <div class="flex flex-col gap-px-1">
+          <div class="h-8 bg-green border-2 border-outline"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-cream leading-none">green</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-lilac-gray leading-none">#5DBB4B</span>
+        </div>
+        <div class="flex flex-col gap-px-1">
+          <div class="h-8 bg-lilac-gray border-2 border-outline"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-cream leading-none">lilac-gray</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-lilac-gray leading-none">#A997C0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. TYPE SCALE SAMPLES -->
+    <section class="relative z-10 bg-night border-2 border-outline pixel-shadow p-px-3 flex flex-col gap-px-2">
+      <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-cream">Tipografía</h2>
+      <div class="flex flex-col gap-px-2 border-t-2 border-plum pt-px-2">
+        <div class="flex items-baseline justify-between gap-px-2">
+          <span data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-cream">Color · 56</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-lilac-gray">Jersey 15 · 32px</span>
+        </div>
+        <div class="flex items-baseline justify-between gap-px-2">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-cream">Ciega chica</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-lilac-gray">Jersey 15 · 24px</span>
+        </div>
+        <div class="flex items-baseline justify-between gap-px-2">
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-cream">Jugar mano 3</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-lilac-gray">Jersey 15 · 20px</span>
+        </div>
+        <div class="flex items-baseline justify-between gap-px-2">
+          <span data-design-text-token="body-md" class="font-body text-body-md text-cream">Cuerpo de texto 56 de 250</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-lilac-gray">VT323 · 20px</span>
+        </div>
+        <div class="flex items-baseline justify-between gap-px-2">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-cream">Cuerpo compacto 18px</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-lilac-gray">VT323 · 18px</span>
+        </div>
+        <div class="flex items-baseline justify-between gap-px-2">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-lilac-gray">Pie de foto y etiqueta 15px</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-lilac-gray">VT323 · 15px</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. BUTTONS -->
+    <section class="relative z-10 bg-night border-2 border-outline pixel-shadow p-px-3 flex flex-col gap-px-2">
+      <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-cream">Botones</h2>
+      <div class="grid grid-cols-3 gap-px-2">
+        <div class="flex flex-col gap-px-1">
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="min-h-12 bg-gold text-outline border-2 border-outline pixel-shadow font-title text-title-sm px-px-1">
+            <span data-design-text-token="title-sm">Normal</span>
+          </button>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-lilac-gray text-center">Oro</span>
+        </div>
+        <div class="flex flex-col gap-px-1">
+          <button type="button" class="min-h-12 bg-gold text-outline border-2 border-outline btn-pressed font-title text-title-sm px-px-1">
+            <span data-design-text-token="title-sm">Pulsado</span>
+          </button>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-lilac-gray text-center">Activo</span>
+        </div>
+        <div class="flex flex-col gap-px-1">
+          <button type="button" disabled class="min-h-12 bg-paper text-plum border-2 border-outline font-title text-title-sm px-px-1">
+            <span data-design-text-token="title-sm">Inactivo</span>
+          </button>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-lilac-gray text-center">Deshab.</span>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-px-2 pt-px-1">
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="min-h-12 bg-plum-high text-cream border-2 border-outline pixel-shadow font-title text-title-sm px-px-2">
+          <span data-design-text-token="title-sm">Secundario</span>
+        </button>
+        <button type="button" class="min-h-12 bg-red text-outline border-2 border-outline pixel-shadow font-title text-title-sm px-px-2">
+          <span data-design-text-token="title-sm">Peligro</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 4. PANELS, TAG, PROGRESS, SWITCH -->
+    <section class="relative z-10 flex flex-col gap-px-3">
+      <!-- Tin Plate Panel -->
+      <div class="relative tin-frame border-2 border-outline p-px-3 flex items-center justify-between">
+        <span aria-hidden="true" class="absolute top-1 left-1 w-1 h-1 bg-cream"></span>
+        <span aria-hidden="true" class="absolute top-1 right-1 w-1 h-1 bg-cream"></span>
+        <span aria-hidden="true" class="absolute bottom-1 left-1 w-1 h-1 bg-cream"></span>
+        <span aria-hidden="true" class="absolute bottom-1 right-1 w-1 h-1 bg-cream"></span>
+        <span data-design-text-token="title-sm" class="font-title text-title-sm text-cream">Placa de hojalata</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline bg-turquoise border-2 border-outline px-px-2 py-px-1">Etiqueta</span>
+      </div>
+
+      <!-- Paper Panel + Progress Bar -->
+      <div class="loteria-tile border-2 border-outline p-px-3 flex flex-col gap-px-2">
+        <div class="flex items-baseline justify-between">
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-outline">Tablero de papel</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-plum">56 de 250</span>
+        </div>
+        <div class="w-full h-4 bg-night border-2 border-outline p-0.5 flex">
+          <div class="h-full bg-red border-r-2 border-outline" style="width: 45%;"></div>
+        </div>
+      </div>
+
+      <!-- On/Off Switch -->
+      <div class="bg-night border-2 border-outline pixel-shadow p-px-3 flex items-center justify-between">
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-cream">Interruptor</span>
+        <div class="flex items-center gap-px-3">
+          <button type="button" aria-pressed="true" class="min-h-12 px-px-2 flex items-center gap-px-2 bg-plum border-2 border-outline">
+            <span class="w-10 h-6 bg-teal border-2 border-outline p-0.5 flex justify-end items-center">
+              <span class="w-4 h-4 bg-turquoise border-2 border-outline"></span>
+            </span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-cream">Sí</span>
+          </button>
+          <button type="button" aria-pressed="false" class="min-h-12 px-px-2 flex items-center gap-px-2 bg-plum border-2 border-outline">
+            <span class="w-10 h-6 bg-night border-2 border-outline p-0.5 flex justify-start items-center">
+              <span class="w-4 h-4 bg-lilac-gray border-2 border-outline"></span>
+            </span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-lilac-gray">No</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. PLAYING CARD STATES -->
+    <section class="relative z-10 bg-night border-2 border-outline pixel-shadow p-px-3 flex flex-col gap-px-2">
+      <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-cream">Estados de carta</h2>
+      <div class="grid grid-cols-4 gap-px-2 pt-px-2 items-end">
+        <!-- Normal -->
+        <div class="flex flex-col items-center gap-px-1">
+          <article class="mini-card bg-cream border-2 border-outline pixel-shadow-sm p-px-1 flex flex-col justify-between">
+            <span data-design-text-token="title-sm" class="font-headline text-title-sm text-outline leading-none">A</span>
+            <svg class="w-6 h-6 self-center" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="3" y="0" width="1" height="1" fill="#0A0710"></rect><rect x="2" y="1" width="3" height="1" fill="#0A0710"></rect><rect x="1" y="2" width="5" height="2" fill="#0A0710"></rect><rect x="3" y="4" width="1" height="2" fill="#0A0710"></rect><rect x="2" y="6" width="3" height="1" fill="#0A0710"></rect></svg>
+          </article>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-cream">Normal</span>
+        </div>
+        <!-- Selected -->
+        <div class="flex flex-col items-center gap-px-1">
+          <article class="mini-card bg-cream border-2 border-outline p-px-1 flex flex-col justify-between -translate-y-2" style="box-shadow: 0 -4px 0 #45D0B5, 4px 4px 0 #0A0710;">
+            <span data-design-text-token="title-sm" class="font-headline text-title-sm text-outline leading-none">9</span>
+            <svg class="w-6 h-6 self-center" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="1" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="4" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="0" y="2" width="7" height="2" fill="#E5414F"></rect><rect x="1" y="4" width="5" height="1" fill="#E5414F"></rect><rect x="2" y="5" width="3" height="1" fill="#E5414F"></rect><rect x="3" y="6" width="1" height="1" fill="#E5414F"></rect></svg>
+          </article>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-turquoise">Elegida</span>
+        </div>
+        <!-- Dimmed -->
+        <div class="flex flex-col items-center gap-px-1">
+          <article class="mini-card bg-paper border-2 border-outline p-px-1 flex flex-col justify-between">
+            <span data-design-text-token="title-sm" class="font-headline text-title-sm text-plum leading-none">Q</span>
+            <svg class="w-6 h-6 self-center" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="3" y="0" width="1" height="7" fill="#3E8FE0"></rect><rect x="2" y="1" width="3" height="5" fill="#3E8FE0"></rect><rect x="1" y="2" width="5" height="3" fill="#3E8FE0"></rect><rect x="0" y="3" width="7" height="1" fill="#3E8FE0"></rect></svg>
+          </article>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-lilac-gray">Atenuada</span>
+        </div>
+        <!-- Face-down -->
+        <div class="flex flex-col items-center gap-px-1">
+          <article class="mini-card bg-teal border-2 border-outline pixel-shadow-sm p-px-1 flex items-center justify-center">
+            <div class="w-full h-full bg-red border-2 border-outline flex items-center justify-center">
+              <div class="w-4 h-4 bg-cream border-2 border-outline"></div>
+            </div>
+          </article>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-cream">Dorso</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. JOKER, CONSUMABLE, EMPTY SLOT -->
+    <section class="relative z-10 bg-night border-2 border-outline pixel-shadow p-px-3 flex flex-col gap-px-2">
+      <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-cream">Comodín, consumible y ranura</h2>
+      <div class="grid grid-cols-3 gap-px-2">
+        <!-- Joker Card -->
+        <div class="bg-cream text-outline border-2 border-outline pixel-shadow-sm p-px-1 flex flex-col items-center justify-between min-h-24">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline leading-none">Brasa</span>
+          <svg class="w-9 h-9" viewBox="0 0 16 16" shape-rendering="crispEdges">
+            <rect x="3" y="12" width="10" height="2" fill="#A8691F"></rect>
+            <rect x="2" y="13" width="12" height="2" fill="#0A0710"></rect>
+            <rect x="6" y="4" width="4" height="8" fill="#E5414F"></rect>
+            <rect x="5" y="6" width="6" height="6" fill="#E5414F"></rect>
+            <rect x="7" y="2" width="2" height="3" fill="#F47B3A"></rect>
+            <rect x="6" y="6" width="4" height="5" fill="#F47B3A"></rect>
+            <rect x="7" y="8" width="2" height="4" fill="#F2B63C"></rect>
+          </svg>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-red bg-night px-px-1 leading-none">+4 mult</span>
+        </div>
+        <!-- Consumable Card -->
+        <div class="bg-cream text-outline border-2 border-outline pixel-shadow-sm p-px-1 flex flex-col items-center justify-between min-h-24">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline leading-none">Dorado</span>
+          <svg class="w-8 h-8" viewBox="0 0 12 12" shape-rendering="crispEdges">
+            <rect x="5" y="1" width="2" height="2" fill="#F2B63C"></rect>
+            <rect x="3" y="3" width="6" height="4" fill="#F2B63C"></rect>
+            <rect x="4" y="4" width="4" height="3" fill="#F47B3A"></rect>
+            <rect x="5" y="7" width="2" height="3" fill="#A8691F"></rect>
+            <rect x="2" y="5" width="2" height="2" fill="#F2B63C"></rect>
+            <rect x="8" y="5" width="2" height="2" fill="#F2B63C"></rect>
+          </svg>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-plum leading-none">Hoja</span>
+        </div>
+        <!-- Empty Slot -->
+        <div class="bg-teal-deep border-2 border-dashed border-paper min-h-24 flex items-center justify-center p-px-1">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-paper text-center">Ranura vacía</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. BOTTOM SHEET -->
+    <section class="relative z-10 tin-frame border-2 border-outline p-px-3 flex flex-col gap-px-2">
+      <div class="w-12 h-1 bg-cream mx-auto"></div>
+      <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-cream">Hoja inferior</h2>
+      <p data-design-text-token="body-sm" class="font-body text-body-sm text-cream">Contenedor inferior remachado para detalles de mano o ayuda.</p>
+    </section>
+  </main>
+
+
+
+</body></html>

@@ -1,0 +1,322 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>30 Esperando</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'outline': '#0A0710',
+        'night': '#140F1F',
+        'plum': '#2A1638',
+        'plum-high': '#45235A',
+        'teal-deep': '#0F3B41',
+        'teal': '#1F7A78',
+        'turquoise': '#45D0B5',
+        'gold': '#F2B63C',
+        'gold-dark': '#A8691F',
+        'cream': '#FFF1CF',
+        'paper': '#E9CFA0',
+        'red': '#E5414F',
+        'orange': '#F47B3A',
+        'blue': '#3E8FE0',
+        'green': '#5DBB4B',
+        'lilac-gray': '#A997C0',
+      },
+      borderRadius: {
+        'none': '0px',
+        'DEFAULT': '0px',
+      },
+      spacing: {
+        'px-1': '4px',
+        'px-2': '8px',
+        'px-3': '12px',
+        'px-4': '16px',
+        'px-6': '24px',
+      },
+      fontFamily: {
+        'display': ['"Jersey 15"', 'sans-serif'],
+        'headline': ['"Jersey 15"', 'sans-serif'],
+        'title': ['"Jersey 15"', 'sans-serif'],
+        'stat': ['"Jersey 15"', 'sans-serif'],
+        'body': ['"VT323"', 'sans-serif'],
+        'label': ['"VT323"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '42px', letterSpacing: '0px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-sm': ['20px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'stat-lg': ['32px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['20px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['18px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['16px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['15px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'press': '80ms',
+      },
+      transitionDelay: {
+        'press': '0ms',
+      },
+      transitionTimingFunction: {
+        'press': 'steps(2, end)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Jersey+15&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=VT323&amp;display=swap" rel="stylesheet">
+  <style>
+    * { border-radius: 0 !important; box-sizing: border-box; }
+    .game-stage { width: 360px; min-height: 800px; }
+    .pixel-shadow { box-shadow: 4px 4px 0 #0A0710; }
+    .pixel-shadow-sm { box-shadow: 2px 2px 0 #0A0710; }
+    .dither-tin-table {
+      background-color: #0F3B41;
+      background-image: repeating-conic-gradient(#140F1F 0 25%, #0F3B41 0 50%);
+      background-size: 4px 4px;
+    }
+    .scanlines-bg {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(10, 7, 16, 0.3) 2px,
+        rgba(10, 7, 16, 0.3) 4px
+      );
+    }
+    .tin-frame {
+      background-color: #1F7A78;
+      box-shadow: inset 0 0 0 2px #45D0B5, 4px 4px 0 #0A0710;
+    }
+  </style>
+</head>
+<body class="bg-outline min-h-[884px] flex items-center justify-center p-0 m-0" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <main class="game-stage relative dither-tin-table border-2 border-outline overflow-hidden flex flex-col justify-between p-px-2 gap-px-2">
+    <div aria-hidden="true" class="absolute inset-0 scanlines-bg z-0 pointer-events-none"></div>
+
+    <!-- TOP BAR -->
+    <header class="relative z-10 flex items-center justify-between gap-px-2">
+      <div class="relative tin-frame border-2 border-outline px-px-3 py-px-1 flex items-center">
+        <span aria-hidden="true" class="absolute top-0.5 left-0.5 w-1 h-1 bg-cream"></span>
+        <span aria-hidden="true" class="absolute top-0.5 right-0.5 w-1 h-1 bg-cream"></span>
+        <span data-design-text-token="title-sm" class="font-title text-title-sm text-cream tabular-nums leading-none">Ciegas 10/20</span>
+      </div>
+      <button type="button" aria-label="Menú" class="min-h-12 min-w-12 bg-plum-high border-2 border-outline pixel-shadow-sm flex items-center justify-center">
+        <svg class="w-6 h-6" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="2" y="2" width="8" height="2" fill="#FFF1CF"></rect>
+          <rect x="2" y="5" width="8" height="2" fill="#FFF1CF"></rect>
+          <rect x="2" y="8" width="8" height="2" fill="#FFF1CF"></rect>
+        </svg>
+      </button>
+    </header>
+
+    <!-- OCTAGONAL TEAL FELT TABLE WITH RIVETED TIN RIM -->
+    <section class="relative z-10 flex-1 flex flex-col justify-between py-px-1">
+      <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 344 480" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="32" y="20" width="280" height="440" fill="#0A0710"></rect>
+        <rect x="16" y="44" width="312" height="392" fill="#0A0710"></rect>
+        <rect x="4" y="80" width="336" height="320" fill="#0A0710"></rect>
+        <rect x="36" y="24" width="272" height="432" fill="#A8691F"></rect>
+        <rect x="20" y="48" width="304" height="384" fill="#A8691F"></rect>
+        <rect x="8" y="84" width="328" height="312" fill="#A8691F"></rect>
+        <rect x="44" y="34" width="256" height="412" fill="#0A0710"></rect>
+        <rect x="28" y="58" width="288" height="364" fill="#0A0710"></rect>
+        <rect x="18" y="92" width="308" height="296" fill="#0A0710"></rect>
+        <rect x="48" y="38" width="248" height="404" fill="#1F7A78"></rect>
+        <rect x="32" y="62" width="280" height="356" fill="#1F7A78"></rect>
+        <rect x="22" y="96" width="300" height="288" fill="#1F7A78"></rect>
+        <rect x="58" y="50" width="228" height="380" fill="none" stroke="#45D0B5" stroke-width="2"></rect>
+        <rect x="40" y="28" width="4" height="4" fill="#FFF1CF"></rect>
+        <rect x="300" y="28" width="4" height="4" fill="#FFF1CF"></rect>
+        <rect x="12" y="88" width="4" height="4" fill="#FFF1CF"></rect>
+        <rect x="328" y="88" width="4" height="4" fill="#FFF1CF"></rect>
+        <rect x="12" y="388" width="4" height="4" fill="#FFF1CF"></rect>
+        <rect x="328" y="388" width="4" height="4" fill="#FFF1CF"></rect>
+        <rect x="40" y="448" width="4" height="4" fill="#FFF1CF"></rect>
+        <rect x="300" y="448" width="4" height="4" fill="#FFF1CF"></rect>
+      </svg>
+
+      <!-- TOP RIVAL: LUPE (DIMMED, TAG "Fuera") -->
+      <div class="relative z-10 flex justify-center">
+        <div class="bg-plum border-2 border-outline px-px-2 py-px-1 flex items-center gap-px-2">
+          <svg class="w-6 h-6 shrink-0 opacity-60" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="2" y="2" width="6" height="6" fill="#A997C0"></rect>
+            <rect x="2" y="1" width="2" height="2" fill="#A997C0"></rect>
+            <rect x="6" y="1" width="2" height="2" fill="#A997C0"></rect>
+            <rect x="3" y="4" width="1" height="1" fill="#0A0710"></rect>
+            <rect x="6" y="4" width="1" height="1" fill="#0A0710"></rect>
+          </svg>
+          <div class="flex flex-col leading-none">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-lilac-gray leading-none">Lupe</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-lilac-gray tabular-nums leading-none">640</span>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm bg-lilac-gray text-outline border border-outline px-1 leading-none">Fuera</span>
+        </div>
+      </div>
+
+      <!-- UPPER ROW RIVALS: SOL (HIGHLIGHTED + TIMER) & RITA (NORMAL + D) -->
+      <div class="relative z-10 flex items-start justify-between px-px-1">
+        <!-- Sol 2.140 (TURQUOISE FRAME + TIMER BAR) -->
+        <div class="bg-night border-2 border-turquoise pixel-shadow-sm px-px-2 py-px-1 flex flex-col gap-1">
+          <div class="flex items-center gap-px-1">
+            <svg class="w-6 h-6 shrink-0" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="2" y="2" width="6" height="6" fill="#F2B63C"></rect>
+              <rect x="3" y="4" width="1" height="1" fill="#0A0710"></rect>
+              <rect x="6" y="4" width="1" height="1" fill="#0A0710"></rect>
+              <rect x="4" y="6" width="2" height="1" fill="#E5414F"></rect>
+            </svg>
+            <div class="flex flex-col leading-none">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-turquoise leading-none">Sol</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-gold tabular-nums leading-none">2.140</span>
+            </div>
+            <div class="flex gap-0.5">
+              <span class="w-2.5 h-3.5 bg-red border border-outline"></span>
+              <span class="w-2.5 h-3.5 bg-red border border-outline"></span>
+            </div>
+          </div>
+          <div class="w-full h-2 bg-plum border border-outline p-px flex">
+            <div class="h-full bg-turquoise" style="width: 55%;"></div>
+          </div>
+        </div>
+
+        <!-- Rita 960 + Dealer Button Disc -->
+        <div class="flex items-center gap-px-1">
+          <span class="w-6 h-6 bg-cream text-outline border-2 border-outline pixel-shadow-sm font-title text-label-md flex items-center justify-center leading-none">D</span>
+          <div class="bg-night border-2 border-outline pixel-shadow-sm px-px-2 py-px-1 flex items-center gap-px-1">
+            <svg class="w-6 h-6 shrink-0" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="2" y="3" width="6" height="5" fill="#5DBB4B"></rect>
+              <rect x="2" y="2" width="2" height="2" fill="#FFF1CF"></rect>
+              <rect x="6" y="2" width="2" height="2" fill="#FFF1CF"></rect>
+              <rect x="3" y="2" width="1" height="1" fill="#0A0710"></rect>
+              <rect x="6" y="2" width="1" height="1" fill="#0A0710"></rect>
+            </svg>
+            <div class="flex flex-col leading-none">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-cream leading-none">Rita</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-gold tabular-nums leading-none">960</span>
+            </div>
+            <div class="flex gap-0.5">
+              <span class="w-2.5 h-3.5 bg-red border border-outline"></span>
+              <span class="w-2.5 h-3.5 bg-red border border-outline"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CENTER POT & COMMUNITY CARDS -->
+      <div class="relative z-10 flex flex-col items-center gap-px-2 my-auto">
+        <div class="bg-night border-2 border-outline pixel-shadow-sm px-px-3 py-px-1 flex items-center gap-px-2">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="2" y="6" width="6" height="3" fill="#E5414F"></rect>
+            <rect x="2" y="3" width="6" height="3" fill="#F2B63C"></rect>
+            <rect x="3" y="3" width="4" height="1" fill="#FFF1CF"></rect>
+          </svg>
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-gold tabular-nums leading-none">Bote 320</span>
+        </div>
+
+        <div class="flex items-center justify-center gap-px-1">
+          <div class="w-11 h-16 bg-cream border-2 border-outline pixel-shadow-sm p-1 flex flex-col justify-between">
+            <span data-design-text-token="title-sm" class="font-headline text-title-sm text-outline leading-none">J</span>
+            <svg class="w-5 h-5 self-center" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="1" height="1" fill="#0A0710"></rect><rect x="2" y="1" width="3" height="1" fill="#0A0710"></rect><rect x="1" y="2" width="5" height="2" fill="#0A0710"></rect><rect x="3" y="4" width="1" height="2" fill="#0A0710"></rect><rect x="2" y="6" width="3" height="1" fill="#0A0710"></rect></svg>
+          </div>
+          <div class="w-11 h-16 bg-cream border-2 border-outline pixel-shadow-sm p-1 flex flex-col justify-between">
+            <span data-design-text-token="title-sm" class="font-headline text-title-sm text-outline leading-none">9</span>
+            <svg class="w-5 h-5 self-center" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="1" height="1" fill="#0A0710"></rect><rect x="2" y="1" width="3" height="1" fill="#0A0710"></rect><rect x="1" y="2" width="5" height="2" fill="#0A0710"></rect><rect x="3" y="4" width="1" height="2" fill="#0A0710"></rect><rect x="2" y="6" width="3" height="1" fill="#0A0710"></rect></svg>
+          </div>
+          <div class="w-11 h-16 bg-cream border-2 border-outline pixel-shadow-sm p-1 flex flex-col justify-between">
+            <span data-design-text-token="title-sm" class="font-headline text-title-sm text-outline leading-none">4</span>
+            <svg class="w-5 h-5 self-center" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="4" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="0" y="2" width="7" height="2" fill="#E5414F"></rect><rect x="1" y="4" width="5" height="1" fill="#E5414F"></rect><rect x="2" y="5" width="3" height="1" fill="#E5414F"></rect><rect x="3" y="6" width="1" height="1" fill="#E5414F"></rect></svg>
+          </div>
+          <div class="w-11 h-16 bg-teal-deep border-2 border-outline pixel-shadow-sm p-1 flex items-center justify-center">
+            <div class="w-full h-full bg-red border border-outline flex items-center justify-center">
+              <div class="w-3 h-3 bg-cream border border-outline"></div>
+            </div>
+          </div>
+          <div class="w-11 h-16 bg-teal-deep border-2 border-outline pixel-shadow-sm p-1 flex items-center justify-center">
+            <div class="w-full h-full bg-red border border-outline flex items-center justify-center">
+              <div class="w-3 h-3 bg-cream border border-outline"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LOWER ROW RIVALS: BETO (DIMMED, CARDS GONE) & NICO (RED TAG "TODO") -->
+      <div class="relative z-10 flex items-end justify-between px-px-1">
+        <!-- Beto 1.310 (dimmed, cards gone) -->
+        <div class="bg-plum border-2 border-outline px-px-2 py-px-1 flex items-center gap-px-1">
+          <svg class="w-6 h-6 shrink-0 opacity-60" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="2" y="2" width="6" height="6" fill="#A997C0"></rect>
+            <rect x="1" y="1" width="2" height="2" fill="#A997C0"></rect>
+            <rect x="7" y="1" width="2" height="2" fill="#A997C0"></rect>
+            <rect x="3" y="4" width="1" height="1" fill="#0A0710"></rect>
+            <rect x="6" y="4" width="1" height="1" fill="#0A0710"></rect>
+          </svg>
+          <div class="flex flex-col leading-none">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-lilac-gray leading-none">Beto</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-lilac-gray tabular-nums leading-none">1.310</span>
+          </div>
+        </div>
+
+        <!-- Nico 1.875 + Red Tag "TODO" -->
+        <div class="bg-night border-2 border-outline pixel-shadow-sm px-px-2 py-px-1 flex items-center gap-px-1">
+          <svg class="w-6 h-6 shrink-0" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="2" y="2" width="6" height="6" fill="#3E8FE0"></rect>
+            <rect x="2" y="1" width="2" height="1" fill="#3E8FE0"></rect>
+            <rect x="6" y="1" width="2" height="1" fill="#3E8FE0"></rect>
+            <rect x="3" y="4" width="1" height="1" fill="#FFF1CF"></rect>
+            <rect x="6" y="4" width="1" height="1" fill="#FFF1CF"></rect>
+            <rect x="4" y="6" width="2" height="1" fill="#F2B63C"></rect>
+          </svg>
+          <div class="flex flex-col leading-none">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-cream leading-none">Nico</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-gold tabular-nums leading-none">1.875</span>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm bg-red text-outline border border-outline px-1 leading-none">TODO</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOTTOM PLAYER AREA: YOUR CARDS K♠ Q♠ + PLATE "Tú 1.480" (NO HIGHLIGHT) + WIDE DARK TIN STRIP -->
+    <footer class="relative z-10 flex flex-col gap-px-2">
+      <div class="flex items-end justify-between gap-px-2">
+        <div class="flex items-center gap-px-2">
+          <div class="w-16 h-24 bg-cream border-2 border-outline pixel-shadow p-1.5 flex flex-col justify-between">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-outline leading-none">K</span>
+            <svg class="w-8 h-8 self-center" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="1" height="1" fill="#0A0710"></rect><rect x="2" y="1" width="3" height="1" fill="#0A0710"></rect><rect x="1" y="2" width="5" height="2" fill="#0A0710"></rect><rect x="3" y="4" width="1" height="2" fill="#0A0710"></rect><rect x="2" y="6" width="3" height="1" fill="#0A0710"></rect></svg>
+          </div>
+          <div class="w-16 h-24 bg-cream border-2 border-outline pixel-shadow p-1.5 flex flex-col justify-between">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-outline leading-none">Q</span>
+            <svg class="w-8 h-8 self-center" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="1" height="1" fill="#0A0710"></rect><rect x="2" y="1" width="3" height="1" fill="#0A0710"></rect><rect x="1" y="2" width="5" height="2" fill="#0A0710"></rect><rect x="3" y="4" width="1" height="2" fill="#0A0710"></rect><rect x="2" y="6" width="3" height="1" fill="#0A0710"></rect></svg>
+          </div>
+        </div>
+
+        <!-- Your Plate without highlight -->
+        <div class="flex-1 bg-night border-2 border-outline pixel-shadow p-px-2 flex items-baseline justify-between gap-px-1">
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-cream leading-none">Tú</span>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-gold tabular-nums leading-none">1.480</span>
+        </div>
+      </div>
+
+      <!-- WIDE DARK TIN STRIP (NO BUTTONS, NO GOLD) -->
+      <div class="min-h-12 w-full bg-night border-2 border-outline pixel-shadow px-px-3 flex items-center justify-center gap-px-2">
+        <span data-design-text-token="title-sm" class="font-title text-title-sm text-cream leading-none">Esperando a Sol…</span>
+        <div class="flex items-center gap-1" aria-hidden="true">
+          <span class="w-2.5 h-2.5 bg-turquoise border border-outline"></span>
+          <span class="w-2.5 h-2.5 bg-gold border border-outline"></span>
+          <span class="w-2.5 h-2.5 bg-turquoise border border-outline"></span>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+
+
+</body></html>

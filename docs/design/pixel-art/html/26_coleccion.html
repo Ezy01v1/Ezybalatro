@@ -1,0 +1,336 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>26 Coleccion</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'outline': '#0A0710',
+        'night': '#140F1F',
+        'plum': '#2A1638',
+        'plum-high': '#45235A',
+        'teal-deep': '#0F3B41',
+        'teal': '#1F7A78',
+        'turquoise': '#45D0B5',
+        'gold': '#F2B63C',
+        'gold-dark': '#A8691F',
+        'cream': '#FFF1CF',
+        'paper': '#E9CFA0',
+        'red': '#E5414F',
+        'orange': '#F47B3A',
+        'blue': '#3E8FE0',
+        'green': '#5DBB4B',
+        'lilac-gray': '#A997C0',
+      },
+      borderRadius: {
+        'none': '0px',
+        'DEFAULT': '0px',
+      },
+      spacing: {
+        'px-1': '4px',
+        'px-2': '8px',
+        'px-3': '12px',
+        'px-4': '16px',
+        'px-6': '24px',
+      },
+      fontFamily: {
+        'display': ['"Jersey 15"', 'sans-serif'],
+        'headline': ['"Jersey 15"', 'sans-serif'],
+        'title': ['"Jersey 15"', 'sans-serif'],
+        'stat': ['"Jersey 15"', 'sans-serif'],
+        'body': ['"VT323"', 'sans-serif'],
+        'label': ['"VT323"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '42px', letterSpacing: '0px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-sm': ['20px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'stat-lg': ['32px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['20px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['18px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['16px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['15px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'press': '80ms',
+      },
+      transitionDelay: {
+        'press': '0ms',
+      },
+      transitionTimingFunction: {
+        'press': 'steps(2, end)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Jersey+15&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=VT323&amp;display=swap" rel="stylesheet">
+  <style>
+    * { border-radius: 0 !important; box-sizing: border-box; }
+    .game-stage { width: 360px; min-height: 800px; }
+    .pixel-shadow { box-shadow: 4px 4px 0 #0A0710; }
+    .pixel-shadow-sm { box-shadow: 2px 2px 0 #0A0710; }
+    .dither-tin-table {
+      background-color: #0F3B41;
+      background-image: repeating-conic-gradient(#140F1F 0 25%, #0F3B41 0 50%);
+      background-size: 4px 4px;
+    }
+    .scanlines-bg {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(10, 7, 16, 0.3) 2px,
+        rgba(10, 7, 16, 0.3) 4px
+      );
+    }
+    .tin-frame {
+      background-color: #1F7A78;
+      box-shadow: inset 0 0 0 2px #45D0B5, 4px 4px 0 #0A0710;
+    }
+  </style>
+</head>
+<body class="bg-outline min-h-[884px] flex items-center justify-center p-0 m-0" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <main class="game-stage relative dither-tin-table border-2 border-outline overflow-hidden flex flex-col justify-between p-px-3 gap-px-2">
+    <div aria-hidden="true" class="absolute inset-0 scanlines-bg z-0 pointer-events-none"></div>
+
+    <!-- TOP CONTENT -->
+    <div class="relative z-10 flex flex-col gap-px-2">
+      <!-- HEADER -->
+      <header class="relative tin-frame border-2 border-outline p-px-2 flex items-center justify-center">
+        <span aria-hidden="true" class="absolute top-1 left-1 w-1 h-1 bg-cream"></span>
+        <span aria-hidden="true" class="absolute top-1 right-1 w-1 h-1 bg-cream"></span>
+        <span aria-hidden="true" class="absolute bottom-1 left-1 w-1 h-1 bg-cream"></span>
+        <span aria-hidden="true" class="absolute bottom-1 right-1 w-1 h-1 bg-cream"></span>
+        <h1 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-cream leading-none">Progreso</h1>
+      </header>
+
+      <!-- TABS -->
+      <div role="tablist" class="grid grid-cols-2 gap-px-2">
+        <button role="tab" aria-selected="false" type="button" class="min-h-12 bg-plum text-cream border-2 border-outline font-title text-title-sm flex items-center justify-center">
+          <span data-design-text-token="title-sm">Estadísticas</span>
+        </button>
+        <button role="tab" aria-selected="true" type="button" class="min-h-12 bg-cream text-outline border-2 border-outline pixel-shadow-sm font-title text-title-sm flex items-center justify-center">
+          <span data-design-text-token="title-sm">Colección</span>
+        </button>
+      </div>
+
+      <!-- COMODINES SECTION -->
+      <section class="bg-night border-2 border-outline pixel-shadow p-px-2 flex flex-col gap-px-1">
+        <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-cream leading-none">Comodines 18/50</h2>
+        <p data-design-text-token="label-sm" class="font-label text-label-sm text-lilac-gray leading-tight flex items-center flex-wrap gap-1">
+          <span>Se descubren al tenerlos en una run.</span>
+          <svg class="w-3.5 h-3.5 inline-block shrink-0" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="4" y="0" width="1" height="9" fill="#F2B63C"></rect>
+            <rect x="0" y="3" width="9" height="1" fill="#F2B63C"></rect>
+            <rect x="2" y="2" width="5" height="3" fill="#F2B63C"></rect>
+            <rect x="1" y="6" width="2" height="2" fill="#F2B63C"></rect>
+            <rect x="6" y="6" width="2" height="2" fill="#F2B63C"></rect>
+          </svg>
+          <span>= ganaste con él.</span>
+        </p>
+
+        <!-- 5x5 GRID OF 25 SQUARE JOKER TILES -->
+        <div class="grid grid-cols-5 gap-px-2 pt-px-1">
+          <!-- 1. Campfire (with star) -->
+          <div class="relative aspect-square bg-cream border-2 border-outline pixel-shadow-sm flex items-center justify-center">
+            <svg class="w-3 h-3 absolute top-0.5 right-0.5" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="3" y="0" width="1" height="7" fill="#F2B63C"></rect><rect x="0" y="2" width="7" height="1" fill="#F2B63C"></rect><rect x="2" y="1" width="3" height="3" fill="#F2B63C"></rect><rect x="1" y="5" width="2" height="2" fill="#F2B63C"></rect><rect x="4" y="5" width="2" height="2" fill="#F2B63C"></rect>
+            </svg>
+            <svg class="w-8 h-8" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="2" y="9" width="8" height="2" fill="#A8691F"></rect>
+              <rect x="4" y="3" width="4" height="6" fill="#E5414F"></rect>
+              <rect x="5" y="1" width="2" height="3" fill="#F47B3A"></rect>
+              <rect x="5" y="5" width="2" height="4" fill="#F2B63C"></rect>
+            </svg>
+          </div>
+
+          <!-- 2. Piggy bank -->
+          <div class="relative aspect-square bg-cream border-2 border-outline pixel-shadow-sm flex items-center justify-center">
+            <svg class="w-8 h-8" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="3" y="4" width="6" height="5" fill="#E5414F"></rect>
+              <rect x="5" y="2" width="2" height="2" fill="#F2B63C"></rect>
+              <rect x="9" y="6" width="2" height="2" fill="#F47B3A"></rect>
+              <rect x="3" y="9" width="2" height="2" fill="#0A0710"></rect>
+              <rect x="7" y="9" width="2" height="2" fill="#0A0710"></rect>
+              <rect x="7" y="5" width="1" height="1" fill="#FFF1CF"></rect>
+            </svg>
+          </div>
+
+          <!-- 3. Glass prism triangle (with star) -->
+          <div class="relative aspect-square bg-cream border-2 border-outline pixel-shadow-sm flex items-center justify-center">
+            <svg class="w-3 h-3 absolute top-0.5 right-0.5" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="3" y="0" width="1" height="7" fill="#F2B63C"></rect><rect x="0" y="2" width="7" height="1" fill="#F2B63C"></rect><rect x="2" y="1" width="3" height="3" fill="#F2B63C"></rect><rect x="1" y="5" width="2" height="2" fill="#F2B63C"></rect><rect x="4" y="5" width="2" height="2" fill="#F2B63C"></rect>
+            </svg>
+            <svg class="w-8 h-8" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="5" y="2" width="2" height="2" fill="#45D0B5"></rect>
+              <rect x="4" y="4" width="4" height="2" fill="#3E8FE0"></rect>
+              <rect x="3" y="6" width="6" height="2" fill="#45D0B5"></rect>
+              <rect x="2" y="8" width="8" height="2" fill="#1F7A78"></rect>
+            </svg>
+          </div>
+
+          <!-- 4. Heart -->
+          <div class="relative aspect-square bg-cream border-2 border-outline pixel-shadow-sm flex items-center justify-center">
+            <svg class="w-8 h-8" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="2" y="3" width="3" height="2" fill="#E5414F"></rect>
+              <rect x="7" y="3" width="3" height="2" fill="#E5414F"></rect>
+              <rect x="1" y="5" width="10" height="2" fill="#E5414F"></rect>
+              <rect x="2" y="7" width="8" height="2" fill="#E5414F"></rect>
+              <rect x="4" y="9" width="4" height="1" fill="#E5414F"></rect>
+              <rect x="5" y="10" width="2" height="1" fill="#E5414F"></rect>
+            </svg>
+          </div>
+
+          <!-- 5. Clover -->
+          <div class="relative aspect-square bg-cream border-2 border-outline pixel-shadow-sm flex items-center justify-center">
+            <svg class="w-8 h-8" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="4" y="2" width="4" height="3" fill="#5DBB4B"></rect>
+              <rect x="2" y="5" width="3" height="3" fill="#5DBB4B"></rect>
+              <rect x="7" y="5" width="3" height="3" fill="#5DBB4B"></rect>
+              <rect x="5" y="5" width="2" height="5" fill="#1F7A78"></rect>
+              <rect x="4" y="10" width="4" height="1" fill="#1F7A78"></rect>
+            </svg>
+          </div>
+
+          <!-- 6. Diamond -->
+          <div class="relative aspect-square bg-cream border-2 border-outline pixel-shadow-sm flex items-center justify-center">
+            <svg class="w-8 h-8" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="5" y="1" width="2" height="10" fill="#3E8FE0"></rect>
+              <rect x="4" y="2" width="4" height="8" fill="#3E8FE0"></rect>
+              <rect x="3" y="3" width="6" height="6" fill="#3E8FE0"></rect>
+              <rect x="2" y="4" width="8" height="4" fill="#3E8FE0"></rect>
+              <rect x="5" y="3" width="2" height="3" fill="#45D0B5"></rect>
+            </svg>
+          </div>
+
+          <!-- 7. Fan (with star) -->
+          <div class="relative aspect-square bg-cream border-2 border-outline pixel-shadow-sm flex items-center justify-center">
+            <svg class="w-3 h-3 absolute top-0.5 right-0.5" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="3" y="0" width="1" height="7" fill="#F2B63C"></rect><rect x="0" y="2" width="7" height="1" fill="#F2B63C"></rect><rect x="2" y="1" width="3" height="3" fill="#F2B63C"></rect><rect x="1" y="5" width="2" height="2" fill="#F2B63C"></rect><rect x="4" y="5" width="2" height="2" fill="#F2B63C"></rect>
+            </svg>
+            <svg class="w-8 h-8" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="2" y="3" width="8" height="3" fill="#E5414F"></rect>
+              <rect x="3" y="4" width="6" height="3" fill="#F2B63C"></rect>
+              <rect x="4" y="7" width="4" height="2" fill="#1F7A78"></rect>
+              <rect x="5" y="9" width="2" height="2" fill="#A8691F"></rect>
+            </svg>
+          </div>
+
+          <!-- 8. Spiral stair -->
+          <div class="relative aspect-square bg-cream border-2 border-outline pixel-shadow-sm flex items-center justify-center">
+            <svg class="w-8 h-8" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="5" y="1" width="2" height="10" fill="#0A0710"></rect>
+              <rect x="2" y="9" width="4" height="2" fill="#1F7A78"></rect>
+              <rect x="6" y="7" width="4" height="2" fill="#45D0B5"></rect>
+              <rect x="2" y="5" width="4" height="2" fill="#1F7A78"></rect>
+              <rect x="6" y="3" width="4" height="2" fill="#45D0B5"></rect>
+            </svg>
+          </div>
+
+          <!-- 9. Two tin dolls -->
+          <div class="relative aspect-square bg-cream border-2 border-outline pixel-shadow-sm flex items-center justify-center">
+            <svg class="w-8 h-8" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="2" y="3" width="3" height="3" fill="#1F7A78"></rect>
+              <rect x="2" y="6" width="3" height="4" fill="#E5414F"></rect>
+              <rect x="7" y="3" width="3" height="3" fill="#1F7A78"></rect>
+              <rect x="7" y="6" width="3" height="4" fill="#3E8FE0"></rect>
+              <rect x="5" y="7" width="2" height="1" fill="#F2B63C"></rect>
+            </svg>
+          </div>
+
+          <!-- 10-25: 16 dark silhouettes with ? -->
+          <div class="aspect-square bg-plum border-2 border-outline flex items-center justify-center"><span data-design-text-token="title-sm" class="font-title text-title-sm text-lilac-gray">?</span></div>
+          <div class="aspect-square bg-plum border-2 border-outline flex items-center justify-center"><span data-design-text-token="title-sm" class="font-title text-title-sm text-lilac-gray">?</span></div>
+          <div class="aspect-square bg-plum border-2 border-outline flex items-center justify-center"><span data-design-text-token="title-sm" class="font-title text-title-sm text-lilac-gray">?</span></div>
+          <div class="aspect-square bg-plum border-2 border-outline flex items-center justify-center"><span data-design-text-token="title-sm" class="font-title text-title-sm text-lilac-gray">?</span></div>
+          <div class="aspect-square bg-plum border-2 border-outline flex items-center justify-center"><span data-design-text-token="title-sm" class="font-title text-title-sm text-lilac-gray">?</span></div>
+          <div class="aspect-square bg-plum border-2 border-outline flex items-center justify-center"><span data-design-text-token="title-sm" class="font-title text-title-sm text-lilac-gray">?</span></div>
+          <div class="aspect-square bg-plum border-2 border-outline flex items-center justify-center"><span data-design-text-token="title-sm" class="font-title text-title-sm text-lilac-gray">?</span></div>
+          <div class="aspect-square bg-plum border-2 border-outline flex items-center justify-center"><span data-design-text-token="title-sm" class="font-title text-title-sm text-lilac-gray">?</span></div>
+          <div class="aspect-square bg-plum border-2 border-outline flex items-center justify-center"><span data-design-text-token="title-sm" class="font-title text-title-sm text-lilac-gray">?</span></div>
+          <div class="aspect-square bg-plum border-2 border-outline flex items-center justify-center"><span data-design-text-token="title-sm" class="font-title text-title-sm text-lilac-gray">?</span></div>
+          <div class="aspect-square bg-plum border-2 border-outline flex items-center justify-center"><span data-design-text-token="title-sm" class="font-title text-title-sm text-lilac-gray">?</span></div>
+          <div class="aspect-square bg-plum border-2 border-outline flex items-center justify-center"><span data-design-text-token="title-sm" class="font-title text-title-sm text-lilac-gray">?</span></div>
+          <div class="aspect-square bg-plum border-2 border-outline flex items-center justify-center"><span data-design-text-token="title-sm" class="font-title text-title-sm text-lilac-gray">?</span></div>
+          <div class="aspect-square bg-plum border-2 border-outline flex items-center justify-center"><span data-design-text-token="title-sm" class="font-title text-title-sm text-lilac-gray">?</span></div>
+          <div class="aspect-square bg-plum border-2 border-outline flex items-center justify-center"><span data-design-text-token="title-sm" class="font-title text-title-sm text-lilac-gray">?</span></div>
+          <div class="aspect-square bg-plum border-2 border-outline flex items-center justify-center"><span data-design-text-token="title-sm" class="font-title text-title-sm text-lilac-gray">?</span></div>
+        </div>
+      </section>
+
+      <!-- JEFES VENCIDOS SECTION -->
+      <section class="bg-night border-2 border-outline pixel-shadow p-px-2 flex flex-col gap-px-2">
+        <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-cream leading-none">Jefes vencidos 5/13</h2>
+        <div class="grid grid-cols-8 gap-1">
+          <!-- 1. Fog cloud -->
+          <div class="aspect-square bg-paper border-2 border-outline flex items-center justify-center">
+            <svg class="w-6 h-6" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="3" y="2" width="4" height="2" fill="#A997C0"></rect>
+              <rect x="1" y="4" width="8" height="3" fill="#FFF1CF"></rect>
+              <rect x="2" y="7" width="6" height="1" fill="#A997C0"></rect>
+            </svg>
+          </div>
+          <!-- 2. Tin clock -->
+          <div class="aspect-square bg-paper border-2 border-outline flex items-center justify-center">
+            <svg class="w-6 h-6" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="2" y="2" width="6" height="6" fill="#F2B63C"></rect>
+              <rect x="3" y="3" width="4" height="4" fill="#FFF1CF"></rect>
+              <rect x="4" y="3" width="1" height="2" fill="#0A0710"></rect>
+              <rect x="4" y="5" width="2" height="1" fill="#E5414F"></rect>
+            </svg>
+          </div>
+          <!-- 3. Mask -->
+          <div class="aspect-square bg-paper border-2 border-outline flex items-center justify-center">
+            <svg class="w-6 h-6" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="2" y="2" width="6" height="6" fill="#E5414F"></rect>
+              <rect x="3" y="4" width="1" height="1" fill="#0A0710"></rect>
+              <rect x="6" y="4" width="1" height="1" fill="#0A0710"></rect>
+              <rect x="3" y="6" width="4" height="1" fill="#F2B63C"></rect>
+            </svg>
+          </div>
+          <!-- 4. Thorn -->
+          <div class="aspect-square bg-paper border-2 border-outline flex items-center justify-center">
+            <svg class="w-6 h-6" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="4" y="1" width="2" height="8" fill="#5DBB4B"></rect>
+              <rect x="2" y="3" width="2" height="1" fill="#2A1638"></rect>
+              <rect x="6" y="5" width="2" height="1" fill="#2A1638"></rect>
+              <rect x="2" y="7" width="2" height="1" fill="#2A1638"></rect>
+            </svg>
+          </div>
+          <!-- 5. Moss -->
+          <div class="aspect-square bg-paper border-2 border-outline flex items-center justify-center">
+            <svg class="w-6 h-6" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="2" y="5" width="6" height="3" fill="#0F3B41"></rect>
+              <rect x="1" y="4" width="4" height="2" fill="#5DBB4B"></rect>
+              <rect x="5" y="3" width="4" height="3" fill="#1F7A78"></rect>
+            </svg>
+          </div>
+          <!-- 6-8: 3 dark silhouettes -->
+          <div class="aspect-square bg-plum border-2 border-outline flex items-center justify-center"><span data-design-text-token="label-sm" class="font-label text-label-sm text-lilac-gray">?</span></div>
+          <div class="aspect-square bg-plum border-2 border-outline flex items-center justify-center"><span data-design-text-token="label-sm" class="font-label text-label-sm text-lilac-gray">?</span></div>
+          <div class="aspect-square bg-plum border-2 border-outline flex items-center justify-center"><span data-design-text-token="label-sm" class="font-label text-label-sm text-lilac-gray">?</span></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- BOTTOM GOLD BUTTON -->
+    <footer class="relative z-10 pt-px-1">
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="min-h-12 w-full bg-gold text-outline border-2 border-outline pixel-shadow font-title text-title-sm flex items-center justify-center">
+        <span data-design-text-token="title-sm">Volver</span>
+      </button>
+    </footer>
+  </main>
+
+
+
+</body></html>

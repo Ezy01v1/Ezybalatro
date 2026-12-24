@@ -1,0 +1,365 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>02 Jefe</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'outline': '#0A0710',
+        'night': '#140F1F',
+        'plum': '#2A1638',
+        'plum-high': '#45235A',
+        'teal-deep': '#0F3B41',
+        'teal': '#1F7A78',
+        'turquoise': '#45D0B5',
+        'gold': '#F2B63C',
+        'gold-dark': '#A8691F',
+        'cream': '#FFF1CF',
+        'paper': '#E9CFA0',
+        'red': '#E5414F',
+        'orange': '#F47B3A',
+        'blue': '#3E8FE0',
+        'green': '#5DBB4B',
+        'lilac-gray': '#A997C0',
+      },
+      borderRadius: {
+        'none': '0px',
+        'DEFAULT': '0px',
+      },
+      spacing: {
+        'px-1': '4px',
+        'px-2': '8px',
+        'px-3': '12px',
+        'px-4': '16px',
+        'px-6': '24px',
+      },
+      fontFamily: {
+        'display': ['"Jersey 15"', 'sans-serif'],
+        'headline': ['"Jersey 15"', 'sans-serif'],
+        'title': ['"Jersey 15"', 'sans-serif'],
+        'stat': ['"Jersey 15"', 'sans-serif'],
+        'body': ['"VT323"', 'sans-serif'],
+        'label': ['"VT323"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '42px', letterSpacing: '0px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-sm': ['20px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'stat-lg': ['32px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['20px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['18px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['16px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['15px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'press': '80ms',
+      },
+      transitionDelay: {
+        'press': '0ms',
+      },
+      transitionTimingFunction: {
+        'press': 'steps(2, end)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Jersey+15&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=VT323&amp;display=swap" rel="stylesheet">
+  <style>
+    * { border-radius: 0 !important; box-sizing: border-box; }
+    .game-stage { width: 360px; min-height: 800px; }
+    .pixel-shadow { box-shadow: 4px 4px 0 #0A0710; }
+    .pixel-shadow-sm { box-shadow: 2px 2px 0 #0A0710; }
+    .dither-tin-table {
+      background-color: #0F3B41;
+      background-image: repeating-conic-gradient(#140F1F 0 25%, #0F3B41 0 50%);
+      background-size: 4px 4px;
+    }
+    .dither-fog {
+      background-color: rgba(169, 151, 192, 0.22);
+      background-image: repeating-conic-gradient(#A997C0 0 25%, #45235A 0 50%);
+      background-size: 4px 4px;
+    }
+    .scanlines-bg {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(10, 7, 16, 0.3) 2px,
+        rgba(10, 7, 16, 0.3) 4px
+      );
+    }
+    .tin-frame {
+      background-color: #1F7A78;
+      box-shadow: inset 0 0 0 2px #45D0B5, 4px 4px 0 #0A0710;
+    }
+    .loteria-tile {
+      background-color: #E9CFA0;
+      box-shadow: inset 0 0 0 2px #A8691F, 4px 4px 0 #0A0710;
+    }
+    .fan-card {
+      width: 76px;
+      height: 106px;
+      flex-shrink: 0;
+      margin-left: -39px;
+    }
+    .fan-card:first-child { margin-left: 0; }
+    .arc-1 { transform: translateY(-14px); }
+    .arc-2 { transform: translateY(-20px); }
+    .arc-3 { transform: translateY(2px); }
+    .arc-4 { transform: translateY(0px); }
+    .arc-5 { transform: translateY(0px); }
+    .arc-6 { transform: translateY(2px); }
+    .arc-7 { transform: translateY(6px); }
+    .arc-8 { transform: translateY(12px); }
+    .card-selected-shadow { box-shadow: 0 -4px 0 #45D0B5, 4px 4px 0 #0A0710; }
+  </style>
+</head>
+<body class="bg-outline min-h-[884px] flex items-center justify-center p-0 m-0" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <main class="game-stage relative dither-tin-table border-2 border-outline overflow-hidden flex flex-col justify-between p-px-3">
+    <!-- 3 Large Banks of 2-Tone Lilac-Gray Dithered Pixel Fog behind cards & lower half + Scanlines strictly behind UI -->
+    <div aria-hidden="true" class="absolute inset-0 z-0 pointer-events-none">
+      <!-- Fog Bank 1 (mid-lower left, drifting behind upper-card edge) -->
+      <div class="absolute bottom-64 -left-4 w-72 h-28 opacity-85">
+        <div class="absolute top-0 left-8 w-44 h-6 dither-fog"></div>
+        <div class="absolute top-6 left-2 w-60 h-10 dither-fog"></div>
+        <div class="absolute top-16 left-0 w-72 h-12 dither-fog"></div>
+      </div>
+      <!-- Fog Bank 2 (lower right, drifting directly behind the 8-card fan) -->
+      <div class="absolute bottom-32 -right-4 w-80 h-32 opacity-90">
+        <div class="absolute top-0 right-10 w-48 h-8 dither-fog"></div>
+        <div class="absolute top-8 right-2 w-68 h-12 dither-fog"></div>
+        <div class="absolute top-20 right-0 w-80 h-12 dither-fog"></div>
+      </div>
+      <!-- Fog Bank 3 (bottom sweep across lower half) -->
+      <div class="absolute bottom-4 left-0 right-0 h-28 opacity-85">
+        <div class="absolute top-0 left-6 w-56 h-8 dither-fog"></div>
+        <div class="absolute top-6 right-4 w-52 h-10 dither-fog"></div>
+        <div class="absolute bottom-0 left-0 right-0 h-14 dither-fog"></div>
+      </div>
+      <div class="absolute inset-0 scanlines-bg"></div>
+    </div>
+
+    <!-- TOP HUD -->
+    <div class="relative z-10 flex flex-col gap-px-2">
+      <!-- 1. HEADER PLATE + RED BOSS TAG -->
+      <header class="flex flex-col gap-px-1">
+        <div class="flex items-center justify-between gap-px-2">
+          <div class="relative flex-1 tin-frame border-2 border-outline px-px-3 py-px-2 flex items-center justify-between min-h-12">
+            <span aria-hidden="true" class="absolute top-1 left-1 w-1 h-1 bg-cream"></span>
+            <span aria-hidden="true" class="absolute top-1 right-1 w-1 h-1 bg-cream"></span>
+            <span aria-hidden="true" class="absolute bottom-1 left-1 w-1 h-1 bg-cream"></span>
+            <span aria-hidden="true" class="absolute bottom-1 right-1 w-1 h-1 bg-cream"></span>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-cream">Nivel 3 · La Niebla</span>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-gold bg-night border-2 border-outline px-px-2 py-px-1">$7</span>
+          </div>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Ayuda" class="w-12 h-12 shrink-0 flex items-center justify-center bg-plum-high text-cream border-2 border-outline pixel-shadow font-title text-title-sm">
+            <span data-design-text-token="title-sm">?</span>
+          </button>
+        </div>
+        <div class="bg-red text-outline border-2 border-outline pixel-shadow-sm px-px-2 py-px-1 self-start">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">Las ♠ no puntúan</span>
+        </div>
+      </header>
+
+      <!-- 2. PAPER PANEL: 0 de 3.960 + EMPTY BAR -->
+      <section class="relative loteria-tile border-2 border-outline p-px-2 flex flex-col gap-px-1">
+        <div class="flex items-baseline gap-px-2">
+          <span data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-outline">0</span>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-plum">de 3.960</span>
+        </div>
+        <div class="w-full h-4 bg-night border-2 border-outline p-0.5 flex"></div>
+      </section>
+
+      <!-- 3. ROW OF 5 JOKER SLOTS (4 JOKERS + 1 EMPTY) -->
+      <section class="grid grid-cols-5 gap-px-1">
+        <!-- 1. Brasa -->
+        <div class="bg-cream text-outline border-2 border-outline pixel-shadow-sm p-px-1 flex flex-col items-center justify-between min-h-24">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline leading-none">Brasa</span>
+          <svg class="w-8 h-8" viewBox="0 0 16 16" shape-rendering="crispEdges">
+            <rect x="3" y="12" width="10" height="2" fill="#A8691F"></rect>
+            <rect x="2" y="13" width="12" height="2" fill="#0A0710"></rect>
+            <rect x="6" y="4" width="4" height="8" fill="#E5414F"></rect>
+            <rect x="5" y="6" width="6" height="6" fill="#E5414F"></rect>
+            <rect x="7" y="2" width="2" height="3" fill="#F47B3A"></rect>
+            <rect x="6" y="6" width="4" height="5" fill="#F47B3A"></rect>
+            <rect x="7" y="8" width="2" height="4" fill="#F2B63C"></rect>
+          </svg>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-red bg-night px-px-1 leading-none">+4 mult</span>
+        </div>
+        <!-- 2. Pareja Feliz -->
+        <div class="bg-cream text-outline border-2 border-outline pixel-shadow-sm p-px-1 flex flex-col items-center justify-between min-h-24">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline leading-none text-center">Pareja Feliz</span>
+          <svg class="w-8 h-8" viewBox="0 0 16 16" shape-rendering="crispEdges">
+            <rect x="2" y="4" width="5" height="6" fill="#E5414F"></rect>
+            <rect x="9" y="4" width="5" height="6" fill="#3E8FE0"></rect>
+            <rect x="3" y="6" width="1" height="1" fill="#FFF1CF"></rect>
+            <rect x="5" y="6" width="1" height="1" fill="#FFF1CF"></rect>
+            <rect x="10" y="6" width="1" height="1" fill="#FFF1CF"></rect>
+            <rect x="12" y="6" width="1" height="1" fill="#FFF1CF"></rect>
+          </svg>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-cream bg-night px-px-1 leading-none">Par +8</span>
+        </div>
+        <!-- 3. Abanico -->
+        <div class="bg-cream text-outline border-2 border-outline pixel-shadow-sm p-px-1 flex flex-col items-center justify-between min-h-24">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline leading-none">Abanico</span>
+          <svg class="w-8 h-8" viewBox="0 0 16 16" shape-rendering="crispEdges">
+            <rect x="2" y="6" width="12" height="4" fill="#45D0B5"></rect>
+            <rect x="4" y="4" width="8" height="2" fill="#F2B63C"></rect>
+            <rect x="6" y="10" width="4" height="3" fill="#A8691F"></rect>
+          </svg>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-turquoise bg-night px-px-1 leading-none">Color +60</span>
+        </div>
+        <!-- 4. Prisma -->
+        <div class="bg-cream text-outline border-2 border-outline pixel-shadow-sm p-px-1 flex flex-col items-center justify-between min-h-24">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline leading-none">Prisma</span>
+          <svg class="w-8 h-8" viewBox="0 0 16 16" shape-rendering="crispEdges">
+            <rect x="7" y="2" width="2" height="2" fill="#45D0B5"></rect>
+            <rect x="5" y="4" width="6" height="3" fill="#3E8FE0"></rect>
+            <rect x="3" y="7" width="10" height="4" fill="#E5414F"></rect>
+            <rect x="2" y="11" width="12" height="2" fill="#F2B63C"></rect>
+          </svg>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-red bg-night px-px-1 leading-none">×1,5</span>
+        </div>
+        <!-- 5. Empty -->
+        <div class="bg-teal-deep border-2 border-dashed border-paper min-h-24"></div>
+      </section>
+
+      <!-- 4. TIN PLATE: Par nv 1 + 12 x 2 -->
+      <section class="relative tin-frame border-2 border-outline p-px-2 flex flex-col items-center gap-px-1">
+        <span aria-hidden="true" class="absolute top-1 left-1 w-1 h-1 bg-cream"></span>
+        <span aria-hidden="true" class="absolute top-1 right-1 w-1 h-1 bg-cream"></span>
+        <span aria-hidden="true" class="absolute bottom-1 left-1 w-1 h-1 bg-cream"></span>
+        <span aria-hidden="true" class="absolute bottom-1 right-1 w-1 h-1 bg-cream"></span>
+        <div class="flex items-baseline gap-px-2 bg-night border-2 border-outline px-px-3 py-px-1">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-cream">Par</h2>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-lilac-gray">nv 1</span>
+        </div>
+        <div class="flex items-center justify-center gap-px-2 w-full">
+          <div class="flex-1 bg-turquoise text-outline border-2 border-outline pixel-shadow-sm py-px-1 px-px-2 text-center">
+            <span data-design-text-token="stat-lg" class="font-stat text-stat-lg text-outline">12</span>
+          </div>
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-cream">×</span>
+          <div class="flex-1 bg-red text-outline border-2 border-outline pixel-shadow-sm py-px-1 px-px-2 text-center">
+            <span data-design-text-token="stat-lg" class="font-stat text-stat-lg text-outline">2</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. TOOLS ROW -->
+      <section class="grid grid-cols-4 gap-px-1 items-stretch">
+        <button type="button" class="min-h-12 bg-plum-high text-cream border-2 border-outline pixel-shadow-sm px-px-1 flex items-center justify-center text-center">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-cream leading-none">Valor / Palo</span>
+        </button>
+        <button type="button" class="min-h-12 bg-cream text-outline border-2 border-outline pixel-shadow-sm px-px-1 flex items-center justify-center text-center">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline leading-none">Estudio: Color</span>
+        </button>
+        <div class="min-h-12 bg-night border-2 border-dashed border-lilac-gray px-px-1"></div>
+        <button type="button" class="min-h-12 bg-paper text-outline border-2 border-outline pixel-shadow-sm px-px-1 flex items-center justify-center gap-px-1">
+          <svg class="w-4 h-5 shrink-0" viewBox="0 0 8 10" shape-rendering="crispEdges">
+            <rect x="0" y="0" width="8" height="10" fill="#0A0710"></rect>
+            <rect x="1" y="1" width="6" height="8" fill="#1F7A78"></rect>
+            <rect x="2" y="2" width="4" height="6" fill="#E5414F"></rect>
+            <rect x="3" y="4" width="2" height="2" fill="#FFF1CF"></rect>
+          </svg>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline leading-none">Mazo 44</span>
+        </button>
+      </section>
+    </div>
+
+    <!-- 6. CURVED FAN OF 8 CARDS: K♥ K♣ J♦ 9♠ 8♥ 6♠ 5♦ 2♠ -->
+    <section class="relative z-10 flex items-end justify-center pt-px-6 pb-px-2 min-h-[146px]">
+      <div class="flex items-end justify-center">
+        <!-- 1. K♥ (selected) -->
+        <article class="fan-card arc-1 card-selected-shadow bg-cream border-2 border-outline p-px-1 flex flex-col justify-between relative z-10">
+          <div class="flex flex-col items-start leading-none">
+            <span data-design-text-token="title-sm" class="font-headline text-title-sm text-outline">K</span>
+            <svg class="w-4 h-4" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="1" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="4" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="0" y="2" width="7" height="2" fill="#E5414F"></rect><rect x="1" y="4" width="5" height="1" fill="#E5414F"></rect><rect x="2" y="5" width="3" height="1" fill="#E5414F"></rect><rect x="3" y="6" width="1" height="1" fill="#E5414F"></rect></svg>
+          </div>
+          <svg class="w-7 h-7 self-center" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="1" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="4" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="0" y="2" width="7" height="2" fill="#E5414F"></rect><rect x="1" y="4" width="5" height="1" fill="#E5414F"></rect><rect x="2" y="5" width="3" height="1" fill="#E5414F"></rect><rect x="3" y="6" width="1" height="1" fill="#E5414F"></rect></svg>
+        </article>
+        <!-- 2. K♣ (selected) -->
+        <article class="fan-card arc-2 card-selected-shadow bg-cream border-2 border-outline p-px-1 flex flex-col justify-between relative z-20">
+          <div class="flex flex-col items-start leading-none">
+            <span data-design-text-token="title-sm" class="font-headline text-title-sm text-outline">K</span>
+            <svg class="w-4 h-4" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="2" y="0" width="3" height="2" fill="#5DBB4B"></rect><rect x="0" y="2" width="3" height="2" fill="#5DBB4B"></rect><rect x="4" y="2" width="3" height="2" fill="#5DBB4B"></rect><rect x="3" y="2" width="1" height="4" fill="#5DBB4B"></rect><rect x="2" y="6" width="3" height="1" fill="#5DBB4B"></rect></svg>
+          </div>
+          <svg class="w-7 h-7 self-center" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="2" y="0" width="3" height="2" fill="#5DBB4B"></rect><rect x="0" y="2" width="3" height="2" fill="#5DBB4B"></rect><rect x="4" y="2" width="3" height="2" fill="#5DBB4B"></rect><rect x="3" y="2" width="1" height="4" fill="#5DBB4B"></rect><rect x="2" y="6" width="3" height="1" fill="#5DBB4B"></rect></svg>
+        </article>
+        <!-- 3. J♦ -->
+        <article class="fan-card arc-3 pixel-shadow bg-cream border-2 border-outline p-px-1 flex flex-col justify-between relative z-30">
+          <div class="flex flex-col items-start leading-none">
+            <span data-design-text-token="title-sm" class="font-headline text-title-sm text-outline">J</span>
+            <svg class="w-4 h-4" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="3" y="0" width="1" height="7" fill="#3E8FE0"></rect><rect x="2" y="1" width="3" height="5" fill="#3E8FE0"></rect><rect x="1" y="2" width="5" height="3" fill="#3E8FE0"></rect><rect x="0" y="3" width="7" height="1" fill="#3E8FE0"></rect></svg>
+          </div>
+          <svg class="w-7 h-7 self-center" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="3" y="0" width="1" height="7" fill="#3E8FE0"></rect><rect x="2" y="1" width="3" height="5" fill="#3E8FE0"></rect><rect x="1" y="2" width="5" height="3" fill="#3E8FE0"></rect><rect x="0" y="3" width="7" height="1" fill="#3E8FE0"></rect></svg>
+        </article>
+        <!-- 4. 9♠ (dimmed with X on top-left strip below suit) -->
+        <article class="fan-card arc-4 pixel-shadow bg-paper border-2 border-outline p-px-1 flex flex-col justify-between relative z-40">
+          <div class="flex flex-col items-start gap-0.5 leading-none">
+            <span data-design-text-token="title-sm" class="font-headline text-title-sm text-plum">9</span>
+            <svg class="w-4 h-4" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="3" y="0" width="1" height="1" fill="#0A0710"></rect><rect x="2" y="1" width="3" height="1" fill="#0A0710"></rect><rect x="1" y="2" width="5" height="2" fill="#0A0710"></rect><rect x="3" y="4" width="1" height="2" fill="#0A0710"></rect><rect x="2" y="6" width="3" height="1" fill="#0A0710"></rect></svg>
+            <svg class="w-3.5 h-3.5 mt-0.5" viewBox="0 0 5 5" shape-rendering="crispEdges"><rect x="0" y="0" width="1" height="1" fill="#E5414F"></rect><rect x="4" y="0" width="1" height="1" fill="#E5414F"></rect><rect x="1" y="1" width="1" height="1" fill="#E5414F"></rect><rect x="3" y="1" width="1" height="1" fill="#E5414F"></rect><rect x="2" y="2" width="1" height="1" fill="#E5414F"></rect><rect x="1" y="3" width="1" height="1" fill="#E5414F"></rect><rect x="3" y="3" width="1" height="1" fill="#E5414F"></rect><rect x="0" y="4" width="1" height="1" fill="#E5414F"></rect><rect x="4" y="4" width="1" height="1" fill="#E5414F"></rect></svg>
+          </div>
+          <svg class="w-7 h-7 self-center opacity-50" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="3" y="0" width="1" height="1" fill="#0A0710"></rect><rect x="2" y="1" width="3" height="1" fill="#0A0710"></rect><rect x="1" y="2" width="5" height="2" fill="#0A0710"></rect><rect x="3" y="4" width="1" height="2" fill="#0A0710"></rect><rect x="2" y="6" width="3" height="1" fill="#0A0710"></rect></svg>
+        </article>
+        <!-- 5. 8♥ -->
+        <article class="fan-card arc-5 pixel-shadow bg-cream border-2 border-outline p-px-1 flex flex-col justify-between relative z-50">
+          <div class="flex flex-col items-start leading-none">
+            <span data-design-text-token="title-sm" class="font-headline text-title-sm text-outline">8</span>
+            <svg class="w-4 h-4" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="1" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="4" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="0" y="2" width="7" height="2" fill="#E5414F"></rect><rect x="1" y="4" width="5" height="1" fill="#E5414F"></rect><rect x="2" y="5" width="3" height="1" fill="#E5414F"></rect><rect x="3" y="6" width="1" height="1" fill="#E5414F"></rect></svg>
+          </div>
+          <svg class="w-7 h-7 self-center" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="1" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="4" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="0" y="2" width="7" height="2" fill="#E5414F"></rect><rect x="1" y="4" width="5" height="1" fill="#E5414F"></rect><rect x="2" y="5" width="3" height="1" fill="#E5414F"></rect><rect x="3" y="6" width="1" height="1" fill="#E5414F"></rect></svg>
+        </article>
+        <!-- 6. 6♠ (dimmed with X on top-left strip below suit) -->
+        <article class="fan-card arc-6 pixel-shadow bg-paper border-2 border-outline p-px-1 flex flex-col justify-between relative z-[60]">
+          <div class="flex flex-col items-start gap-0.5 leading-none">
+            <span data-design-text-token="title-sm" class="font-headline text-title-sm text-plum">6</span>
+            <svg class="w-4 h-4" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="3" y="0" width="1" height="1" fill="#0A0710"></rect><rect x="2" y="1" width="3" height="1" fill="#0A0710"></rect><rect x="1" y="2" width="5" height="2" fill="#0A0710"></rect><rect x="3" y="4" width="1" height="2" fill="#0A0710"></rect><rect x="2" y="6" width="3" height="1" fill="#0A0710"></rect></svg>
+            <svg class="w-3.5 h-3.5 mt-0.5" viewBox="0 0 5 5" shape-rendering="crispEdges"><rect x="0" y="0" width="1" height="1" fill="#E5414F"></rect><rect x="4" y="0" width="1" height="1" fill="#E5414F"></rect><rect x="1" y="1" width="1" height="1" fill="#E5414F"></rect><rect x="3" y="1" width="1" height="1" fill="#E5414F"></rect><rect x="2" y="2" width="1" height="1" fill="#E5414F"></rect><rect x="1" y="3" width="1" height="1" fill="#E5414F"></rect><rect x="3" y="3" width="1" height="1" fill="#E5414F"></rect><rect x="0" y="4" width="1" height="1" fill="#E5414F"></rect><rect x="4" y="4" width="1" height="1" fill="#E5414F"></rect></svg>
+          </div>
+          <svg class="w-7 h-7 self-center opacity-50" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="3" y="0" width="1" height="1" fill="#0A0710"></rect><rect x="2" y="1" width="3" height="1" fill="#0A0710"></rect><rect x="1" y="2" width="5" height="2" fill="#0A0710"></rect><rect x="3" y="4" width="1" height="2" fill="#0A0710"></rect><rect x="2" y="6" width="3" height="1" fill="#0A0710"></rect></svg>
+        </article>
+        <!-- 7. 5♦ -->
+        <article class="fan-card arc-7 pixel-shadow bg-cream border-2 border-outline p-px-1 flex flex-col justify-between relative z-[70]">
+          <div class="flex flex-col items-start leading-none">
+            <span data-design-text-token="title-sm" class="font-headline text-title-sm text-outline">5</span>
+            <svg class="w-4 h-4" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="3" y="0" width="1" height="7" fill="#3E8FE0"></rect><rect x="2" y="1" width="3" height="5" fill="#3E8FE0"></rect><rect x="1" y="2" width="5" height="3" fill="#3E8FE0"></rect><rect x="0" y="3" width="7" height="1" fill="#3E8FE0"></rect></svg>
+          </div>
+          <svg class="w-7 h-7 self-center" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="3" y="0" width="1" height="7" fill="#3E8FE0"></rect><rect x="2" y="1" width="3" height="5" fill="#3E8FE0"></rect><rect x="1" y="2" width="5" height="3" fill="#3E8FE0"></rect><rect x="0" y="3" width="7" height="1" fill="#3E8FE0"></rect></svg>
+        </article>
+        <!-- 8. 2♠ (dimmed with X on top-left strip below suit) -->
+        <article class="fan-card arc-8 pixel-shadow bg-paper border-2 border-outline p-px-1 flex flex-col justify-between relative z-[80]">
+          <div class="flex flex-col items-start gap-0.5 leading-none">
+            <span data-design-text-token="title-sm" class="font-headline text-title-sm text-plum">2</span>
+            <svg class="w-4 h-4" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="3" y="0" width="1" height="1" fill="#0A0710"></rect><rect x="2" y="1" width="3" height="1" fill="#0A0710"></rect><rect x="1" y="2" width="5" height="2" fill="#0A0710"></rect><rect x="3" y="4" width="1" height="2" fill="#0A0710"></rect><rect x="2" y="6" width="3" height="1" fill="#0A0710"></rect></svg>
+            <svg class="w-3.5 h-3.5 mt-0.5" viewBox="0 0 5 5" shape-rendering="crispEdges"><rect x="0" y="0" width="1" height="1" fill="#E5414F"></rect><rect x="4" y="0" width="1" height="1" fill="#E5414F"></rect><rect x="1" y="1" width="1" height="1" fill="#E5414F"></rect><rect x="3" y="1" width="1" height="1" fill="#E5414F"></rect><rect x="2" y="2" width="1" height="1" fill="#E5414F"></rect><rect x="1" y="3" width="1" height="1" fill="#E5414F"></rect><rect x="3" y="3" width="1" height="1" fill="#E5414F"></rect><rect x="0" y="4" width="1" height="1" fill="#E5414F"></rect><rect x="4" y="4" width="1" height="1" fill="#E5414F"></rect></svg>
+          </div>
+          <svg class="w-7 h-7 self-center opacity-50" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="3" y="0" width="1" height="1" fill="#0A0710"></rect><rect x="2" y="1" width="3" height="1" fill="#0A0710"></rect><rect x="1" y="2" width="5" height="2" fill="#0A0710"></rect><rect x="3" y="4" width="1" height="2" fill="#0A0710"></rect><rect x="2" y="6" width="3" height="1" fill="#0A0710"></rect></svg>
+        </article>
+      </div>
+    </section>
+
+    <!-- 7. BOTTOM ACTIONS -->
+    <footer class="relative z-10 grid grid-cols-2 gap-px-2 pb-px-1">
+      <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="min-h-12 px-px-2 py-px-2 bg-plum-high text-cream border-2 border-outline pixel-shadow font-title text-title-sm flex items-center justify-center">
+        <span data-design-text-token="title-sm">Descartar 3</span>
+      </button>
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="min-h-12 px-px-2 py-px-2 bg-gold text-outline border-2 border-outline pixel-shadow font-title text-title-sm flex items-center justify-center">
+        <span data-design-text-token="title-sm">Jugar mano 4</span>
+      </button>
+    </footer>
+  </main>
+
+
+
+</body></html>

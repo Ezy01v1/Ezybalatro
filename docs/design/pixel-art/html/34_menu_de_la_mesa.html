@@ -1,0 +1,181 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>34 Menu de la mesa</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'outline': '#0A0710',
+        'night': '#140F1F',
+        'plum': '#2A1638',
+        'plum-high': '#45235A',
+        'teal-deep': '#0F3B41',
+        'teal': '#1F7A78',
+        'turquoise': '#45D0B5',
+        'gold': '#F2B63C',
+        'gold-dark': '#A8691F',
+        'cream': '#FFF1CF',
+        'paper': '#E9CFA0',
+        'red': '#E5414F',
+        'orange': '#F47B3A',
+        'blue': '#3E8FE0',
+        'green': '#5DBB4B',
+        'lilac-gray': '#A997C0',
+      },
+      borderRadius: {
+        'none': '0px',
+        'DEFAULT': '0px',
+      },
+      spacing: {
+        'px-1': '4px',
+        'px-2': '8px',
+        'px-3': '12px',
+        'px-4': '16px',
+        'px-6': '24px',
+      },
+      fontFamily: {
+        'display': ['"Jersey 15"', 'sans-serif'],
+        'headline': ['"Jersey 15"', 'sans-serif'],
+        'title': ['"Jersey 15"', 'sans-serif'],
+        'stat': ['"Jersey 15"', 'sans-serif'],
+        'body': ['"VT323"', 'sans-serif'],
+        'label': ['"VT323"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '42px', letterSpacing: '0px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-sm': ['20px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'stat-lg': ['32px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['20px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['18px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['16px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['15px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'press': '80ms',
+      },
+      transitionDelay: {
+        'press': '0ms',
+      },
+      transitionTimingFunction: {
+        'press': 'steps(2, end)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Jersey+15&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=VT323&amp;display=swap" rel="stylesheet">
+  <style>
+    * { border-radius: 0 !important; box-sizing: border-box; }
+    .game-stage { width: 360px; min-height: 800px; }
+    .pixel-shadow { box-shadow: 4px 4px 0 #0A0710; }
+    .dither-tin-table {
+      background-color: #0F3B41;
+      background-image: repeating-conic-gradient(#140F1F 0 25%, #0F3B41 0 50%);
+      background-size: 4px 4px;
+    }
+    .tin-frame {
+      background-color: #1F7A78;
+      box-shadow: inset 0 0 0 2px #45D0B5, 4px 4px 0 #0A0710;
+    }
+    .loteria-tile {
+      background-color: #E9CFA0;
+      box-shadow: inset 0 0 0 2px #A8691F, 4px 4px 0 #0A0710;
+    }
+  </style>
+</head>
+<body class="bg-outline min-h-[884px] flex items-center justify-center p-0 m-0" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <main class="game-stage relative dither-tin-table border-2 border-outline overflow-hidden flex flex-col justify-end">
+    <!-- DIMMED TABLE 28 BEHIND -->
+    <div aria-hidden="true" class="absolute inset-0 p-px-2 flex flex-col justify-between opacity-30 pointer-events-none select-none">
+      <div class="flex items-center justify-between">
+        <div class="tin-frame border-2 border-outline px-px-3 py-px-1">
+          <span class="font-title text-title-sm text-cream leading-none">Ciegas 10/20</span>
+        </div>
+        <div class="w-12 h-12 bg-plum-high border-2 border-outline"></div>
+      </div>
+      <div class="relative flex-1 my-px-2">
+        <svg class="absolute inset-0 w-full h-full" viewBox="0 0 344 420" preserveAspectRatio="none" shape-rendering="crispEdges">
+          <rect x="32" y="16" width="280" height="380" fill="#0A0710"></rect>
+          <rect x="36" y="20" width="272" height="372" fill="#A8691F"></rect>
+          <rect x="44" y="28" width="256" height="356" fill="#1F7A78"></rect>
+        </svg>
+        <div class="relative z-10 h-full flex flex-col items-center justify-center gap-px-2">
+          <div class="bg-night border-2 border-outline px-px-3 py-px-1">
+            <span class="font-title text-title-sm text-gold leading-none">Bote 320</span>
+          </div>
+          <div class="flex gap-px-1">
+            <div class="w-11 h-16 bg-cream border-2 border-outline"></div>
+            <div class="w-11 h-16 bg-cream border-2 border-outline"></div>
+            <div class="w-11 h-16 bg-cream border-2 border-outline"></div>
+            <div class="w-11 h-16 bg-red border-2 border-outline"></div>
+            <div class="w-11 h-16 bg-red border-2 border-outline"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DARK SCRIM -->
+    <div aria-hidden="true" class="absolute inset-0 bg-outline/75 z-10 pointer-events-none"></div>
+
+    <!-- BOTTOM TIN SHEET -->
+    <section role="dialog" aria-modal="true" aria-labelledby="mesa-title" class="relative z-20 w-full tin-frame border-t-4 border-x-2 border-b-2 border-outline p-px-3 flex flex-col gap-px-3">
+      <span aria-hidden="true" class="absolute top-1.5 left-1.5 w-1 h-1 bg-cream"></span>
+      <span aria-hidden="true" class="absolute top-1.5 right-1.5 w-1 h-1 bg-cream"></span>
+      <span aria-hidden="true" class="absolute bottom-1.5 left-1.5 w-1 h-1 bg-cream"></span>
+      <span aria-hidden="true" class="absolute bottom-1.5 right-1.5 w-1 h-1 bg-cream"></span>
+
+      <h1 id="mesa-title" data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-cream text-center leading-none">Mesa</h1>
+
+      <!-- TWO BIG LIST BUTTONS WITH ICONS -->
+      <div class="flex flex-col gap-px-2">
+        <!-- Sentarme fuera (chair icon) -->
+        <button type="button" class="min-h-14 w-full bg-cream text-outline border-2 border-outline pixel-shadow px-px-3 flex items-center gap-px-3 text-left">
+          <svg class="w-7 h-7 shrink-0" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="3" y="2" width="2" height="6" fill="#0A0710"></rect>
+            <rect x="3" y="7" width="8" height="2" fill="#A8691F"></rect>
+            <rect x="3" y="9" width="2" height="4" fill="#0A0710"></rect>
+            <rect x="9" y="9" width="2" height="4" fill="#0A0710"></rect>
+          </svg>
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-outline">Sentarme fuera</span>
+        </button>
+
+        <!-- Salir de la mesa (door icon, red outline) -->
+        <button type="button" class="min-h-14 w-full bg-night text-red border-2 border-red pixel-shadow px-px-3 flex items-center gap-px-3 text-left">
+          <svg class="w-7 h-7 shrink-0" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="3" y="1" width="7" height="12" fill="#E5414F"></rect>
+            <rect x="4" y="2" width="5" height="10" fill="#140F1F"></rect>
+            <rect x="7" y="6" width="1" height="2" fill="#F2B63C"></rect>
+            <rect x="10" y="6" width="3" height="2" fill="#E5414F"></rect>
+          </svg>
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-red">Salir de la mesa</span>
+        </button>
+      </div>
+
+      <!-- PAPER WARNING CARD (NO GOLD BUTTON) -->
+      <div class="loteria-tile border-2 border-outline p-px-3 flex flex-col gap-px-3">
+        <p data-design-text-token="body-md" class="font-body text-body-md text-plum leading-snug text-center">Si sales ahora, te retiras de esta mano. ¿Salir?</p>
+        <div class="grid grid-cols-2 gap-px-2">
+          <button type="button" class="min-h-12 bg-red text-outline border-2 border-outline pixel-shadow font-title text-title-sm flex items-center justify-center">
+            <span data-design-text-token="title-sm">Salir</span>
+          </button>
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="min-h-12 bg-plum-high text-cream border-2 border-outline pixel-shadow font-title text-title-sm flex items-center justify-center">
+            <span data-design-text-token="title-sm">Cancelar</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+
+
+</body></html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>20 Tutorial</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'outline': '#0A0710',
+        'night': '#140F1F',
+        'plum': '#2A1638',
+        'plum-high': '#45235A',
+        'teal-deep': '#0F3B41',
+        'teal': '#1F7A78',
+        'turquoise': '#45D0B5',
+        'gold': '#F2B63C',
+        'gold-dark': '#A8691F',
+        'cream': '#FFF1CF',
+        'paper': '#E9CFA0',
+        'red': '#E5414F',
+        'orange': '#F47B3A',
+        'blue': '#3E8FE0',
+        'green': '#5DBB4B',
+        'lilac-gray': '#A997C0',
+      },
+      borderRadius: {
+        'none': '0px',
+        'DEFAULT': '0px',
+      },
+      spacing: {
+        'px-1': '4px',
+        'px-2': '8px',
+        'px-3': '12px',
+        'px-4': '16px',
+        'px-6': '24px',
+      },
+      fontFamily: {
+        'display': ['"Jersey 15"', 'sans-serif'],
+        'headline': ['"Jersey 15"', 'sans-serif'],
+        'title': ['"Jersey 15"', 'sans-serif'],
+        'stat': ['"Jersey 15"', 'sans-serif'],
+        'body': ['"VT323"', 'sans-serif'],
+        'label': ['"VT323"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '42px', letterSpacing: '0px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-sm': ['20px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'stat-lg': ['32px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['20px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['18px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['16px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['15px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'press': '80ms',
+      },
+      transitionDelay: {
+        'press': '0ms',
+      },
+      transitionTimingFunction: {
+        'press': 'steps(2, end)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Jersey+15&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=VT323&amp;display=swap" rel="stylesheet">
+  <style>
+    * { border-radius: 0 !important; box-sizing: border-box; }
+    .game-stage { width: 360px; min-height: 800px; }
+    .pixel-shadow { box-shadow: 4px 4px 0 #0A0710; }
+    .dither-tin-table {
+      background-color: #0F3B41;
+      background-image: repeating-conic-gradient(#140F1F 0 25%, #0F3B41 0 50%);
+      background-size: 4px 4px;
+    }
+    .dither-scrim {
+      background-image: repeating-conic-gradient(#0A0710 0 25%, transparent 0 50%);
+      background-size: 4px 4px;
+    }
+    .scanlines-bg {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(10, 7, 16, 0.3) 2px,
+        rgba(10, 7, 16, 0.3) 4px
+      );
+    }
+    .loteria-sheet {
+      background-color: #FFF1CF;
+      box-shadow: inset 0 0 0 2px #A8691F, 4px 4px 0 #0A0710;
+    }
+    .fan-card {
+      width: 76px;
+      height: 106px;
+      flex-shrink: 0;
+      margin-left: -39px;
+    }
+    .fan-card:first-child { margin-left: 0; }
+    .card-spotlight {
+      transform: translateY(-20px);
+      box-shadow: 0 0 0 2px #45D0B5, 4px 4px 0 #0A0710;
+    }
+  </style>
+</head>
+<body class="bg-outline min-h-[884px] flex items-center justify-center p-0 m-0" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <main class="game-stage relative dither-tin-table border-2 border-outline overflow-hidden flex flex-col justify-between p-px-3">
+    <!-- Darkened Table Backdrop -->
+    <div aria-hidden="true" class="absolute inset-0 z-0 pointer-events-none flex flex-col gap-px-2 p-px-3 opacity-35">
+      <div class="h-12 bg-teal-deep border-2 border-outline"></div>
+      <div class="h-20 bg-paper border-2 border-outline"></div>
+      <div class="grid grid-cols-5 gap-px-1">
+        <div class="h-24 bg-paper border-2 border-outline"></div>
+        <div class="h-24 bg-paper border-2 border-outline"></div>
+        <div class="h-24 bg-teal-deep border-2 border-dashed border-paper"></div>
+        <div class="h-24 bg-teal-deep border-2 border-dashed border-paper"></div>
+        <div class="h-24 bg-teal-deep border-2 border-dashed border-paper"></div>
+      </div>
+      <div class="h-24 bg-teal-deep border-2 border-outline"></div>
+    </div>
+
+    <!-- Scrim layer behind spotlighted cards & speech panel -->
+    <div aria-hidden="true" class="absolute inset-0 dither-scrim opacity-75 z-10 pointer-events-none"></div>
+    <div aria-hidden="true" class="absolute inset-0 scanlines-bg z-10 pointer-events-none"></div>
+
+    <!-- TOP RIGHT: Saltar tutorial -->
+    <div class="relative z-20 flex justify-end">
+      <button type="button" class="min-h-12 bg-night text-cream border-2 border-cream pixel-shadow px-px-3 font-title text-title-sm flex items-center justify-center">
+        <span data-design-text-token="title-sm">Saltar tutorial</span>
+      </button>
+    </div>
+
+    <!-- CREAM PAPER SPEECH PANEL + HAND FAN GROUPED TOGETHER -->
+    <div class="relative z-20 flex flex-col gap-px-2 mt-auto">
+      <section class="loteria-sheet border-2 border-outline p-px-3 flex items-center gap-px-3">
+        <!-- Tin-toy parrot guide -->
+        <div class="w-16 h-16 shrink-0 bg-night border-2 border-outline flex items-center justify-center">
+          <svg class="w-12 h-12" viewBox="0 0 16 16" shape-rendering="crispEdges">
+            <!-- Crest -->
+            <rect x="6" y="1" width="3" height="2" fill="#E5414F"></rect>
+            <!-- Head & Body -->
+            <rect x="5" y="3" width="5" height="4" fill="#5DBB4B"></rect>
+            <rect x="4" y="7" width="6" height="5" fill="#45D0B5"></rect>
+            <!-- Beak -->
+            <rect x="10" y="4" width="3" height="2" fill="#F2B63C"></rect>
+            <!-- Eye -->
+            <rect x="8" y="4" width="1" height="1" fill="#0A0710"></rect>
+            <!-- Wing -->
+            <rect x="5" y="8" width="3" height="3" fill="#E5414F"></rect>
+            <!-- Perch/feet -->
+            <rect x="6" y="12" width="1" height="2" fill="#F2B63C"></rect>
+            <rect x="8" y="12" width="1" height="2" fill="#F2B63C"></rect>
+          </svg>
+        </div>
+        <div class="flex flex-col gap-px-1">
+          <span data-design-text-token="label-md" class="font-label text-label-md bg-teal text-cream px-px-2 self-start">Paso 2 de 12</span>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-outline leading-snug">Tienes dos ochos: eso es un par. Tócalos para elegirlos.</p>
+        </div>
+      </section>
+
+      <!-- Pixel arrow pointing directly down at the two eights -->
+      <div aria-hidden="true" class="flex justify-center -my-px-1">
+        <svg class="w-8 h-8" viewBox="0 0 10 10" shape-rendering="crispEdges">
+          <rect x="3" y="0" width="4" height="5" fill="#0A0710"></rect>
+          <rect x="4" y="0" width="2" height="5" fill="#F2B63C"></rect>
+          <rect x="1" y="4" width="8" height="2" fill="#0A0710"></rect>
+          <rect x="2" y="5" width="6" height="2" fill="#0A0710"></rect>
+          <rect x="3" y="7" width="4" height="2" fill="#0A0710"></rect>
+          <rect x="4" y="9" width="2" height="1" fill="#0A0710"></rect>
+          <rect x="2" y="5" width="6" height="1" fill="#F2B63C"></rect>
+          <rect x="3" y="6" width="4" height="1" fill="#F2B63C"></rect>
+          <rect x="4" y="7" width="2" height="2" fill="#F2B63C"></rect>
+        </svg>
+      </div>
+
+      <!-- HAND FAN: K♠ J♠ 8♥ 8♣ 7♠ 5♠ 4♦ 2♥ (8♥ and 8♣ bright & framed in spotlight, rest dimmed with real suit colors) -->
+      <section class="flex items-end justify-center pt-px-4 pb-px-4 min-h-[156px]">
+        <div class="flex items-end justify-center">
+          <!-- 1. K♠ (dimmed, black spade) -->
+          <article class="fan-card bg-paper border-2 border-outline p-px-1 flex flex-col justify-between relative z-0">
+            <div class="flex flex-col items-start leading-none">
+              <span data-design-text-token="title-sm" class="font-headline text-title-sm text-plum">K</span>
+              <svg class="w-4 h-4 opacity-70" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="3" y="0" width="1" height="1" fill="#0A0710"></rect><rect x="2" y="1" width="3" height="1" fill="#0A0710"></rect><rect x="1" y="2" width="5" height="2" fill="#0A0710"></rect><rect x="3" y="4" width="1" height="2" fill="#0A0710"></rect><rect x="2" y="6" width="3" height="1" fill="#0A0710"></rect></svg>
+            </div>
+            <svg class="w-7 h-7 self-center opacity-70" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="3" y="0" width="1" height="1" fill="#0A0710"></rect><rect x="2" y="1" width="3" height="1" fill="#0A0710"></rect><rect x="1" y="2" width="5" height="2" fill="#0A0710"></rect><rect x="3" y="4" width="1" height="2" fill="#0A0710"></rect><rect x="2" y="6" width="3" height="1" fill="#0A0710"></rect></svg>
+          </article>
+          <!-- 2. J♠ (dimmed, black spade) -->
+          <article class="fan-card bg-paper border-2 border-outline p-px-1 flex flex-col justify-between relative z-0">
+            <div class="flex flex-col items-start leading-none">
+              <span data-design-text-token="title-sm" class="font-headline text-title-sm text-plum">J</span>
+              <svg class="w-4 h-4 opacity-70" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="3" y="0" width="1" height="1" fill="#0A0710"></rect><rect x="2" y="1" width="3" height="1" fill="#0A0710"></rect><rect x="1" y="2" width="5" height="2" fill="#0A0710"></rect><rect x="3" y="4" width="1" height="2" fill="#0A0710"></rect><rect x="2" y="6" width="3" height="1" fill="#0A0710"></rect></svg>
+            </div>
+            <svg class="w-7 h-7 self-center opacity-70" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="3" y="0" width="1" height="1" fill="#0A0710"></rect><rect x="2" y="1" width="3" height="1" fill="#0A0710"></rect><rect x="1" y="2" width="5" height="2" fill="#0A0710"></rect><rect x="3" y="4" width="1" height="2" fill="#0A0710"></rect><rect x="2" y="6" width="3" height="1" fill="#0A0710"></rect></svg>
+          </article>
+          <!-- 3. 8♥ (SPOTLIGHT: bright + framed) -->
+          <article class="fan-card card-spotlight bg-cream border-2 border-turquoise p-px-1 flex flex-col justify-between relative z-40">
+            <div class="flex flex-col items-start leading-none">
+              <span data-design-text-token="title-sm" class="font-headline text-title-sm text-outline">8</span>
+              <svg class="w-4 h-4" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="1" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="4" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="0" y="2" width="7" height="2" fill="#E5414F"></rect><rect x="1" y="4" width="5" height="1" fill="#E5414F"></rect><rect x="2" y="5" width="3" height="1" fill="#E5414F"></rect><rect x="3" y="6" width="1" height="1" fill="#E5414F"></rect></svg>
+            </div>
+            <svg class="w-7 h-7 self-center" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="1" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="4" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="0" y="2" width="7" height="2" fill="#E5414F"></rect><rect x="1" y="4" width="5" height="1" fill="#E5414F"></rect><rect x="2" y="5" width="3" height="1" fill="#E5414F"></rect><rect x="3" y="6" width="1" height="1" fill="#E5414F"></rect></svg>
+          </article>
+          <!-- 4. 8♣ (SPOTLIGHT: bright + framed) -->
+          <article class="fan-card card-spotlight bg-cream border-2 border-turquoise p-px-1 flex flex-col justify-between relative z-50">
+            <div class="flex flex-col items-start leading-none">
+              <span data-design-text-token="title-sm" class="font-headline text-title-sm text-outline">8</span>
+              <svg class="w-4 h-4" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="2" y="0" width="3" height="2" fill="#5DBB4B"></rect><rect x="0" y="2" width="3" height="2" fill="#5DBB4B"></rect><rect x="4" y="2" width="3" height="2" fill="#5DBB4B"></rect><rect x="3" y="2" width="1" height="4" fill="#5DBB4B"></rect><rect x="2" y="6" width="3" height="1" fill="#5DBB4B"></rect></svg>
+            </div>
+            <svg class="w-7 h-7 self-center" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="2" y="0" width="3" height="2" fill="#5DBB4B"></rect><rect x="0" y="2" width="3" height="2" fill="#5DBB4B"></rect><rect x="4" y="2" width="3" height="2" fill="#5DBB4B"></rect><rect x="3" y="2" width="1" height="4" fill="#5DBB4B"></rect><rect x="2" y="6" width="3" height="1" fill="#5DBB4B"></rect></svg>
+          </article>
+          <!-- 5. 7♠ (dimmed, black spade) -->
+          <article class="fan-card bg-paper border-2 border-outline p-px-1 flex flex-col justify-between relative z-0">
+            <div class="flex flex-col items-start leading-none">
+              <span data-design-text-token="title-sm" class="font-headline text-title-sm text-plum">7</span>
+              <svg class="w-4 h-4 opacity-70" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="3" y="0" width="1" height="1" fill="#0A0710"></rect><rect x="2" y="1" width="3" height="1" fill="#0A0710"></rect><rect x="1" y="2" width="5" height="2" fill="#0A0710"></rect><rect x="3" y="4" width="1" height="2" fill="#0A0710"></rect><rect x="2" y="6" width="3" height="1" fill="#0A0710"></rect></svg>
+            </div>
+            <svg class="w-7 h-7 self-center opacity-70" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="3" y="0" width="1" height="1" fill="#0A0710"></rect><rect x="2" y="1" width="3" height="1" fill="#0A0710"></rect><rect x="1" y="2" width="5" height="2" fill="#0A0710"></rect><rect x="3" y="4" width="1" height="2" fill="#0A0710"></rect><rect x="2" y="6" width="3" height="1" fill="#0A0710"></rect></svg>
+          </article>
+          <!-- 6. 5♠ (dimmed, black spade) -->
+          <article class="fan-card bg-paper border-2 border-outline p-px-1 flex flex-col justify-between relative z-0">
+            <div class="flex flex-col items-start leading-none">
+              <span data-design-text-token="title-sm" class="font-headline text-title-sm text-plum">5</span>
+              <svg class="w-4 h-4 opacity-70" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="3" y="0" width="1" height="1" fill="#0A0710"></rect><rect x="2" y="1" width="3" height="1" fill="#0A0710"></rect><rect x="1" y="2" width="5" height="2" fill="#0A0710"></rect><rect x="3" y="4" width="1" height="2" fill="#0A0710"></rect><rect x="2" y="6" width="3" height="1" fill="#0A0710"></rect></svg>
+            </div>
+            <svg class="w-7 h-7 self-center opacity-70" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="3" y="0" width="1" height="1" fill="#0A0710"></rect><rect x="2" y="1" width="3" height="1" fill="#0A0710"></rect><rect x="1" y="2" width="5" height="2" fill="#0A0710"></rect><rect x="3" y="4" width="1" height="2" fill="#0A0710"></rect><rect x="2" y="6" width="3" height="1" fill="#0A0710"></rect></svg>
+          </article>
+          <!-- 7. 4♦ (dimmed, blue diamond) -->
+          <article class="fan-card bg-paper border-2 border-outline p-px-1 flex flex-col justify-between relative z-0">
+            <div class="flex flex-col items-start leading-none">
+              <span data-design-text-token="title-sm" class="font-headline text-title-sm text-plum">4</span>
+              <svg class="w-4 h-4 opacity-70" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="3" y="0" width="1" height="7" fill="#3E8FE0"></rect><rect x="2" y="1" width="3" height="5" fill="#3E8FE0"></rect><rect x="1" y="2" width="5" height="3" fill="#3E8FE0"></rect><rect x="0" y="3" width="7" height="1" fill="#3E8FE0"></rect></svg>
+            </div>
+            <svg class="w-7 h-7 self-center opacity-70" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="3" y="0" width="1" height="7" fill="#3E8FE0"></rect><rect x="2" y="1" width="3" height="5" fill="#3E8FE0"></rect><rect x="1" y="2" width="5" height="3" fill="#3E8FE0"></rect><rect x="0" y="3" width="7" height="1" fill="#3E8FE0"></rect></svg>
+          </article>
+          <!-- 8. 2♥ (dimmed, red heart) -->
+          <article class="fan-card bg-paper border-2 border-outline p-px-1 flex flex-col justify-between relative z-0">
+            <div class="flex flex-col items-start leading-none">
+              <span data-design-text-token="title-sm" class="font-headline text-title-sm text-plum">2</span>
+              <svg class="w-4 h-4 opacity-70" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="1" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="4" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="0" y="2" width="7" height="2" fill="#E5414F"></rect><rect x="1" y="4" width="5" height="1" fill="#E5414F"></rect><rect x="2" y="5" width="3" height="1" fill="#E5414F"></rect><rect x="3" y="6" width="1" height="1" fill="#E5414F"></rect></svg>
+            </div>
+            <svg class="w-7 h-7 self-center opacity-70" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="1" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="4" y="1" width="2" height="1" fill="#E5414F"></rect><rect x="0" y="2" width="7" height="2" fill="#E5414F"></rect><rect x="1" y="4" width="5" height="1" fill="#E5414F"></rect><rect x="2" y="5" width="3" height="1" fill="#E5414F"></rect><rect x="3" y="6" width="1" height="1" fill="#E5414F"></rect></svg>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+
+
+</body></html>

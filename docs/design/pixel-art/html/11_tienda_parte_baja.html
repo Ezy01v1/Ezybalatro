@@ -1,0 +1,299 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>11 Tienda, parte baja</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'outline': '#0A0710',
+        'night': '#140F1F',
+        'plum': '#2A1638',
+        'plum-high': '#45235A',
+        'teal-deep': '#0F3B41',
+        'teal': '#1F7A78',
+        'turquoise': '#45D0B5',
+        'gold': '#F2B63C',
+        'gold-dark': '#A8691F',
+        'cream': '#FFF1CF',
+        'paper': '#E9CFA0',
+        'red': '#E5414F',
+        'orange': '#F47B3A',
+        'blue': '#3E8FE0',
+        'green': '#5DBB4B',
+        'lilac-gray': '#A997C0',
+      },
+      borderRadius: {
+        'none': '0px',
+        'DEFAULT': '0px',
+      },
+      spacing: {
+        'px-1': '4px',
+        'px-2': '8px',
+        'px-3': '12px',
+        'px-4': '16px',
+        'px-6': '24px',
+      },
+      fontFamily: {
+        'display': ['"Jersey 15"', 'sans-serif'],
+        'headline': ['"Jersey 15"', 'sans-serif'],
+        'title': ['"Jersey 15"', 'sans-serif'],
+        'stat': ['"Jersey 15"', 'sans-serif'],
+        'body': ['"VT323"', 'sans-serif'],
+        'label': ['"VT323"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '42px', letterSpacing: '0px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-sm': ['20px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'stat-lg': ['32px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['20px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['18px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['16px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['15px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'press': '80ms',
+      },
+      transitionDelay: {
+        'press': '0ms',
+      },
+      transitionTimingFunction: {
+        'press': 'steps(2, end)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Jersey+15&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=VT323&amp;display=swap" rel="stylesheet">
+  <style>
+    * { border-radius: 0 !important; box-sizing: border-box; }
+    .game-stage { width: 360px; min-height: 800px; }
+    .pixel-shadow { box-shadow: 4px 4px 0 #0A0710; }
+    .pixel-shadow-sm { box-shadow: 2px 2px 0 #0A0710; }
+    .dither-tin-table {
+      background-color: #0F3B41;
+      background-image: repeating-conic-gradient(#140F1F 0 25%, #0F3B41 0 50%);
+      background-size: 4px 4px;
+    }
+    .scanlines-bg {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(10, 7, 16, 0.3) 2px,
+        rgba(10, 7, 16, 0.3) 4px
+      );
+    }
+    .awning-stripes {
+      background-image: repeating-linear-gradient(
+        to right,
+        #E5414F 0px,
+        #E5414F 20px,
+        #FFF1CF 20px,
+        #FFF1CF 40px
+      );
+    }
+    .tin-frame {
+      background-color: #1F7A78;
+      box-shadow: inset 0 0 0 2px #45D0B5, 4px 4px 0 #0A0710;
+    }
+    .loteria-tile {
+      background-color: #FFF1CF;
+      box-shadow: inset 0 0 0 2px #A8691F, 4px 4px 0 #0A0710;
+    }
+  </style>
+</head>
+<body class="bg-outline min-h-[884px] flex items-center justify-center p-0 m-0" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <main class="game-stage relative dither-tin-table border-2 border-outline overflow-hidden flex flex-col justify-between">
+    <!-- Subtle scanlines strictly behind UI -->
+    <div aria-hidden="true" class="absolute inset-0 scanlines-bg z-0 pointer-events-none"></div>
+
+    <!-- STRIPED AWNING + STRING LIGHTS -->
+    <div aria-hidden="true" class="relative z-10 w-full">
+      <div class="h-4 w-full awning-stripes border-b-2 border-outline"></div>
+      <div class="flex items-center justify-between px-px-3 py-px-1 bg-night border-b-2 border-outline">
+        <span class="w-2 h-2 bg-gold"></span>
+        <span class="w-2 h-2 bg-turquoise"></span>
+        <span class="w-2 h-2 bg-red"></span>
+        <span class="w-2 h-2 bg-gold"></span>
+        <span class="w-2 h-2 bg-turquoise"></span>
+        <span class="w-2 h-2 bg-red"></span>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="relative z-10 flex flex-col gap-px-2 px-px-3 py-px-2 flex-1">
+      <!-- HEADER: Tienda + $9 -->
+      <header class="relative tin-frame border-2 border-outline px-px-3 py-px-1 flex items-center justify-between min-h-12">
+        <span aria-hidden="true" class="absolute top-1 left-1 w-1 h-1 bg-cream"></span>
+        <span aria-hidden="true" class="absolute top-1 right-1 w-1 h-1 bg-cream"></span>
+        <span aria-hidden="true" class="absolute bottom-1 left-1 w-1 h-1 bg-cream"></span>
+        <span aria-hidden="true" class="absolute bottom-1 right-1 w-1 h-1 bg-cream"></span>
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-cream">Tienda</h1>
+        <span data-design-text-token="title-sm" class="font-title text-title-sm text-gold bg-night border-2 border-outline px-px-2 py-px-1">$9</span>
+      </header>
+
+      <!-- CONSUMIBLES -->
+      <section class="flex flex-col gap-px-1">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-cream">Consumibles</span>
+        <div class="grid grid-cols-2 gap-px-2">
+          <article class="bg-cream border-2 border-outline pixel-shadow-sm p-px-2 flex flex-col justify-between gap-px-2">
+            <div class="flex flex-col items-center text-center gap-px-1">
+              <div class="w-16 h-16 bg-night border-2 border-outline flex items-center justify-center">
+                <svg class="w-14 h-14" viewBox="0 0 16 16" shape-rendering="crispEdges">
+                  <!-- Open study booklet with 5 little suit cards -->
+                  <rect x="1" y="2" width="14" height="12" fill="#1F7A78"></rect>
+                  <rect x="2" y="3" width="5" height="10" fill="#FFF1CF"></rect>
+                  <rect x="9" y="3" width="5" height="10" fill="#E9CFA0"></rect>
+                  <rect x="7" y="2" width="2" height="12" fill="#0A0710"></rect>
+                  <rect x="3" y="4" width="3" height="3" fill="#E5414F"></rect>
+                  <rect x="3" y="8" width="3" height="3" fill="#E5414F"></rect>
+                  <rect x="10" y="4" width="3" height="2" fill="#E5414F"></rect>
+                  <rect x="10" y="7" width="3" height="2" fill="#E5414F"></rect>
+                  <rect x="10" y="10" width="3" height="2" fill="#E5414F"></rect>
+                </svg>
+              </div>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-outline leading-tight">Estudio: Color</span>
+            </div>
+            <button type="button" class="min-h-12 w-full bg-turquoise text-outline border-2 border-outline pixel-shadow-sm font-title text-title-sm flex items-center justify-center">
+              <span data-design-text-token="title-sm">Comprar $3</span>
+            </button>
+          </article>
+
+          <article class="bg-cream border-2 border-outline pixel-shadow-sm p-px-2 flex flex-col justify-between gap-px-2">
+            <div class="flex flex-col items-center text-center gap-px-1">
+              <div class="w-16 h-16 bg-night border-2 border-outline flex items-center justify-center">
+                <svg class="w-14 h-14" viewBox="0 0 16 16" shape-rendering="crispEdges">
+                  <!-- Ink bottle with a spade drop -->
+                  <rect x="6" y="1" width="4" height="2" fill="#A8691F"></rect>
+                  <rect x="5" y="3" width="6" height="2" fill="#45235A"></rect>
+                  <rect x="3" y="5" width="10" height="9" fill="#2A1638"></rect>
+                  <rect x="4" y="6" width="8" height="7" fill="#140F1F"></rect>
+                  <rect x="7" y="7" width="2" height="1" fill="#A997C0"></rect>
+                  <rect x="6" y="8" width="4" height="1" fill="#A997C0"></rect>
+                  <rect x="5" y="9" width="6" height="2" fill="#A997C0"></rect>
+                  <rect x="7" y="11" width="2" height="2" fill="#A997C0"></rect>
+                </svg>
+              </div>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-outline leading-tight">Tinta de Picas</span>
+            </div>
+            <button type="button" class="min-h-12 w-full bg-turquoise text-outline border-2 border-outline pixel-shadow-sm font-title text-title-sm flex items-center justify-center">
+              <span data-design-text-token="title-sm">Comprar $3</span>
+            </button>
+          </article>
+        </div>
+      </section>
+
+      <!-- RENOVAR -->
+      <section class="flex flex-col items-center gap-px-1">
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="min-h-12 w-full bg-plum-high text-cream border-2 border-outline pixel-shadow font-title text-title-sm flex items-center justify-center">
+          <span data-design-text-token="title-sm">Renovar $3</span>
+        </button>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-lilac-gray text-center">Solo cambia comodines y consumibles</span>
+      </section>
+
+      <!-- SOBRES -->
+      <section class="flex flex-col gap-px-1">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-cream">Sobres · se abren al comprarlos</span>
+        <div class="grid grid-cols-2 gap-px-2">
+          <article class="bg-paper border-2 border-outline pixel-shadow-sm p-px-2 flex flex-col justify-between gap-px-2">
+            <div class="flex flex-col items-center text-center gap-px-1">
+              <div class="w-16 h-16 bg-night border-2 border-outline flex items-center justify-center">
+                <svg class="w-14 h-14" viewBox="0 0 16 16" shape-rendering="crispEdges">
+                  <!-- Foil pack with jester hat -->
+                  <rect x="3" y="1" width="10" height="14" fill="#A997C0"></rect>
+                  <rect x="4" y="2" width="8" height="12" fill="#45235A"></rect>
+                  <rect x="5" y="5" width="2" height="3" fill="#E5414F"></rect>
+                  <rect x="9" y="5" width="2" height="3" fill="#45D0B5"></rect>
+                  <rect x="7" y="4" width="2" height="4" fill="#F2B63C"></rect>
+                  <rect x="5" y="8" width="6" height="3" fill="#F2B63C"></rect>
+                  <rect x="4" y="12" width="8" height="1" fill="#FFF1CF"></rect>
+                </svg>
+              </div>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-outline leading-tight">Sobre de comodines</span>
+            </div>
+            <button type="button" class="min-h-12 w-full bg-turquoise text-outline border-2 border-outline pixel-shadow-sm font-title text-title-sm flex items-center justify-center">
+              <span data-design-text-token="title-sm">Comprar $6</span>
+            </button>
+          </article>
+
+          <article class="bg-paper border-2 border-outline pixel-shadow-sm p-px-2 flex flex-col justify-between gap-px-2">
+            <div class="flex flex-col items-center text-center gap-px-1">
+              <div class="w-16 h-16 bg-night border-2 border-outline flex items-center justify-center">
+                <svg class="w-14 h-14" viewBox="0 0 16 16" shape-rendering="crispEdges">
+                  <!-- Foil pack with playing card -->
+                  <rect x="3" y="1" width="10" height="14" fill="#A997C0"></rect>
+                  <rect x="4" y="2" width="8" height="12" fill="#1F7A78"></rect>
+                  <rect x="5" y="4" width="6" height="8" fill="#FFF1CF"></rect>
+                  <rect x="7" y="6" width="2" height="3" fill="#E5414F"></rect>
+                  <rect x="6" y="7" width="4" height="1" fill="#E5414F"></rect>
+                  <rect x="4" y="12" width="8" height="1" fill="#45D0B5"></rect>
+                </svg>
+              </div>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-outline leading-tight">Sobre de cartas</span>
+            </div>
+            <button type="button" class="min-h-12 w-full bg-turquoise text-outline border-2 border-outline pixel-shadow-sm font-title text-title-sm flex items-center justify-center">
+              <span data-design-text-token="title-sm">Comprar $5</span>
+            </button>
+          </article>
+        </div>
+      </section>
+
+      <!-- VALE · MEJORA PERMANENTE (FAIR TICKET WITH PERFORATED EDGES) -->
+      <section class="flex flex-col gap-px-1">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-cream">Vale · mejora permanente</span>
+        <article class="relative loteria-tile border-2 border-outline px-px-3 py-px-2 flex items-center justify-between gap-px-2">
+          <!-- Perforated left & right ticket notches -->
+          <span aria-hidden="true" class="absolute -left-1 top-2 w-2 h-2 bg-teal-deep border-r-2 border-outline"></span>
+          <span aria-hidden="true" class="absolute -left-1 bottom-2 w-2 h-2 bg-teal-deep border-r-2 border-outline"></span>
+          <span aria-hidden="true" class="absolute -right-1 top-2 w-2 h-2 bg-teal-deep border-l-2 border-outline"></span>
+          <span aria-hidden="true" class="absolute -right-1 bottom-2 w-2 h-2 bg-teal-deep border-l-2 border-outline"></span>
+          <div class="flex items-center gap-px-2 min-w-0">
+            <!-- Small theater box pixel illustration -->
+            <div class="w-12 h-12 shrink-0 bg-night border-2 border-outline flex items-center justify-center">
+              <svg class="w-10 h-10" viewBox="0 0 12 12" shape-rendering="crispEdges">
+                <rect x="1" y="1" width="10" height="2" fill="#E5414F"></rect>
+                <rect x="3" y="1" width="2" height="2" fill="#F2B63C"></rect>
+                <rect x="7" y="1" width="2" height="2" fill="#F2B63C"></rect>
+                <rect x="1" y="3" width="2" height="6" fill="#E5414F"></rect>
+                <rect x="9" y="3" width="2" height="6" fill="#E5414F"></rect>
+                <rect x="3" y="3" width="6" height="5" fill="#45235A"></rect>
+                <rect x="5" y="4" width="2" height="3" fill="#F2B63C"></rect>
+                <rect x="1" y="8" width="10" height="3" fill="#A8691F"></rect>
+                <rect x="2" y="9" width="8" height="1" fill="#F2B63C"></rect>
+              </svg>
+            </div>
+            <div class="flex flex-col min-w-0">
+              <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-outline leading-none">Palco ampliado</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-plum leading-tight">Un espacio más para tus comodines.</p>
+            </div>
+          </div>
+          <!-- Perforated vertical stub divider + price -->
+          <div class="flex flex-col items-end gap-px-1 shrink-0 border-l-2 border-dashed border-gold-dark pl-px-2">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-gold bg-night border-2 border-outline px-px-2">$10</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm bg-plum text-lilac-gray border border-outline px-px-1">Te faltan $1</span>
+          </div>
+        </article>
+      </section>
+    </div>
+
+    <!-- FIXED BOTTOM GOLD BUTTON -->
+    <footer class="relative z-10 px-px-3 pb-px-3 pt-px-1">
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="min-h-12 w-full bg-gold text-outline border-2 border-outline pixel-shadow font-title text-title-sm flex items-center justify-center">
+        <span data-design-text-token="title-sm">Siguiente ciega</span>
+      </button>
+    </footer>
+  </main>
+
+
+
+</body></html>
