@@ -4,11 +4,13 @@ import { Pressable, StyleSheet, View, type GestureResponderEvent } from 'react-n
 import { formatNumber } from '@/game/format';
 import { es } from '@/i18n/es';
 import type { QuickKey } from '@/table/viewModel';
-import { colors, radii, sizes, spacing, touchTarget } from '@/theme/tokens';
+import { outlineWidth, palette, shadows, sizes, spacing, touchTarget } from '@/theme/tokens';
+import { Chip, Panel } from '@/ui/Panel';
 import { Button, Text } from '@/ui/primitives';
 import { useArmed } from '@/ui/useArmed';
 
 const t = es.table;
+const THUMB = 16;
 const QUICK_LABELS: Record<QuickKey, string> = {
   min: t.quick.min,
   half: t.quick.halfPot,
@@ -61,10 +63,14 @@ export function BetSelector({
   const fraction = range.max > range.min ? (amount - range.min) / (range.max - range.min) : 1;
 
   return (
-    <View style={styles.root} testID="bet-selector">
-      <Text variant="scoreXL" tone="money" center testID="bet-amount">
-        {formatNumber(amount)}
-      </Text>
+    <Panel tone="tin" style={styles.root} contentStyle={styles.body} testID="bet-selector">
+      <View style={styles.amount}>
+        <Chip style={styles.amountChip}>
+          <Text variant="scoreXL" tone="money" center testID="bet-amount">
+            {formatNumber(amount)}
+          </Text>
+        </Chip>
+      </View>
       <View style={styles.quickRow}>
         {quick.map((q) => {
           const armed = q.key === 'all' && allInArmed;
@@ -83,7 +89,7 @@ export function BetSelector({
               }}
               style={[styles.quick, armed && styles.quickArmed, !q.valid && styles.off]}
             >
-              <Text variant="bodyMedium" tone={armed ? 'primaryFg' : 'chips'}>
+              <Text variant="bodyMedium" tone="primaryFg" numberOfLines={1}>
                 {QUICK_LABELS[q.key]}
               </Text>
             </Pressable>
@@ -91,20 +97,20 @@ export function BetSelector({
         })}
       </View>
       {allInArmed ? (
-        <Text variant="caption" tone="primary" center>
+        <Text variant="caption" center accessibilityLiveRegion="polite">
           {t.allInConfirm}
         </Text>
       ) : null}
       <View style={styles.sliderRow}>
-        <Pressable
-          accessibilityRole="button"
+        <Button
+          variant="secondary"
+          glyph
+          label="−"
           accessibilityLabel={t.decrease}
           disabled={disabled || amount <= range.min}
           onPress={() => set(amount - step)}
-          style={[styles.step, amount <= range.min && styles.off]}
-        >
-          <Text variant="title">−</Text>
-        </Pressable>
+          style={styles.step}
+        />
         <View
           style={styles.track}
           onLayout={(e) => setTrackWidth(e.nativeEvent.layout.width)}
@@ -122,76 +128,81 @@ export function BetSelector({
           }
           testID="bet-slider"
         >
-          <View style={styles.rail} />
-          <View style={[styles.fill, { width: `${Math.round(fraction * 100)}%` }]} />
+          <View style={styles.rail}>
+            <View style={[styles.fill, { width: `${Math.round(fraction * 100)}%` }]} />
+          </View>
+          <View
+            style={[styles.thumb, { left: Math.round(fraction * Math.max(0, trackWidth - THUMB)) }]}
+          />
         </View>
-        <Pressable
-          accessibilityRole="button"
+        <Button
+          variant="secondary"
+          glyph
+          label="+"
           accessibilityLabel={t.increase}
           disabled={disabled || amount >= range.max}
           onPress={() => set(amount + step)}
-          style={[styles.step, amount >= range.max && styles.off]}
-        >
-          <Text variant="title">+</Text>
-        </Pressable>
+          style={styles.step}
+        />
       </View>
       <View style={styles.buttons}>
-        <Button label={t.cancel} variant="ghost" onPress={onCancel} style={styles.cancel} />
+        <Button label={t.cancel} variant="secondary" onPress={onCancel} style={styles.cancel} />
         <Button
           label={
             range.type === 'bet'
               ? t.actions.betAmount(formatNumber(amount))
               : t.actions.raiseTo(formatNumber(amount))
           }
+          fit
           disabled={disabled}
           onPress={confirm}
           style={styles.confirm}
         />
       </View>
-    </View>
+    </Panel>
   );
 }
 
 const styles = StyleSheet.create({
-  root: {
-    backgroundColor: colors.surfaceRaised,
-    borderTopLeftRadius: radii.lg,
-    borderTopRightRadius: radii.lg,
-    padding: spacing.md,
-    gap: spacing.sm,
-  },
+  root: { marginHorizontal: spacing.xs, marginBottom: spacing.sm },
+  body: { padding: spacing.md, gap: spacing.sm },
+  amount: { alignItems: 'center' },
+  amountChip: { minWidth: 140, paddingVertical: 0 },
   quickRow: { flexDirection: 'row', gap: spacing.sm },
   quick: {
     flex: 1,
     minHeight: touchTarget,
-    borderRadius: radii.pill,
-    borderWidth: 1,
-    borderColor: colors.chips,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: palette.cream,
+    borderWidth: outlineWidth,
+    borderColor: palette.outline,
+    boxShadow: shadows.hard,
   },
-  quickArmed: { backgroundColor: colors.primary, borderColor: colors.primary },
-  off: { opacity: 0.4 },
-  sliderRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  step: {
-    width: touchTarget,
-    height: touchTarget,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  quickArmed: { backgroundColor: palette.gold },
+  off: { opacity: 0.5, boxShadow: 'none' },
+  sliderRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  step: { width: touchTarget, paddingHorizontal: 0 },
   track: { flex: 1, height: touchTarget, justifyContent: 'center' },
-  rail: { height: 4, borderRadius: radii.pill, backgroundColor: colors.border },
-  fill: {
+  rail: {
+    height: 20,
+    backgroundColor: palette.night,
+    borderWidth: outlineWidth,
+    borderColor: palette.outline,
+    pointerEvents: 'none',
+  },
+  fill: { flex: 1, backgroundColor: palette.turquoise },
+  // Drawn only: the whole track takes the finger, so the position is measured on it.
+  thumb: {
     position: 'absolute',
-    left: 0,
-    height: 4,
-    borderRadius: radii.pill,
-    backgroundColor: colors.chips,
+    width: THUMB,
+    height: 32,
+    backgroundColor: palette.cream,
+    borderWidth: outlineWidth,
+    borderColor: palette.outline,
+    pointerEvents: 'none',
   },
   buttons: { flexDirection: 'row', gap: spacing.sm },
   cancel: { flex: 1, minHeight: sizes.actionButtonMinHeight },
-  confirm: { flex: 2, minHeight: sizes.actionButtonMinHeight },
+  confirm: { flex: 1.4, minHeight: sizes.actionButtonMinHeight, paddingHorizontal: spacing.xs },
 });

@@ -10,6 +10,23 @@ export interface PixelDrawing {
   readonly colors: Readonly<Record<string, PaletteColor>>;
 }
 
+type Box = readonly [color: PaletteColor, x: number, y: number, w: number, h: number];
+
+/** A bigger drawing, painted box by box: the last one goes on top. */
+export function pixelScene(width: number, height: number, boxes: readonly Box[]): PixelDrawing {
+  const grid = Array.from({ length: height }, () => Array<string>(width).fill('.'));
+  const letters = new Map<PaletteColor, string>();
+  for (const [color, x, y, w, h] of boxes) {
+    if (!letters.has(color)) letters.set(color, String.fromCharCode(97 + letters.size));
+    for (let j = y; j < y + h; j++)
+      for (let i = x; i < x + w; i++) grid[j]![i] = letters.get(color)!;
+  }
+  return {
+    rows: grid.map((row) => row.join('')),
+    colors: Object.fromEntries([...letters].map(([color, letter]) => [letter, color])),
+  };
+}
+
 /** The pixels of one letter as a single path: equal runs of consecutive rows become one box. */
 export function pixelPath(rows: readonly string[], letter: string): string {
   const boxes: { x: number; y: number; w: number; h: number }[] = [];

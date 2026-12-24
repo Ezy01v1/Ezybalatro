@@ -6,7 +6,9 @@ import {
   VOUCHER_DRAWING,
 } from '@/components/shared/item-drawings';
 
+import { JAGUAR_TABLE } from '@/components/shared/card-back';
 import * as menu from '@/components/shared/menu-drawings';
+import * as table from '@/components/table/table-drawings';
 
 const drawings = [
   ...DEFAULT_CONTENT.consumables.map((c) => [c.id, consumableDrawing(c.id)] as const),
@@ -14,7 +16,7 @@ const drawings = [
   ['voucher', VOUCHER_DRAWING] as const,
 ];
 
-describe('pixel art of the shop and the menu', () => {
+describe('pixel art of the shop, the menu and the table', () => {
   it.each(drawings)('%s fills a 16×16 grid with colors of its own legend', (_id, drawing) => {
     expect(drawing.rows).toHaveLength(16);
     for (const row of drawing.rows) expect(row).toHaveLength(16);
@@ -22,7 +24,11 @@ describe('pixel art of the shop and the menu', () => {
     expect([...used].sort()).toEqual(Object.keys(drawing.colors).sort());
   });
 
-  it.each(Object.entries(menu))('%s: rows of one width, colors of its own legend', (_id, d) => {
+  const { AVATARS, ...scenes } = table;
+  it.each([
+    ...Object.entries({ ...menu, ...scenes, JAGUAR_TABLE }),
+    ...AVATARS.map((a, i) => [`avatar ${i}`, a] as const),
+  ])('%s: rows of one width, colors of its own legend', (_id, d) => {
     expect(new Set(d.rows.map((r) => r.length)).size).toBe(1);
     const used = new Set(d.rows.join('').replaceAll('.', ''));
     expect([...used].sort()).toEqual(Object.keys(d.colors).sort());

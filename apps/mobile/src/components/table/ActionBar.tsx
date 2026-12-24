@@ -5,6 +5,8 @@ import { formatNumber } from '@/game/format';
 import { es } from '@/i18n/es';
 import type { ActionBarModel } from '@/table/viewModel';
 import { colors, sizes, spacing } from '@/theme/tokens';
+import { Dots } from '@/ui/Dots';
+import { Panel } from '@/ui/Panel';
 import { Button, Text } from '@/ui/primitives';
 
 const t = es.table;
@@ -40,11 +42,12 @@ export function ActionBar({
   if (model.kind === 'waiting') {
     return (
       <View style={styles.root} testID="action-bar">
-        <View style={styles.wide}>
-          <Text tone="muted" center numberOfLines={1}>
+        <Panel tone="night" style={styles.wide} contentStyle={styles.waiting}>
+          <Text variant="bodyMedium" numberOfLines={1} style={styles.waitingText}>
             {model.actor ? t.waitingFor(model.actor) : t.waitingGeneric}
           </Text>
-        </View>
+          <Dots />
+        </Panel>
       </View>
     );
   }
@@ -57,16 +60,19 @@ export function ActionBar({
   }
   const { middle, right } = model;
   return (
-    <View style={[styles.root, styles.myTurn]} testID="action-bar">
+    <View style={styles.root} testID="action-bar">
       <Button
         label={t.actions.fold}
-        variant="secondary"
+        variant="danger"
+        fit
         disabled={disabled}
         onPress={() => onAct({ type: 'fold' })}
         style={styles.button}
       />
       <Button
         label={middleLabel(middle)}
+        variant="buy"
+        fit
         disabled={disabled}
         onPress={() =>
           onAct(
@@ -77,19 +83,17 @@ export function ActionBar({
                 : { type: 'allIn' },
           )
         }
-        style={styles.button}
+        // With nothing to raise, its longer label ("Pagar todo (180)") takes the free room.
+        style={[styles.button, !right && styles.double]}
       />
       {right ? (
         <Button
           label={right.type === 'bet' ? t.actions.bet : t.actions.raise}
-          variant="secondary"
           disabled={disabled}
           onPress={onOpenBet}
           style={styles.button}
         />
-      ) : (
-        <View style={styles.button} />
-      )}
+      ) : null}
       {slow ? (
         <View style={styles.spinner} pointerEvents="none">
           <ActivityIndicator color={colors.primary} testID="action-pending" />
@@ -123,8 +127,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     minHeight: sizes.actionButtonMinHeight + spacing.sm * 2,
     alignItems: 'center',
-    borderTopWidth: 1,
-    borderTopColor: 'transparent',
   },
   spinner: {
     position: 'absolute',
@@ -135,7 +137,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  myTurn: { borderTopColor: colors.primary },
   wide: { flex: 1, minHeight: sizes.actionButtonMinHeight, justifyContent: 'center' },
+  waiting: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.md,
+  },
+  waitingText: { flexShrink: 1 },
   button: { flex: 1, minHeight: sizes.actionButtonMinHeight, paddingHorizontal: spacing.xs },
+  double: { flex: 2 },
 });

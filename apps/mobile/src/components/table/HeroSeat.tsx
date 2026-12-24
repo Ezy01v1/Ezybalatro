@@ -2,12 +2,21 @@ import { StyleSheet, View } from 'react-native';
 import { formatNumber } from '@/game/format';
 import { es } from '@/i18n/es';
 import type { SeatModel } from '@/table/viewModel';
-import { colors, radii, sizes, spacing, table } from '@/theme/tokens';
+import { layout, palette, sizes, spacing } from '@/theme/tokens';
+import { Panel } from '@/ui/Panel';
 import { Text } from '@/ui/primitives';
 import { CardRow } from './Board';
-import { DealerButton, seatA11yLabel, StreetBet, TimerFill, WinAmount } from './SeatBadge';
+import {
+  DealerButton,
+  seatA11yLabel,
+  seatEdge,
+  StreetBet,
+  Tag,
+  TurnTimer,
+  WinAmount,
+} from './SeatBadge';
 
-/** Your zone: 2 big cards, name, stack, street bet and your turn timer. */
+/** Your zone: 2 big cards and, beside them, name, stack, street bet and your turn timer. */
 export function HeroSeat({
   hero,
   timer,
@@ -15,66 +24,75 @@ export function HeroSeat({
   hero: SeatModel;
   timer: { fraction: number; low: boolean } | null;
 }) {
-  const myTurn = hero.state === 'turn';
-  const ring = myTurn ? (timer?.low ? table.timerLow : table.timer) : 'transparent';
-  const dim = hero.state === 'folded' ? 0.4 : hero.state === 'sittingOut' ? 0.6 : 1;
+  const dim = hero.state === 'folded' ? 0.45 : hero.state === 'sittingOut' ? 0.6 : 1;
   return (
     <View style={styles.root} testID="hero-seat">
-      <StreetBet amount={hero.streetBet} allIn={hero.state === 'allIn'} />
-      <View style={[styles.cards, { borderColor: ring, opacity: dim }]}>
+      <View style={[styles.cards, { opacity: dim }]}>
         {hero.cards ? (
           <CardRow
             cards={hero.cards}
             width={sizes.heroCard.w}
             height={sizes.heroCard.h}
+            gap={spacing.sm}
             enter="deal"
             highlight={hero.bestIds}
           />
-        ) : (
-          <View style={{ height: sizes.heroCard.h }} />
-        )}
-        {hero.isButton ? <DealerButton /> : null}
-        {myTurn && timer ? (
-          <View style={styles.timerTrack}>
-            <TimerFill fraction={timer.fraction} low={timer.low} color={ring} />
-          </View>
         ) : null}
       </View>
-      <View
-        style={styles.info}
-        accessible
-        accessibilityLabel={seatA11yLabel({ ...hero, name: hero.name ?? es.table.you })}
-      >
-        <Text variant="bodyMedium" numberOfLines={1} style={styles.name}>
-          {hero.name ?? es.table.you}
-        </Text>
-        <Text variant="numeric" tone="money">
-          {formatNumber(hero.stack)}
-        </Text>
-        {hero.state === 'allIn' ? (
-          <Text variant="caption" tone="primary">
-            {es.table.allInTag}
-          </Text>
-        ) : null}
-        {hero.state === 'winner' && hero.won !== null ? <WinAmount amount={hero.won} /> : null}
+      <View style={styles.side}>
+        <View style={styles.marks}>
+          {hero.isButton ? <DealerButton style={styles.dealer} /> : null}
+          {hero.state === 'allIn' ? <Tag label={es.table.allInTag} color={palette.red} /> : null}
+          {hero.state === 'winner' && hero.won !== null ? (
+            <WinAmount amount={hero.won} />
+          ) : (
+            <StreetBet amount={hero.streetBet} allIn={hero.state === 'allIn'} />
+          )}
+        </View>
+        <Panel
+          tone="night"
+          edge={seatEdge(hero.state, timer?.low) ?? undefined}
+          contentStyle={styles.plate}
+          accessible
+          accessibilityLabel={seatA11yLabel({ ...hero, name: hero.name ?? es.table.you })}
+        >
+          <View style={styles.line}>
+            <Text variant="bodyMedium" numberOfLines={1} style={styles.name}>
+              {hero.name ?? es.table.you}
+            </Text>
+            <Text variant="numeric" tone="money" maxFontSizeMultiplier={layout.fixedBoxFontScale}>
+              {formatNumber(hero.stack)}
+            </Text>
+          </View>
+          {hero.state === 'turn' && timer ? (
+            <TurnTimer fraction={timer.fraction} low={timer.low} />
+          ) : null}
+        </Panel>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { alignItems: 'center', gap: spacing.xs, paddingVertical: spacing.xs },
-  cards: { borderWidth: 2, borderRadius: radii.md, padding: spacing.xs },
-  timerTrack: {
-    position: 'absolute',
-    left: spacing.xs,
-    right: spacing.xs,
-    bottom: -6,
-    height: 3,
-    backgroundColor: colors.border,
-    borderRadius: radii.pill,
-    overflow: 'hidden',
+  root: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: spacing.md,
+    paddingHorizontal: spacing.md,
+    paddingBottom: spacing.xs,
   },
-  info: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm },
-  name: { maxWidth: 160 },
+  // Keeps its place between hands, so the table does not jump.
+  cards: { width: 2 * sizes.heroCard.w + spacing.sm, height: sizes.heroCard.h },
+  side: { flex: 1, gap: spacing.xs },
+  marks: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    gap: spacing.xs,
+    minHeight: 24,
+  },
+  dealer: { position: 'relative', top: 0 },
+  plate: { padding: spacing.sm, gap: spacing.xs },
+  line: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  name: { flex: 1 },
 });

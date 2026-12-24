@@ -3,18 +3,20 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useEnterStyle, type EnterKind } from './animations';
+import { JAGUAR_TABLE } from '@/components/shared/card-back';
+import { PixelArt } from '@/components/shared/pixel-art';
 import { PlayingCard } from '@/components/shared/PlayingCard';
-import { colors, layout, radii, sizes, spacing } from '@/theme/tokens';
+import { layout, outlineWidth, palette, shadows, sizes, spacing } from '@/theme/tokens';
 
-/** Face-down card: the deco back with its brass edge. */
-export function CardBack({ width, height }: { width: number; height: number }) {
+/** Face-down card: the jaguar at twice its grid (40×60) plus the outline. */
+export function CardBack() {
   return (
     <View
-      style={[styles.back, { width, height }]}
+      style={styles.back}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      <View style={styles.backInner} />
+      <PixelArt drawing={JAGUAR_TABLE} width={sizes.boardCard.w - 2 * outlineWidth} />
     </View>
   );
 }
@@ -59,7 +61,7 @@ export function CardRow({
               </View>
             )
           ) : (
-            <CardBack width={width} height={height} />
+            <CardBack />
           )}
         </View>
       ))}
@@ -116,16 +118,9 @@ const styles = StyleSheet.create({
   slot: { position: 'absolute', top: 0 },
   lift: { marginTop: -layout.card.lift },
   back: {
-    backgroundColor: colors.card.back,
-    borderRadius: radii.card,
-    borderWidth: 1,
-    borderColor: colors.card.backEdge,
-    padding: 3,
-  },
-  backInner: {
-    flex: 1,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.card.backEdge,
-    borderRadius: radii.card - 2,
+    backgroundColor: palette.night,
+    borderWidth: outlineWidth,
+    borderColor: palette.outline,
+    boxShadow: shadows.small,
   },
 });

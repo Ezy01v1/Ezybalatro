@@ -1,6 +1,6 @@
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 import type { TableModel } from '@/table/viewModel';
-import { radii, spacing, table } from '@/theme/tokens';
+import { outlineWidth, palette, spacing, table } from '@/theme/tokens';
 import { Text } from '@/ui/primitives';
 import { Board } from './Board';
 import { PotLabel } from './PotLabel';
@@ -10,11 +10,11 @@ type Spot = 'bottom' | 'lowerLeft' | 'upperLeft' | 'top' | 'upperRight' | 'lower
 
 const SPOTS: Record<Spot, { style: ViewStyle; bet: BetPlacement }> = {
   bottom: { style: { bottom: 0, left: 0, right: 0, alignItems: 'center' }, bet: 'above' },
-  lowerLeft: { style: { bottom: '14%', left: 0 }, bet: 'right' },
-  upperLeft: { style: { top: '16%', left: 0 }, bet: 'right' },
+  lowerLeft: { style: { bottom: '4%', left: 0 }, bet: 'right' },
+  upperLeft: { style: { top: '14%', left: 0 }, bet: 'right' },
   top: { style: { top: 0, left: 0, right: 0, alignItems: 'center' }, bet: 'below' },
-  upperRight: { style: { top: '16%', right: 0 }, bet: 'left' },
-  lowerRight: { style: { bottom: '14%', right: 0 }, bet: 'left' },
+  upperRight: { style: { top: '14%', right: 0 }, bet: 'left' },
+  lowerRight: { style: { bottom: '4%', right: 0 }, bet: 'left' },
 };
 
 /** Fixed spots by rival count, clockwise from the lower left (the order `toTableModel` gives). */
@@ -32,21 +32,60 @@ function spotsFor(count: number, spectating: boolean): Spot[] {
   return LAYOUTS[count] ?? [];
 }
 
-/** The felt oval: rivals at fixed spots, board, pot and hand name in the center. */
+/** An "oval" in pixels: three crossed boxes make the stepped corners; each layer goes further in. */
+const STEPS = [
+  { x: 0, y: 48 },
+  { x: 12, y: 24 },
+  { x: 36, y: 0 },
+] as const;
+const LAYERS = [
+  { color: palette.outline, inset: 0 },
+  { color: table.feltEdge, inset: 3 },
+  { color: palette.outline, inset: 13 },
+  { color: table.felt, inset: 16 },
+] as const;
+
+function Felt() {
+  return (
+    <View style={styles.felt}>
+      {LAYERS.map(({ color, inset }) =>
+        STEPS.map(({ x, y }) => (
+          <View
+            key={`${inset}-${x}`}
+            style={[
+              styles.layer,
+              {
+                backgroundColor: color,
+                left: x + inset,
+                right: x + inset,
+                top: y + inset,
+                bottom: y + inset,
+              },
+            ]}
+          />
+        )),
+      )}
+      <View style={styles.trim} />
+    </View>
+  );
+}
+
+/** The table: rivals at fixed spots, board, pot and hand name in the center. */
 export function OvalTable({ model }: { model: TableModel }) {
   const spots = spotsFor(model.seats.length, model.hero === null);
-  const winner = model.handLabel === null ? soleWinner(model) : null;
   return (
     <View style={styles.root} testID="oval-table">
-      <View style={styles.felt} />
+      <Felt />
       <View style={styles.center}>
-        {model.handLabel ? (
-          <Text variant="bodyMedium" tone="primary" center testID="hand-label">
-            {model.handLabel}
-          </Text>
-        ) : null}
+        <PotLabel pots={model.pots} winner={soleWinner(model)} />
         <Board cards={model.board} highlight={model.winningIds} />
-        <PotLabel pots={model.pots} winner={winner} />
+        <View style={styles.label}>
+          {model.handLabel ? (
+            <Text variant="bodyMedium" center testID="hand-label" style={styles.hand}>
+              {model.handLabel}
+            </Text>
+          ) : null}
+        </View>
       </View>
       {model.seats.map((seat, i) => {
         const spot = SPOTS[spots[i] ?? 'top'];
@@ -64,7 +103,7 @@ export function OvalTable({ model }: { model: TableModel }) {
   );
 }
 
-/** Hand won without showdown: one winner, no hand name. */
+/** The only winner of the hand, if there is just one. */
 function soleWinner(model: TableModel): { name: string; amount: number } | null {
   const all = [...model.seats, ...(model.hero ? [model.hero] : [])];
   const winners = all.filter((s) => s.state === 'winner' && s.won !== null);
@@ -74,16 +113,16 @@ function soleWinner(model: TableModel): { name: string; amount: number } | null 
 
 const styles = StyleSheet.create({
   root: { flex: 1, marginHorizontal: spacing.md, minHeight: 320 },
-  felt: {
+  felt: { position: 'absolute', top: 16, bottom: 16, left: 4, right: 4 },
+  layer: { position: 'absolute' },
+  trim: {
     position: 'absolute',
-    top: 40,
-    bottom: 40,
-    left: 28,
-    right: 28,
-    borderRadius: radii.pill,
-    backgroundColor: table.felt,
-    borderWidth: 2,
-    borderColor: table.feltEdge,
+    top: 28,
+    bottom: 28,
+    left: 56,
+    right: 56,
+    borderWidth: outlineWidth,
+    borderColor: palette.turquoise,
   },
   center: {
     position: 'absolute',
@@ -94,6 +133,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
+  },
+  // Same height with and without a name: the board stays put.
+  label: { minHeight: 28, justifyContent: 'center' },
+  hand: {
+    color: palette.outline,
+    backgroundColor: palette.turquoise,
+    borderWidth: outlineWidth,
+    borderColor: palette.outline,
+    paddingHorizontal: spacing.sm,
   },
   spot: { position: 'absolute' },
 });

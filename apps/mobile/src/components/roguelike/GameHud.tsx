@@ -9,6 +9,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
+import { BossArt } from '@/components/shared/JokerArt';
 import { formatMoney, formatMult, formatNumber } from '@/game/format';
 import { BOSS_TEXTS, CONSUMABLE_TEXTS, es, HAND_NAMES } from '@/i18n/es';
 import {
@@ -73,7 +74,8 @@ export function BlindBar({
       </View>
       {boss ? (
         <View style={styles.bossChip}>
-          <Text variant="caption" tone="primaryFg">
+          <BossArt bossId={bossId!} size={32} />
+          <Text variant="caption" tone="primaryFg" style={styles.bossRule}>
             {boss.rule}
           </Text>
         </View>
@@ -375,9 +377,12 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     backgroundColor: palette.red,
     boxShadow: shadows.small,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingRight: spacing.sm,
   },
+  bossRule: { flexShrink: 1 },
   score: { marginHorizontal: layout.gutter, marginTop: spacing.sm },
   scoreContent: { gap: spacing.xs, paddingVertical: spacing.xs },
   scoreRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm },

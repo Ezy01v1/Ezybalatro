@@ -122,6 +122,39 @@ describe('TableScreen', () => {
     expect(screen.queryByTestId('offline-mark', { includeHiddenElements: true })).toBeNull();
   });
 
+  it('announces the only winner in the center and names the bet of each player', async () => {
+    const { emit } = await setup();
+    const base = update();
+    const hand = base.view.hand!;
+    const bets = hand.players.map((p) => ({ ...p, streetBet: 60 }));
+    await act(async () =>
+      emit({
+        type: 'update',
+        update: {
+          ...base,
+          view: { ...base.view, hand: { ...hand, players: bets } },
+        } as TableUpdate,
+      }),
+    );
+    expect(screen.getAllByTestId('street-bet')).toHaveLength(2);
+    const settled = {
+      ...base,
+      seq: 2,
+      turn: null,
+      view: {
+        ...base.view,
+        hand: {
+          ...hand,
+          street: 'settled',
+          toAct: null,
+          awards: [{ amount: 40, winners: [{ seat: 1, amount: 40 }] }],
+        },
+      },
+    } as unknown as TableUpdate;
+    await act(async () => emit({ type: 'update', update: settled }));
+    expect(screen.getByTestId('pot-label')).toHaveTextContent('Sol gana 40');
+  });
+
   it('my turn: bet through the selector', async () => {
     const { client, emit } = await setup();
     await act(async () => emit({ type: 'update', update: update({ myTurn: true }) }));

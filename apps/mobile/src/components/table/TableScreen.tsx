@@ -8,13 +8,16 @@ import { es } from '@/i18n/es';
 import type { TableState } from '@/table/tableStore';
 import { useTableEffects } from '@/table/useTableEffects';
 import { quickAmounts, toTableModel } from '@/table/viewModel';
-import { colors, spacing, touchTarget } from '@/theme/tokens';
+import { outlineWidth, palette, shadows, spacing, touchTarget } from '@/theme/tokens';
+import { Chip, Panel } from '@/ui/Panel';
+import { PixelArt } from '@/components/shared/pixel-art';
 import { Screen, Text } from '@/ui/primitives';
 import { ActionBar } from './ActionBar';
 import { BetSelector } from './BetSelector';
 import { ConnectionOverlay } from './ConnectionOverlay';
 import { HeroSeat } from './HeroSeat';
 import { OvalTable } from './OvalTable';
+import { MENU } from './table-drawings';
 import { TableDialogs, type TableDialog } from './TableDialogs';
 import { TableMenu } from './TableMenu';
 import { Toast } from './Toast';
@@ -130,6 +133,26 @@ export function TableScreen({
   return (
     <Screen>
       <View style={styles.topBar}>
+        {model ? (
+          <Panel tone="tin" contentStyle={styles.blinds}>
+            <Text variant="bodyMedium">
+              {t.blinds(formatNumber(model.blinds.small), formatNumber(model.blinds.big))}
+            </Text>
+          </Panel>
+        ) : null}
+        <View style={styles.balance}>
+          {balance !== null ? (
+            <Chip>
+              <Text
+                variant="bodyMedium"
+                tone="money"
+                accessibilityLabel={t.balanceA11y(formatNumber(balance))}
+              >
+                {formatNumber(balance)}
+              </Text>
+            </Chip>
+          ) : null}
+        </View>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t.menu}
@@ -137,26 +160,15 @@ export function TableScreen({
           disabled={!update}
           style={styles.menuButton}
         >
-          <Text variant="title">⋮</Text>
+          <PixelArt drawing={MENU} width={20} />
         </Pressable>
-        <Text variant="bodyMedium" center style={styles.blinds}>
-          {model ? t.blinds(formatNumber(model.blinds.small), formatNumber(model.blinds.big)) : ''}
-        </Text>
-        <View style={styles.balance}>
-          {balance !== null ? (
-            <Text
-              variant="bodyMedium"
-              tone="money"
-              accessibilityLabel={t.balanceA11y(formatNumber(balance))}
-            >
-              {formatNumber(balance)}
-            </Text>
-          ) : null}
-        </View>
       </View>
       {model ? (
         <View style={[styles.body, status === 'reconnecting' && styles.dimmed]}>
-          <OvalTable model={model} />
+          {/* While choosing an amount a low screen crops the table, never your cards. */}
+          <View style={styles.table}>
+            <OvalTable model={model} />
+          </View>
           {hero ? (
             <HeroSeat hero={hero} timer={model.timer?.seat === hero.seat ? model.timer : null} />
           ) : null}
@@ -175,7 +187,7 @@ export function TableScreen({
               onCancel={() => setBetOpen(false)}
             />
           ) : null}
-          {bar ? (
+          {bar && !showBet ? (
             <ActionBar
               model={bar}
               disabled={blocked}
@@ -227,12 +239,24 @@ const styles = StyleSheet.create({
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 44,
+    gap: spacing.sm,
+    minHeight: 60,
     paddingHorizontal: spacing.md,
+    paddingBottom: spacing.xs,
   },
-  menuButton: { width: touchTarget, height: touchTarget, justifyContent: 'center' },
-  blinds: { flex: 1 },
-  balance: { minWidth: touchTarget, alignItems: 'flex-end' },
-  body: { flex: 1, backgroundColor: colors.bg },
+  menuButton: {
+    width: touchTarget,
+    height: touchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: palette.plumHigh,
+    borderWidth: outlineWidth,
+    borderColor: palette.outline,
+    boxShadow: shadows.hard,
+  },
+  blinds: { paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
+  balance: { flex: 1, alignItems: 'flex-end' },
+  body: { flex: 1 },
+  table: { flex: 1, justifyContent: 'center', overflow: 'hidden' },
   dimmed: { opacity: 0.5 },
 });

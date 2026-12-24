@@ -2,29 +2,43 @@ import type { ReactNode } from 'react';
 import { Modal, StyleSheet, View } from 'react-native';
 import { formatNumber } from '@/game/format';
 import { es } from '@/i18n/es';
-import { colors, radii, spacing } from '@/theme/tokens';
+import { ArtWindow } from '@/components/shared/ArtWindow';
+import { PixelArt, type PixelDrawing } from '@/components/shared/pixel-art';
+import { colors, palette, spacing } from '@/theme/tokens';
+import { Panel } from '@/ui/Panel';
 import { Button, Text } from '@/ui/primitives';
+import { CHIP_BAG, CLOSED_STALL, DOOR, OTHER_PHONE } from './table-drawings';
 
 const t = es.table;
 
 function Dialog({
   testID,
   message,
+  art,
+  artWidth = 96,
+  opaque,
   children,
 }: {
   testID: string;
   message: string;
+  art: PixelDrawing;
+  artWidth?: number;
+  /** Hides the table behind: it is over. */
+  opaque?: boolean;
   children: ReactNode;
 }) {
   return (
     <Modal visible transparent animationType="fade" statusBarTranslucent>
-      <View style={styles.backdrop}>
-        <View style={styles.box} testID={testID} accessibilityViewIsModal>
+      <View style={[styles.backdrop, opaque && styles.opaque]}>
+        <Panel tone="cream" contentStyle={styles.box} testID={testID} accessibilityViewIsModal>
+          <ArtWindow large={!opaque}>
+            <PixelArt drawing={art} width={artWidth} />
+          </ArtWindow>
           <Text variant="subtitle" center>
             {message}
           </Text>
           {children}
-        </View>
+        </Panel>
       </View>
     </Modal>
   );
@@ -54,27 +68,37 @@ export function TableDialogs({
   switch (dialog.kind) {
     case 'closed':
       return (
-        <Dialog testID="dialog-closed" message={t.tableClosed}>
+        <Dialog
+          testID="dialog-closed"
+          message={t.tableClosed}
+          art={CLOSED_STALL}
+          artWidth={240}
+          opaque
+        >
           <Button label={t.findAnother} onPress={onFindAnother} />
-          <Button label={t.backToMenu} variant="secondary" onPress={onExit} />
+          <Button label={t.backToMenu} variant="ghost" onPress={onExit} />
         </Dialog>
       );
     case 'left':
       return (
-        <Dialog testID="dialog-left" message={t.leftWith(formatNumber(dialog.chips))}>
+        <Dialog
+          testID="dialog-left"
+          message={t.leftWith(formatNumber(dialog.chips))}
+          art={CHIP_BAG}
+        >
           <Button label={t.backToMenu} onPress={onExit} />
         </Dialog>
       );
     case 'replaced':
       return (
-        <Dialog testID="dialog-replaced" message={t.replaced}>
+        <Dialog testID="dialog-replaced" message={t.replaced} art={OTHER_PHONE}>
           <Button label={t.backToMenu} onPress={onExit} />
         </Dialog>
       );
     case 'leaveConfirm':
       return (
-        <Dialog testID="dialog-leave" message={t.leaveConfirm}>
-          <Button label={t.leave} onPress={onConfirmLeave} />
+        <Dialog testID="dialog-leave" message={t.leaveConfirm} art={DOOR}>
+          <Button label={t.leave} variant="destroy" onPress={onConfirmLeave} />
           <Button label={t.cancel} variant="secondary" onPress={onCancelLeave} />
         </Dialog>
       );
@@ -88,12 +112,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: spacing.xl,
   },
-  box: {
-    backgroundColor: colors.surface,
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.lg,
-    gap: spacing.md,
-  },
+  opaque: { backgroundColor: palette.tealDeep },
+  box: { padding: spacing.lg, gap: spacing.md },
 });

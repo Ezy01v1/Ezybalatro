@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { colors, radii, spacing } from '@/theme/tokens';
+import { outlineWidth, palette, shadows, spacing } from '@/theme/tokens';
 import { Text } from '@/ui/primitives';
 
 export const TOAST_MS = 2500;
@@ -28,10 +28,10 @@ const styles = StyleSheet.create({
     left: spacing.lg,
     right: spacing.lg,
     bottom: 140,
-    backgroundColor: colors.surfaceRaised,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    borderColor: colors.border,
+    backgroundColor: palette.night,
+    borderWidth: outlineWidth,
+    borderColor: palette.orange,
+    boxShadow: shadows.hard,
     padding: spacing.md,
   },
 });

@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { JokerDetailSheet } from '@/components/roguelike/JokerDetailSheet';
-import { JokerArt } from '@/components/shared/JokerArt';
+import { BossArt, JokerArt } from '@/components/shared/JokerArt';
 import { CARDS, FLAG, FLAME, TROPHY } from '@/components/shared/menu-drawings';
 import { PixelArt, type PixelDrawing } from '@/components/shared/pixel-art';
 import { formatNumber } from '@/game/format';
@@ -204,11 +204,14 @@ function Collection({ progress }: { progress: Progress }) {
         </Text>
         {beaten.map(({ id }) => (
           <View key={id} style={styles.boss} accessible testID={`boss-${id}`}>
+            <BossArt bossId={id} size={48} />
             <SurfaceContext value="paper">
-              <Text variant="bodyMedium">{BOSS_TEXTS[id]?.name ?? id}</Text>
-              <Text variant="caption" tone="muted">
-                {BOSS_TEXTS[id]?.rule}
-              </Text>
+              <View style={styles.grow}>
+                <Text variant="bodyMedium">{BOSS_TEXTS[id]?.name ?? id}</Text>
+                <Text variant="caption" tone="muted">
+                  {BOSS_TEXTS[id]?.rule}
+                </Text>
+              </View>
             </SurfaceContext>
           </View>
         ))}
@@ -311,8 +314,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xxs,
   },
   boss: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    padding: spacing.xs,
     backgroundColor: palette.paper,
     borderWidth: outlineWidth,
     borderColor: palette.outline,
