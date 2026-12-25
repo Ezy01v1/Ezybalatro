@@ -78,7 +78,9 @@ SVG de 64x90 con rejilla entera. La mitad superior se dibuja una vez y se repite
 | `reversos/jaguar-mesa.svg` | 20x30   | Cartas de la mesa: 40x60 px más 2 px de contorno |
 | `reversos/jaguar-mini.svg` | 10x14   | Cartas de los rivales, 10x14 px                  |
 
-Mostrarlas solo a múltiplos enteros de su rejilla. Los otros 11 quedan disponibles, pero no tienen versiones pequeñas.
+Mostrarlas solo a múltiplos enteros de su rejilla. Los otros 11 quedan disponibles.
+
+**Un reverso por mazo del roguelike** (aprobado por el usuario el 2026-12-24), redibujados en 20x30 en `apps/mobile/src/components/shared/card-back.ts`: Clásico, Jaguar; Baraja Corta, Colibrí; Alcancía, Cempasúchil; Caja de Herramientas, Noria; Gran Elenco, Guacamaya. Se ven en «Más modos» y en «Jugar con semilla».
 
 ## Comprobado
 

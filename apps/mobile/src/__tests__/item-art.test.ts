@@ -1,4 +1,4 @@
-import { DEFAULT_CONTENT } from '@naipes/engine';
+import { DEFAULT_CONTENT, STARTING_DECKS } from '@naipes/engine';
 import {
   BURST_DRAWING,
   consumableDrawing,
@@ -6,7 +6,7 @@ import {
   VOUCHER_DRAWING,
 } from '@/components/shared/item-drawings';
 
-import { JAGUAR_TABLE } from '@/components/shared/card-back';
+import { DECK_BACKS, JAGUAR_TABLE } from '@/components/shared/card-back';
 import * as menu from '@/components/shared/menu-drawings';
 import * as table from '@/components/table/table-drawings';
 
@@ -32,6 +32,19 @@ describe('pixel art of the shop, the menu and the table', () => {
     expect(new Set(d.rows.map((r) => r.length)).size).toBe(1);
     const used = new Set(d.rows.join('').replaceAll('.', ''));
     expect([...used].sort()).toEqual(Object.keys(d.colors).sort());
+  });
+
+  it('every starting deck has its own back, the same upside down', () => {
+    expect(Object.keys(DECK_BACKS)).toEqual(STARTING_DECKS.map((d) => d.id));
+    const backs = Object.values(DECK_BACKS);
+    expect(new Set(backs.map((b) => b.rows.join())).size).toBe(backs.length);
+    for (const { rows, colors } of backs) {
+      expect(rows).toHaveLength(30);
+      for (const row of rows) expect(row).toHaveLength(20);
+      expect(Object.keys(colors).sort()).toEqual([...new Set(rows.join(''))].sort());
+      const turned = [...rows].reverse().map((row) => [...row].reverse().join(''));
+      expect(turned).toEqual(rows);
+    }
   });
 
   it('the burst rows have the same width', () => {
