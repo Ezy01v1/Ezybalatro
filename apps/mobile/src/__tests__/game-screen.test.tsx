@@ -159,9 +159,48 @@ describe('ShopScreen', () => {
     expect(screen.getByTestId('joker-detail')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('sell-button'));
     expect(useGame.getState().run!.jokers).toHaveLength(1);
-    expect(screen.getByTestId('sell-button')).toHaveTextContent(/¿Vender \$2\?/);
+    expect(screen.getByTestId('sell-button')).toHaveTextContent(/Sí, vender \$2/);
+    expect(screen.getByTestId('joker-detail-hint')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('sell-button'));
     expect(useGame.getState().run!.jokers).toHaveLength(0);
+  });
+
+  it('with the row full: sells one, however late the second tap, and buys the new one', async () => {
+    await reachShop();
+    const old = ['ember', 'prism', 'stubborn_heart', 'fan', 'minimalist'];
+    const run = useGame.getState().run!;
+    await act(async () =>
+      useGame.setState({
+        run: {
+          ...run,
+          money: 100,
+          shop: [{ kind: 'joker', jokerId: 'banker', price: 7, sold: false }],
+          jokers: old.map((jokerId, i) => ({ instanceId: `f${i}`, jokerId, state: {} })),
+        },
+      }),
+    );
+    await fireEvent.press(screen.getByTestId('buy-0'));
+    expect(useGame.getState().run!.jokers.map((j) => j.jokerId)).toEqual(old);
+    // A slow press that does not move opens the detail too: it used to do nothing.
+    await act(async () => {
+      fireGestureHandler(getByGestureTestId('joker-drag-f1'), [
+        { state: State.BEGAN, translationX: 0 },
+        { state: State.ACTIVE, translationX: 0 },
+        { state: State.END, translationX: 2 },
+      ]);
+      jest.runAllTicks();
+    });
+    await fireEvent.press(screen.getByTestId('sell-button'));
+    await act(async () => jest.advanceTimersByTime(10_000));
+    await fireEvent.press(screen.getByTestId('sell-button'));
+    await fireEvent.press(screen.getByTestId('buy-0'));
+    expect(useGame.getState().run!.jokers.map((j) => j.jokerId)).toEqual([
+      'ember',
+      'stubborn_heart',
+      'fan',
+      'minimalist',
+      'banker',
+    ]);
   });
 });
 

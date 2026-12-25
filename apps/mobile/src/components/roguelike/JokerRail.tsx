@@ -34,6 +34,8 @@ const MIN_SLOT_WIDTH = 30;
 const ART_SIZE = 40;
 /** How far the floating label may stick out on each side of its joker. */
 const BADGE_OVERHANG = 32;
+/** A long press that moved less than this was meant as a tap, not as a drag. */
+const DRAG_SLOP = 10;
 
 /**
  * Width of each slot so `count` slots fit in `available` px (the window minus the screen padding):
@@ -157,6 +159,10 @@ function JokerSlot({ joker, index, count, width, pulseKey, label, onPress, onMov
       dragX.value = e.translationX;
     })
     .onEnd((e) => {
+      if (Math.abs(e.translationX) < DRAG_SLOP) {
+        if (onPress) scheduleOnRN(onPress, instanceId);
+        return;
+      }
       const target = Math.max(
         0,
         Math.min(count - 1, index + Math.round(e.translationX / (width + SLOT_GAP))),

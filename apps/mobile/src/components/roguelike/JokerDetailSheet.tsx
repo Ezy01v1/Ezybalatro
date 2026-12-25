@@ -30,7 +30,14 @@ export function JokerDetailSheet({
   joker: JokerInstance | null;
   onClose: () => void;
   /** Extra action (e.g. sell in the shop). */
-  action?: { label: string; onPress: () => void; testID?: string };
+  action?: {
+    label: string;
+    onPress: () => void;
+    testID?: string;
+    /** Waiting for the second tap: the button turns red and `hint` says what it does. */
+    armed?: boolean;
+    hint?: string;
+  };
 }) {
   const text = joker
     ? (JOKER_TEXTS[joker.jokerId] ?? { name: joker.jokerId, description: '' })
@@ -71,11 +78,22 @@ export function JokerDetailSheet({
       {joker?.edition ? (
         <EditionStrip edition={joker.edition} testID="joker-detail-edition" />
       ) : null}
+      {action?.armed && action.hint ? (
+        <Text
+          variant="bodyMedium"
+          tone="danger"
+          center
+          accessibilityLiveRegion="polite"
+          testID="joker-detail-hint"
+        >
+          {action.hint}
+        </Text>
+      ) : null}
       <View style={styles.actions}>
         {action ? (
           <Button
             testID={action.testID}
-            variant="secondary"
+            variant={action.armed ? 'destroy' : 'secondary'}
             label={action.label}
             onPress={action.onPress}
             style={styles.action}

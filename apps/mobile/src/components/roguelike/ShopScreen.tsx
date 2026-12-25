@@ -162,7 +162,8 @@ export function ShopScreen({ run, onHelp }: { run: RunState; onHelp?: () => void
   const moveJoker = useGame((s) => s.moveJoker);
   const [detailId, setDetailId] = useState<string | null>(null);
   const detail = run.jokers.find((j) => j.instanceId === detailId) ?? null;
-  const [armedSell, setArmedSell] = useArmed<string>();
+  // No time limit: closing the sheet is what cancels the sale.
+  const [armedSell, setArmedSell] = useArmed<string>(null);
   const [consumableId, setConsumableId] = useState<string | null>(null);
   const [deckOpen, setDeckOpen] = useState(false);
   const [notice, showNotice] = useTransientNotice();
@@ -309,6 +310,8 @@ export function ShopScreen({ run, onHelp }: { run: RunState; onHelp?: () => void
           detail
             ? {
                 testID: 'sell-button',
+                armed: armedSell === detail.instanceId,
+                hint: es.shop.sellHint,
                 label:
                   armedSell === detail.instanceId
                     ? es.shop.sellConfirm(jokerSellValue(detail))
