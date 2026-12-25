@@ -270,6 +270,14 @@ export type RunEvent =
       readonly bossCost?: number;
     }
   | { readonly type: 'discarded'; readonly cardIds: readonly string[] }
+  /** A seal paid outside the scoring: money for a discard, or a study for winning the blind. */
+  | {
+      readonly type: 'sealTriggered';
+      readonly cardId: string;
+      readonly seal: string;
+      readonly money?: number;
+      readonly consumableId?: string;
+    }
   | {
       readonly type: 'jokerTriggered';
       readonly instanceId: string;
@@ -604,7 +612,7 @@ function play(
   });
 
   if (d.roundScore >= d.target) {
-    winRound(d, content, events);
+    winRound(d, result.handType, content, events);
   } else {
     draw(d, events);
     if (d.handsLeft === 0) loseRun(d, events);
@@ -630,6 +638,16 @@ function discard(
   d.discardsLeft -= 1;
   d.hand = d.hand.filter((c) => !discarded.includes(c));
   events.push({ type: 'discarded', cardIds: discarded.map((c) => c.id) });
+  for (const { card, seal } of activeSeals(d, discarded, content)) {
+    if (!seal.discardMoney) continue;
+    d.money += seal.discardMoney;
+    events.push({
+      type: 'sealTriggered',
+      cardId: card.id,
+      seal: seal.id,
+      money: seal.discardMoney,
+    });
+  }
   runRunHook(d, content, events, 'onDiscard', (def, self) =>
     def.onDiscard?.(self, { discarded, money: d.money }),
   );
@@ -638,8 +656,25 @@ function discard(
   return null;
 }
 
-function winRound(d: Draft, content: RunContent, events: RunEvent[]): void {
+/** The seals of these cards that work right now: a boss that debuffs a card turns its seal off. */
+function activeSeals(d: Draft, cards: readonly RunCard[], content: RunContent) {
+  const boss = currentBoss(d, content);
+  const debuffed = boss ? debuffRule(boss) : () => false;
+  return cards.flatMap((card) => {
+    const seal = card.seal ? content.seals.find((s) => s.id === card.seal) : undefined;
+    return seal && !debuffed(card) ? [{ card, seal }] : [];
+  });
+}
+
+function winRound(d: Draft, handType: RunHand, content: RunContent, events: RunEvent[]): void {
   const { config } = d;
+  for (const { card, seal } of activeSeals(d, d.hand, content)) {
+    const consumableId = `study_${handType}`;
+    if (!seal.studyOnWin || !findConsumable(consumableId, content)) continue;
+    if (d.consumables.length >= config.consumableSlots) break;
+    d.consumables.push({ instanceId: `c${d.nextConsumableNumber++}`, consumableId });
+    events.push({ type: 'sealTriggered', cardId: card.id, seal: seal.id, consumableId });
+  }
   runRunHook(d, content, events, 'onRoundEnd', (def, self) =>
     def.onRoundEnd?.(self, {
       blind: d.blind,
@@ -1245,6 +1280,10 @@ function applyOp(
       if (!content.enhancements.some((e) => e.id === op.enhancement))
         return err('INVALID_CONSUMABLE', 'Unknown enhancement');
       return replaceCards(d, targetIds, (card) => ({ ...card, enhancement: op.enhancement }));
+    case 'sealCards':
+      if (!content.seals.some((s) => s.id === op.seal))
+        return err('INVALID_CONSUMABLE', 'Unknown seal');
+      return replaceCards(d, targetIds, (card) => ({ ...card, seal: op.seal }));
     case 'changeSuit':
       return replaceCards(d, targetIds, (card) => ({ ...card, suit: op.suit }));
     case 'shiftRank':
@@ -1299,7 +1338,7 @@ function destroyCards(d: Draft, ids: readonly string[], events: RunEvent[]): Run
 }
 
 /**
- * Adds a copy of each target (same rank, suit and enhancement, new id `x<n>`) to the end of the
+ * Adds a copy of each target (same rank, suit, enhancement and seal, new id `x<n>`) to the end of the
  * deck and of the hand. The hand may end up one card over `handSize` until cards leave it.
  */
 function duplicateCards(d: Draft, ids: readonly string[]): RunError | null {

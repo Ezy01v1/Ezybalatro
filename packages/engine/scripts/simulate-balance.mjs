@@ -113,6 +113,11 @@ function targetsFor(state, def, best) {
       cards = (held ? [...rest].reverse() : scoring).filter((c) => !c.enhancement);
       break;
     }
+    case 'sealCards': {
+      const kept = op.seal === 'study' ? [...rest].reverse() : op.seal === 'swap' ? rest : scoring;
+      cards = kept.filter((c) => !c.seal);
+      break;
+    }
     case 'changeSuit': {
       // Only when it completes a flush.
       const same = state.hand.filter((c) => c.suit === op.suit).length;
@@ -313,6 +318,8 @@ const GOOD_CARD_CONSUMABLES = new Set([
   'weigh',
   'twin',
   'scrap',
+  'stamp_gold',
+  'stamp_echo',
 ]);
 
 /** Takes the best option of the open pack, or skips it. */

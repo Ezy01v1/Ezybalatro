@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { makeCard, parseCards, type Card } from '../cards';
 import { HAND_CATEGORIES, RUN_HANDS, SECRET_HANDS, type RunHand } from '../hands/hand-category';
 import { evaluatePlayedHand } from '../hands/played-hand';
+import { CONSUMABLES } from './content';
 import { handBase, scoreHand } from './scoring';
 import { createRun, DEFAULT_RUN_CONFIG, mostPlayedHand, runReducer, upgradeRun } from './run';
 import type { RunState } from './run';
@@ -87,7 +88,7 @@ describe('studies of secret hands', () => {
 
   it('are never offered before playing the hand', () => {
     const seen = offered((s) => s);
-    expect(seen.size).toBe(22);
+    expect(seen.size).toBe(CONSUMABLES.length - SECRET_HANDS.length);
     for (const hand of SECRET_HANDS) expect(seen).not.toContain(`study_${hand}`);
   });
 

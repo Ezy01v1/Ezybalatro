@@ -62,7 +62,7 @@ export function buildPlayback(event: {
     const { label, tone, repeat } = labelFor(step);
     const source = step.source;
     return {
-      ...(source.kind === 'card' || source.kind === 'enhancement' ? { cardId: source.cardId } : {}),
+      ...('cardId' in source && source.kind !== 'joker' ? { cardId: source.cardId } : {}),
       ...(source.kind === 'joker' ? { instanceId: source.instanceId } : {}),
       label,
       tone,

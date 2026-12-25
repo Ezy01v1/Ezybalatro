@@ -4,6 +4,8 @@ import type { RunHand } from '../hands/hand-category';
 /** A card in a run's deck. Same rank/suit/id as a standard card, plus optional modifiers. */
 export interface RunCard extends Card {
   readonly enhancement?: string;
+  /** Seal id (see `SealDefinition`). Apart from the enhancement: a card can have both. */
+  readonly seal?: string;
 }
 
 export interface JokerInstance {
@@ -145,10 +147,27 @@ export interface EnhancementDefinition {
   retriggers?(card: RunCard, ctx: HandContext): number;
 }
 
+/**
+ * A seal on a card. One per card, on top of its enhancement; a new one replaces the old one. A boss
+ * that debuffs the card turns its seal off too.
+ */
+export interface SealDefinition {
+  readonly id: string;
+  /** Each pass of the scoring card, right after its enhancement. */
+  onScored?(card: RunCard, ctx: HandContext): Effect | undefined;
+  /** Extra passes for this scoring card; see `JokerDefinition.retriggers`. */
+  retriggers?(card: RunCard, ctx: HandContext): number;
+  /** Money for discarding the card. */
+  readonly discardMoney?: number;
+  /** Still in hand when the blind is won: gives the study of the winning hand, if there is room. */
+  readonly studyOnWin?: true;
+}
+
 /** One operation of a consumable, applied in order. Adding a consumable never touches the reducer. */
 export type ConsumableOp =
   | { readonly op: 'levelUpHand'; readonly hand: RunHand }
   | { readonly op: 'enhanceCards'; readonly enhancement: string }
+  | { readonly op: 'sealCards'; readonly seal: string }
   | { readonly op: 'changeSuit'; readonly suit: Suit }
   | { readonly op: 'shiftRank'; readonly delta: number }
   | { readonly op: 'destroyCards' }
@@ -272,6 +291,7 @@ export interface HandTypeStats {
 export interface RunContent {
   readonly jokers: readonly JokerDefinition[];
   readonly enhancements: readonly EnhancementDefinition[];
+  readonly seals: readonly SealDefinition[];
   readonly editions: readonly EditionDefinition[];
   readonly bosses: readonly BossDefinition[];
   readonly consumables: readonly ConsumableDefinition[];

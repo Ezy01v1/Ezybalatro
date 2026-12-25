@@ -332,6 +332,7 @@ const stepSummary = (result: ReturnType<typeof scoreHand>) =>
     if (src.kind === 'base') return 'base';
     if (src.kind === 'card') return `card:${src.cardId}${repeat}`;
     if (src.kind === 'enhancement') return `enh:${src.cardId}${repeat}`;
+    if (src.kind === 'seal') return `seal:${src.cardId}${repeat}`;
     return `joker:${src.instanceId}${repeat}`;
   });
 const echoJoker = (id: string, retriggers: JokerDefinition['retriggers']): JokerDefinition => ({

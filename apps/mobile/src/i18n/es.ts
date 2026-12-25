@@ -265,6 +265,7 @@ export const es = {
     handsLeft: (n: number) => `Manos sobrantes (${n})`,
     interest: 'Interés por ahorro',
     jokers: 'Comodines',
+    studies: (names: string) => `Tu Sello de Estudio te dio: ${names}`,
     total: 'Total',
     toShop: 'Ir a la tienda',
   },
@@ -555,6 +556,10 @@ export const HELP_SECTIONS: readonly {
         text: 'se usan una vez: suben una mano de nivel o cambian tus cartas.',
       },
       { term: 'Sobres', text: 'se abren al comprarlos y eliges una opción.' },
+      {
+        term: 'Sellos',
+        text: 'una carta puede llevar uno, además de su mejora. Se ponen con un lacre.',
+      },
       { term: 'Vales', text: 'mejoras para toda la run.' },
       {
         term: 'Interés',
@@ -873,6 +878,17 @@ export const EDITION_TEXTS: Record<string, { name: string; short: string; descri
   },
 };
 
+/** Card seals (ids come from the engine content). */
+export const SEAL_TEXTS: Record<string, { name: string; description: string }> = {
+  gold: { name: 'Sello Dorado', description: '+$3 cada vez que puntúa.' },
+  echo: { name: 'Sello de Eco', description: 'La carta se juega una vez más al puntuar.' },
+  swap: { name: 'Sello de Cambio', description: '+$2 al descartarla.' },
+  study: {
+    name: 'Sello de Estudio',
+    description: 'Si sigue en tu mano al ganar la ciega, recibes el estudio de la mano ganadora.',
+  },
+};
+
 /** Card enhancement labels (ids come from the engine content). `short` is the 3-letter badge. */
 export const ENHANCEMENT_TEXTS: Record<
   string,
@@ -1011,8 +1027,21 @@ export const CONSUMABLE_TEXTS: Record<
     name: 'Gemelo',
     kind: 'Gemelo',
     short: 'Copiar',
-    description: 'Añade a tu mazo una copia de 1 carta, con su mejora.',
+    description: 'Añade a tu mazo una copia de 1 carta, con su mejora y su sello.',
   },
+  ...Object.fromEntries(
+    Object.entries({ gold: 'Dorado', echo: 'Eco', swap: 'Cambio', study: 'Estudio' }).map(
+      ([seal, short]) => [
+        `stamp_${seal}`,
+        {
+          name: `Lacre: ${short}`,
+          kind: 'Sello',
+          short: `S. ${short}`,
+          description: `Pone un ${SEAL_TEXTS[seal]!.name} a 1 carta: ${SEAL_TEXTS[seal]!.description.replace(/^\D/, (c) => c.toLowerCase())}`,
+        },
+      ],
+    ),
+  ),
 };
 
 /** Joker rarity labels: the short one goes on the offer cards, the name in the detail sheet. */

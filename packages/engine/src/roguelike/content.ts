@@ -8,6 +8,7 @@ import type {
   JokerDefinition,
   RunContent,
   PackDefinition,
+  SealDefinition,
   TagDefinition,
   VoucherDefinition,
 } from './types';
@@ -440,6 +441,18 @@ export const ENHANCEMENTS: readonly EnhancementDefinition[] = [
   { id: 'coin', onScored: (_card, ctx) => (ctx.roll(1, 2) ? { mult: 20 } : undefined) },
 ];
 
+/** Card seals (cards get them through consumables). Proposed es-419 names in the comments. */
+export const SEALS: readonly SealDefinition[] = [
+  // "Sello Dorado": +$3 when it scores.
+  { id: 'gold', onScored: () => ({ money: 3 }) },
+  // "Sello de Eco": it is played once more.
+  { id: 'echo', retriggers: () => 1 },
+  // "Sello de Cambio": +$2 when it is discarded.
+  { id: 'swap', discardMoney: 2 },
+  // "Sello de Estudio": in hand when the blind is won, gives the study of the winning hand.
+  { id: 'study', studyOnWin: true },
+];
+
 /** Joker editions, rolled on shop offers. Proposed es-419 names in the comments. */
 export const EDITIONS: readonly EditionDefinition[] = [
   // "Lámina": +50 chips.
@@ -460,7 +473,7 @@ const study = (hand: RunHand): ConsumableDefinition => ({
 });
 
 /**
- * Consumables (25): 12 studies (one per hand type, usable in the shop) and 13 that act on cards
+ * Consumables (29): 12 studies (one per hand type, usable in the shop) and 17 that act on cards
  * from the hand (usable during a blind). Comments: proposed es-419 name and effect.
  */
 export const CONSUMABLES: readonly ConsumableDefinition[] = [
@@ -522,6 +535,31 @@ export const CONSUMABLES: readonly ConsumableDefinition[] = [
   { id: 'scrap', cost: 2, targets: { min: 1, max: 2 }, ops: [{ op: 'destroyCards' }] },
   // "Gemelo": adds a copy of 1 card to the deck.
   { id: 'twin', cost: 4, targets: { min: 1, max: 1 }, ops: [{ op: 'duplicateCard' }] },
+  // "Lacre Dorado", "Lacre de Eco", "Lacre de Cambio", "Lacre de Estudio": put a seal on 1 card.
+  {
+    id: 'stamp_gold',
+    cost: 4,
+    targets: { min: 1, max: 1 },
+    ops: [{ op: 'sealCards', seal: 'gold' }],
+  },
+  {
+    id: 'stamp_echo',
+    cost: 5,
+    targets: { min: 1, max: 1 },
+    ops: [{ op: 'sealCards', seal: 'echo' }],
+  },
+  {
+    id: 'stamp_swap',
+    cost: 3,
+    targets: { min: 1, max: 1 },
+    ops: [{ op: 'sealCards', seal: 'swap' }],
+  },
+  {
+    id: 'stamp_study',
+    cost: 4,
+    targets: { min: 1, max: 1 },
+    ops: [{ op: 'sealCards', seal: 'study' }],
+  },
   // Last, so that a run that never finds a secret hand is offered the same as before they existed.
   ...SECRET_HANDS.map(study),
 ];
@@ -622,6 +660,7 @@ export const TAGS: readonly TagDefinition[] = [
 export const DEFAULT_CONTENT: RunContent = {
   jokers: JOKERS,
   enhancements: ENHANCEMENTS,
+  seals: SEALS,
   editions: EDITIONS,
   bosses: BOSSES,
   consumables: CONSUMABLES,

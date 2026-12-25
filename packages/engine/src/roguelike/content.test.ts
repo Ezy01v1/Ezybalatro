@@ -2,11 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { RUN_HANDS } from '../hands/hand-category';
 import { CONSUMABLES, DEFAULT_CONTENT, EDITIONS, ENHANCEMENTS, PACKS, VOUCHERS } from './content';
 
-const CARD_OPS = ['enhanceCards', 'changeSuit', 'shiftRank', 'destroyCards', 'duplicateCard'];
+const CARD_OPS = [
+  'enhanceCards',
+  'sealCards',
+  'changeSuit',
+  'shiftRank',
+  'destroyCards',
+  'duplicateCard',
+];
 
 describe('consumables content', () => {
-  it('has 25 entries (12 studies + 13 card consumables)', () => {
-    expect(CONSUMABLES).toHaveLength(25);
+  it('has 29 entries (12 studies + 17 card consumables)', () => {
+    expect(CONSUMABLES).toHaveLength(29);
   });
 
   it('has unique ids', () => {

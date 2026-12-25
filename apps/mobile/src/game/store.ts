@@ -24,6 +24,8 @@ export interface RoundSummary {
   readonly interest: number;
   readonly jokerMoney: number;
   readonly total: number;
+  /** Ids of the studies given by the seals of the cards kept in hand. */
+  readonly studies: readonly string[];
   /** The blind that was just beaten (the run already points at the next one). */
   readonly ante: number;
   readonly blind: RunState['blind'];
@@ -99,6 +101,9 @@ function summarize(
     interest: won.interest,
     jokerMoney,
     total: won.blindReward + won.handsLeftBonus + won.interest + jokerMoney,
+    studies: events.flatMap((e) =>
+      e.type === 'sealTriggered' && e.consumableId ? [e.consumableId] : [],
+    ),
     ante: beaten.ante,
     blind: beaten.blind,
     target: beaten.target,
