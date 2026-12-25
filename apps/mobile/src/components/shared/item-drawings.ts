@@ -231,9 +231,71 @@ const CONSUMABLES: Record<string, PixelDrawing> = {
   twin: TWIN,
 };
 
+/** The wax of each seal, on the card and on the stamp that puts it. */
+const SEAL_COLOR: Record<string, PaletteColor> = {
+  gold: 'gold',
+  echo: 'turquoise',
+  swap: 'orange',
+  study: 'lilac',
+};
+/** What tells the seals apart without color, 5×5, pressed on the wax. */
+const SEAL_SIGN: Record<string, string[]> = {
+  gold: ['.kkkk', 'k....', '.kkk.', '....k', 'kkkk.'],
+  echo: ['.kkk.', 'k...k', 'k.k.k', 'k...k', '.kkk.'],
+  swap: ['...k.', 'kkkkk', '.....', 'kkkkk', '.k...'],
+  study: ['..k..', '.kkk.', 'k.k.k', '..k..', '..k..'],
+};
+const WAX = [
+  '..sssss..',
+  '.sssssss.',
+  'sssssssss',
+  'sssssssss',
+  'sssssssss',
+  'sssssssss',
+  'sssssssss',
+  '.sssssss.',
+  '..sssss..',
+];
+
+/** A blob of wax with its sign, on a 9×9 grid. Null for an unknown seal. */
+export function sealDrawing(seal: string): PixelDrawing | null {
+  const color = SEAL_COLOR[seal];
+  const sign = SEAL_SIGN[seal];
+  if (!color || !sign) return null;
+  const rows = WAX.map((row, y) =>
+    [...row].map((s, x) => (sign[y - 2]?.[x - 2] === 'k' ? 'k' : s)).join(''),
+  );
+  return draw({ s: color, k: 'outline' }, rows);
+}
+
+/** A hand stamp over fresh wax of the color of its seal. */
+const stamp = (seal: string) =>
+  draw({ b: 'goldDark', g: 'gold', p: 'paper', s: SEAL_COLOR[seal]! }, [
+    '................',
+    '......bbbb......',
+    '.....bbbbbb.....',
+    '.....bbbbbb.....',
+    '......bbbb......',
+    '.......bb.......',
+    '.......bb.......',
+    '......bbbb......',
+    '....gggggggg....',
+    '....gggggggg....',
+    '................',
+    '....ssssssss....',
+    '...ssssssssss...',
+    '.pppssssssssppp.',
+    '.pppppppppppppp.',
+    '................',
+  ]);
+
 /** Every study shares the book and every card enhancement the anvil: the name tells them apart. */
 export const consumableDrawing = (id: string): PixelDrawing =>
-  id.startsWith('study_') ? STUDY : (CONSUMABLES[id] ?? UPGRADE);
+  id.startsWith('study_')
+    ? STUDY
+    : id.startsWith('stamp_')
+      ? stamp(id.slice('stamp_'.length))
+      : (CONSUMABLES[id] ?? UPGRADE);
 
 const PACKS: Record<string, PixelDrawing> = {
   pack_joker: PACK_JOKER,

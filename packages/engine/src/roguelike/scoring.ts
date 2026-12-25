@@ -28,6 +28,12 @@ export type ScoreSource =
       readonly repeat?: number;
     }
   | {
+      readonly kind: 'seal';
+      readonly cardId: string;
+      readonly seal: string;
+      readonly repeat?: number;
+    }
+  | {
       readonly kind: 'joker';
       readonly instanceId: string;
       readonly jokerId: string;
@@ -128,8 +134,8 @@ export function handBase(
  * Scores a played hand. Fixed order:
  *
  * 1. Base chips and mult of the hand type at its level.
- * 2. Each scoring card, left to right: its chips, then its enhancement (`onScored`), then every
- *    joker's `onCardScored`, jokers left to right.
+ * 2. Each scoring card, left to right: its chips, then its enhancement and its seal (`onScored`), then
+ *    every joker's `onCardScored`, jokers left to right.
  * 3. Each card left in hand, in hand order: its enhancement (`onHeld`), then every joker's `onCardHeld`.
  * 4. Every joker's `onHandScored`, left to right.
  *
@@ -142,6 +148,7 @@ export function scoreHand(input: ScoreInput, content: RunContent = DEFAULT_CONTE
   const jokerDefs = new Map(content.jokers.map((j) => [j.id, j]));
   const defOf = (id: string) => jokerDefs.get(id);
   const enhancementDefs = new Map(content.enhancements.map((e) => [e.id, e]));
+  const sealDefs = new Map(content.seals.map((s) => [s.id, s]));
   const editionDefs = new Map(content.editions.map((e) => [e.id, e]));
   const jokers = input.jokers.map((j) => ({ ...j }));
 
@@ -232,7 +239,7 @@ export function scoreHand(input: ScoreInput, content: RunContent = DEFAULT_CONTE
     });
   };
 
-  /** Extra passes asked by the jokers (left to right) and the card's enhancement, capped. */
+  /** Extra passes asked by the jokers (left to right) and the card's enhancement and seal, capped. */
   const extraPasses = (card: RunCard): number => {
     const count = (n: number | undefined) =>
       n === undefined || Number.isNaN(n) ? 0 : Math.max(0, Math.floor(n));
@@ -243,6 +250,8 @@ export function scoreHand(input: ScoreInput, content: RunContent = DEFAULT_CONTE
     });
     const own = card.enhancement ? enhancementDefs.get(card.enhancement) : undefined;
     total += count(own?.retriggers?.(card, ctx()));
+    const seal = card.seal ? sealDefs.get(card.seal) : undefined;
+    total += count(seal?.retriggers?.(card, ctx()));
     return Math.min(MAX_RETRIGGERS, total);
   };
 
@@ -265,6 +274,12 @@ export function scoreHand(input: ScoreInput, content: RunContent = DEFAULT_CONTE
           enhancement.onScored(card, ctx()),
         );
       }
+      const seal = card.seal ? sealDefs.get(card.seal) : undefined;
+      if (seal?.onScored)
+        apply(
+          { kind: 'seal', cardId: card.id, seal: seal.id, ...marked },
+          seal.onScored(card, ctx()),
+        );
       runJokers('onCardScored', card, repeat);
     }
   }

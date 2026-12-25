@@ -26,7 +26,7 @@ Fecha: 2026-11-24 · Estado del código: `packages/engine/src/roguelike/` en la 
 | 2 | **Sobres** en la tienda (abres uno y eliges 1 de varias cartas: comodines, consumibles, cartas) | No existen | Alto: da elección y emoción al abrir |
 | 3 | **Comodines** (150 en la referencia) | 20 | Muy alto: la rejugabilidad depende de esto. Meta razonable: 50–60 antes de publicar |
 | 4 | **Ediciones** de comodín/carta (brillante, holográfica, policroma, negativa = +1 espacio) | No existen | Medio-alto |
-| 5 | **Mejoras de carta** (≈8) y **sellos** (≈4) | 2 mejoras de muestra, 0 sellos | Alto, va junto con el punto 1 |
+| 5 | **Mejoras de carta** (≈8) y **sellos** (≈4) | **Hecho (2026-12-24): 7 mejoras y 4 sellos** | Alto, va junto con el punto 1 |
 | 6 | **Vales** (mejoras permanentes: +1 mano, +1 descarte, +espacio, renovar más barato, más interés) | No existen | Alto: da decisiones económicas de largo plazo |
 | 7 | **Saltar ciega** y obtener una **etiqueta** (premio de un solo uso) | No existe | Medio: decisión de riesgo/recompensa |
 | 8 | **Jefes** (≈23, más 6 "finales" para el último nivel) | 5, sin jefe final distinto | Medio-alto |

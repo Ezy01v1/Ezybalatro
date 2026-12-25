@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import { formatMoney } from '@/game/format';
 import type { RoundSummary } from '@/game/store';
-import { es } from '@/i18n/es';
+import { CONSUMABLE_TEXTS, es } from '@/i18n/es';
 import { outlineWidth, palette, spacing } from '@/theme/tokens';
 import { Chip } from '@/ui/Panel';
 import { Button, Text } from '@/ui/primitives';
@@ -49,6 +49,13 @@ export function RoundWonSheet({
           ) : null}
           {summary.jokerMoney > 0 ? (
             <Line label={es.roundWon.jokers} amount={summary.jokerMoney} />
+          ) : null}
+          {summary.studies.length > 0 ? (
+            <Text variant="caption" center testID="round-studies">
+              {es.roundWon.studies(
+                summary.studies.map((id) => CONSUMABLE_TEXTS[id]?.name ?? id).join(', '),
+              )}
+            </Text>
           ) : null}
           <Line label={es.roundWon.total} amount={summary.total} strong />
           <Button testID="to-shop-button" label={es.roundWon.toShop} onPress={onContinue} />

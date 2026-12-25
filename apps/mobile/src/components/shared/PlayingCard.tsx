@@ -13,11 +13,12 @@ import Animated, {
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
-import { ENHANCEMENT_TEXTS, es, RANK_LABELS, RANK_NAMES, SUIT_NAMES } from '@/i18n/es';
+import { ENHANCEMENT_TEXTS, es, RANK_LABELS, RANK_NAMES, SEAL_TEXTS, SUIT_NAMES } from '@/i18n/es';
 import { colors, layout, motion, outlineWidth, palette, shadows, typography } from '@/theme/tokens';
 import { Text } from '@/ui/primitives';
 import { EnhancementBadge } from './EnhancementBadge';
 import { PixelArt, type PixelDrawing } from './pixel-art';
+import { SealMark } from './SealMark';
 import { SuitIcon } from './SuitIcon';
 
 /** Below this width (rivals' cards) the corner has room for the rank only. */
@@ -70,7 +71,8 @@ export interface PlayingCardProps {
 /** Face and enhancement come from the card's data, never from its id. */
 export const cardA11yLabel = (card: RunCard) => {
   const enhancement = card.enhancement ? ENHANCEMENT_TEXTS[card.enhancement] : undefined;
-  return `${RANK_NAMES[card.rank]} de ${SUIT_NAMES[card.suit]}${enhancement ? `, ${enhancement.name}` : ''}`;
+  const seal = card.seal ? SEAL_TEXTS[card.seal] : undefined;
+  return `${RANK_NAMES[card.rank]} de ${SUIT_NAMES[card.suit]}${enhancement ? `, ${enhancement.name}` : ''}${seal ? `, ${seal.name}` : ''}`;
 };
 
 function PlayingCardComponent({
@@ -170,6 +172,7 @@ function PlayingCardComponent({
               testID={`card-badge-${card.id}`}
             />
           ) : null}
+          {card.seal ? <SealMark seal={card.seal} testID={`card-seal-${card.id}`} /> : null}
         </Pressable>
       </Animated.View>
     </Animated.View>

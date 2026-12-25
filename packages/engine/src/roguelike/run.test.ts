@@ -1033,10 +1033,10 @@ describe('packs and vouchers in the shop', () => {
         .map((o) =>
           o.kind === 'joker' ? o.jokerId : o.kind === 'consumable' ? o.consumableId : o.kind,
         );
-    // Re-recorded in 5c (catalog of 27 jokers), 5d (rarity weights) and with the copying jokers (8 rares). The consumables did not
-    // move: they are drawn after.
-    expect(ids('shop')).toEqual(['war_chest', 'boss_breather', 'charge', 'study_two_pair']);
-    expect(ids('E2E-9')).toEqual(['tip_jar', 'thin_deck', 'study_pair', 'paint_h']);
+    // Re-recorded in 5c (catalog of 27 jokers), 5d (rarity weights) with the copying jokers (8 rares) and with the
+    // seals (4 more consumables). Consumables are drawn after the jokers.
+    expect(ids('shop')).toEqual(['war_chest', 'boss_breather', 'study_two_pair', 'paint_s']);
+    expect(ids('E2E-9')).toEqual(['tip_jar', 'thin_deck', 'gild', 'study_high_card']);
     // The Maestro flow buys offer 0 with what the first blind pays: it must be a joker it can afford.
     const state = atShop('E2E-9');
     expect(state.shop[0]).toMatchObject({ kind: 'joker', jokerId: 'tip_jar', price: 4 });

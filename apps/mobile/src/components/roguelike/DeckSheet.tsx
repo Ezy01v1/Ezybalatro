@@ -1,9 +1,10 @@
 import { SUITS, type RunCard, type RunState, type Suit } from '@naipes/engine';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { EnhancementBadge } from '@/components/shared/EnhancementBadge';
+import { SealMark } from '@/components/shared/SealMark';
 import { Sheet } from '@/components/shared/Sheet';
 import { SuitIcon } from '@/components/shared/SuitIcon';
-import { ENHANCEMENT_TEXTS, es, RANK_LABELS, RANK_NAMES, SUIT_NAMES } from '@/i18n/es';
+import { ENHANCEMENT_TEXTS, es, RANK_LABELS, RANK_NAMES, SEAL_TEXTS, SUIT_NAMES } from '@/i18n/es';
 import { colors, layout, outlineWidth, palette, spacing, typography } from '@/theme/tokens';
 import { Button, Text } from '@/ui/primitives';
 
@@ -12,15 +13,17 @@ const BODY_MAX_SHARE = 0.6;
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
-/** Rank high to low; duplicates stay together (same rank and enhancement, then by id for a stable order). */
+/** Rank high to low; duplicates stay together (same rank, enhancement and seal, then by id for a stable order). */
 const byRankDesc = (a: RunCard, b: RunCard) =>
   b.rank - a.rank ||
   (a.enhancement ?? '').localeCompare(b.enhancement ?? '') ||
+  (a.seal ?? '').localeCompare(b.seal ?? '') ||
   a.id.localeCompare(b.id);
 
 const cardLabel = (card: RunCard) => {
   const enhancement = card.enhancement ? ENHANCEMENT_TEXTS[card.enhancement]?.name : undefined;
-  return enhancement ? `${RANK_NAMES[card.rank]} ${enhancement}` : RANK_NAMES[card.rank];
+  const seal = card.seal ? SEAL_TEXTS[card.seal]?.name : undefined;
+  return [RANK_NAMES[card.rank], enhancement, seal].filter(Boolean).join(' ');
 };
 
 /** `drawn`: it already left the draw pile of this blind. */
@@ -41,6 +44,7 @@ function Tile({ card, drawn }: { card: RunCard; drawn: boolean }) {
           testID={`deck-badge-${card.id}`}
         />
       ) : null}
+      {card.seal ? <SealMark seal={card.seal} size="tile" testID={`deck-seal-${card.id}`} /> : null}
     </View>
   );
 }
