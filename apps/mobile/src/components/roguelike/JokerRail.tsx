@@ -32,6 +32,8 @@ const SLOT_GAP = layout.jokerSlot.gap;
 const MIN_SLOT_WIDTH = 30;
 /** With two lines of name and one of effect this fills the slot height. */
 const ART_SIZE = 40;
+/** How far the floating label may stick out on each side of its joker. */
+const BADGE_OVERHANG = 32;
 
 /**
  * Width of each slot so `count` slots fit in `available` px (the window minus the screen padding):
@@ -232,16 +234,20 @@ function JokerSlot({ joker, index, count, width, pulseKey, label, onPress, onMov
             {text.short}
           </Text>
           {label ? (
-            <Chip style={styles.badge}>
-              <Text
-                variant="caption"
-                tone={label.includes('mult') ? 'mult' : label.startsWith('+$') ? 'money' : 'chips'}
-                maxFontSizeMultiplier={layout.fixedBoxFontScale}
-                numberOfLines={1}
-              >
-                {label}
-              </Text>
-            </Chip>
+            <View style={styles.badge} pointerEvents="none" testID={`joker-label-${instanceId}`}>
+              <Chip style={styles.badgeChip}>
+                <Text
+                  variant="caption"
+                  tone={
+                    label.includes('mult') ? 'mult' : label.startsWith('+$') ? 'money' : 'chips'
+                  }
+                  maxFontSizeMultiplier={layout.fixedBoxFontScale}
+                  numberOfLines={1}
+                >
+                  {label}
+                </Text>
+              </Chip>
+            </View>
           ) : null}
         </Animated.View>
       </GestureDetector>
@@ -273,13 +279,22 @@ const styles = StyleSheet.create({
   // 14 px: a ten-letter word ("Repartidor") fits in one line.
   name: { ...typography.badge, fontSize: 14, lineHeight: 14, color: palette.outline },
   short: { ...typography.badge, alignSelf: 'stretch', backgroundColor: palette.night },
-  // Over the drawing: the name and the effect stay readable.
-  edition: { position: 'absolute', top: 32, left: 0, zIndex: 2 },
+  // At the foot of the drawing, measured from the effect: a two-line name pushes the drawing down,
+  // and from the top the label ended up over its face.
+  edition: {
+    position: 'absolute',
+    bottom: spacing.xxs + typography.badge.lineHeight,
+    left: 0,
+    zIndex: 2,
+  },
+  // Wider than the joker, so "↻ ×1,5 mult" is not cut.
   badge: {
     position: 'absolute',
     top: -16,
-    paddingHorizontal: spacing.xs,
-    paddingVertical: 0,
+    left: -BADGE_OVERHANG,
+    right: -BADGE_OVERHANG,
+    alignItems: 'center',
     zIndex: 3,
   },
+  badgeChip: { paddingHorizontal: spacing.xs, paddingVertical: 0 },
 });
