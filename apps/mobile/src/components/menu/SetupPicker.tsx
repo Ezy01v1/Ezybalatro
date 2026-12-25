@@ -1,21 +1,28 @@
 import { DIFFICULTIES, STARTING_DECKS } from '@naipes/engine';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { DECK_BACKS } from '@/components/shared/card-back';
+import { PixelArt, type PixelDrawing } from '@/components/shared/pixel-art';
 import { DECK_TEXTS, DIFFICULTY_TEXTS, es } from '@/i18n/es';
-import { palette, spacing } from '@/theme/tokens';
+import { outlineWidth, palette, shadows, spacing } from '@/theme/tokens';
 import { Panel } from '@/ui/Panel';
 import { Text } from '@/ui/primitives';
+
+/** Twice the grid of the backs. */
+const BACK_WIDTH = 40;
 
 /** One choice of a list where exactly one is on. */
 function Option({
   testID,
   name,
   description,
+  art,
   selected,
   onPress,
 }: {
   testID: string;
   name: string;
   description: string;
+  art?: PixelDrawing;
   selected: boolean;
   onPress: () => void;
 }) {
@@ -32,8 +39,15 @@ function Option({
         edge={selected ? palette.gold : palette.plumHigh}
         contentStyle={styles.option}
       >
-        <Text variant="subtitle">{selected ? `✓ ${name}` : name}</Text>
-        <Text variant="caption">{description}</Text>
+        {art ? (
+          <View style={styles.back} testID={`${testID}-art`}>
+            <PixelArt drawing={art} width={BACK_WIDTH} />
+          </View>
+        ) : null}
+        <View style={styles.text}>
+          <Text variant="subtitle">{selected ? `✓ ${name}` : name}</Text>
+          <Text variant="caption">{description}</Text>
+        </View>
       </Panel>
     </Pressable>
   );
@@ -62,6 +76,7 @@ export function SetupPicker({
             key={id}
             testID={`deck-${id}`}
             {...DECK_TEXTS[id]!}
+            art={DECK_BACKS[id]}
             selected={id === deckId}
             onPress={() => onDeck(id)}
           />
@@ -87,5 +102,11 @@ export function SetupPicker({
 
 const styles = StyleSheet.create({
   group: { gap: spacing.sm },
-  option: { padding: spacing.md, gap: spacing.xxs },
+  option: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
+  text: { flex: 1, gap: spacing.xxs },
+  back: {
+    borderWidth: outlineWidth,
+    borderColor: palette.outline,
+    boxShadow: shadows.small,
+  },
 });
