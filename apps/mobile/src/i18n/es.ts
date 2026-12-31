@@ -1,4 +1,5 @@
 import { RUN_HANDS, type HandCategory, type RunHand, type Rank, type Suit } from '@naipes/engine';
+import { FAIR_JOKER_TEXTS } from './fair-jokers';
 
 // Suit characters inside text carry U+FE0E (text presentation): without it Android draws ♥ and ♦
 // with the red color-emoji font. Cards use SVG suits (SuitIcon) instead of text.
@@ -39,6 +40,10 @@ export const es = {
     title: 'Ajustes',
     sound: 'Sonido',
     soundHelp: 'Efectos de cartas, fichas y premios.',
+    music: 'Música',
+    musicVolume: (value: number) => `Volumen de música: ${value} %`,
+    musicDown: 'Bajar volumen de música',
+    musicUp: 'Subir volumen de música',
     haptics: 'Vibración',
     hapticsHelp: 'Un toque al elegir cartas y al puntuar.',
     repeatTutorial: 'Repetir tutorial',
@@ -47,7 +52,7 @@ export const es = {
   },
   progress: {
     title: 'Progreso',
-    tabs: { stats: 'Estadísticas', collection: 'Colección' },
+    tabs: { stats: 'Estadísticas', collection: 'Colección', history: 'Historial' },
     empty: 'Juega tu primera run y aquí verás tus números.',
     played: 'Runs jugadas',
     won: 'Runs ganadas',
@@ -57,10 +62,26 @@ export const es = {
     bestAnte: 'Nivel más alto',
     ofAntes: (n: number) => `de ${n}`,
     bestHand: 'Mejor mano',
+    openRecord: 'Ver mano récord',
+    recordTitle: 'Mano récord',
+    recordLevel: (level: number, ante: number) => `Mano nivel ${level} · Ante ${ante}`,
+    recordCards: 'Cartas jugadas',
+    recordJokers: 'Comodines en orden',
+    recordSteps: 'Cómo se contó',
+    hideSteps: 'Ocultar conteo',
+    moreSteps: 'Ver más pasos',
+    noScore: 'No puntuó',
+    endless: 'Infinito',
+    recordCopy: 'Copiar ficha y semilla',
+    noJokers: 'Sin comodines',
+    emptyHistory: 'Tus últimas partidas aparecerán aquí.',
+    historyStatus: { won: 'Victoria', lost: 'Derrota', abandoned: 'Abandonada' },
+    historyEntry: (ante: number, score: string) => `Ante ${ante} · Mejor mano ${score}`,
+    locked: 'Bloqueado',
     favorite: 'Mano favorita',
     times: (n: number) => (n === 1 ? '1 vez' : `${n} veces`),
     jokers: (found: number, total: number) => `Comodines ${found}/${total}`,
-    jokersHelp: 'Se descubren al tenerlos en una run. ★ = ganaste con él.',
+    jokersHelp: '× Bloqueado · ? Por descubrir · ★ Ganaste con él.',
     wonWith: 'ganaste con él',
     hiddenA11y: (rarity: string) => `Sin descubrir, ${rarity}`,
     bosses: (beaten: number, total: number) => `Jefes vencidos ${beaten}/${total}`,
@@ -188,6 +209,20 @@ export const es = {
     royalFlush: 'Escalera real',
   },
   modes: {
+    weekly: 'Retos semanales',
+    weeklyHelp: 'Misma semilla para todos. Se renuevan el lunes en UTC.',
+    weeklyPlay: 'Jugar reto',
+    weeklyBest: (score: string) => `Mejor mano esta semana: ${score}`,
+    weeklyChallenges: {
+      one_hand: {
+        title: 'Una sola mano',
+        rule: 'Una sola mano por ciega, dos descartes extra y objetivos reducidos.',
+      },
+      seal_fair: {
+        title: 'Feria de Sellos',
+        rule: 'Empiezas con uno de los cuatro sellos en una de cada cuatro cartas.',
+      },
+    },
     title: 'Más modos',
     daily: 'Desafío diario',
     dailyHelp: 'La misma semilla para todos y un solo intento. Cambia a medianoche UTC.',
@@ -212,10 +247,16 @@ export const es = {
     back: 'Volver',
   },
   game: {
+    imprintTitle: 'Imprenta Clandestina',
+    imprintHelp: 'Elige una carta de la mano ganadora para añadir una copia con su mejora y sello.',
+    imprintSkip: 'Seguir sin copiar',
     level: (ante: number) => `Nivel ${ante}`,
     blind: { small: 'Ciega chica', big: 'Ciega grande', boss: 'Jefe' },
     of: (target: string) => `de ${target}`,
     scoreA11y: (score: string, target: string) => `Puntaje ${score} de ${target}`,
+    multiplierChain: 'Cadena de multiplicadores',
+    newRecord: 'Nuevo récord',
+    billionRecord: 'Primeros mil millones',
     pickCards: 'Elige hasta 5 cartas',
     handLabel: 'Tu mano',
     levelShort: (n: number) => `nv ${n}`,
@@ -245,6 +286,7 @@ export const es = {
     abandon: 'Abandonar run',
     abandonConfirm: 'Toca otra vez para abandonar',
     debuffed: 'No puntúa por el jefe',
+    lastChanceGranted: 'Tiempo Prestado te dio una mano extra.',
   },
   rarity: {
     detail: (name: string) => `Rareza: ${name}`,
@@ -270,6 +312,10 @@ export const es = {
     toShop: 'Ir a la tienda',
   },
   shop: {
+    midnightPass: 'Pase de Medianoche',
+    midnightReady: 'Ganaste en una mano después de saltar una ciega. Elige un legendario.',
+    midnightOpen: 'Canjear pase',
+    midnightNoChoices: 'El pase queda guardado hasta que haya un legendario disponible.',
     title: 'Tienda',
     jokers: 'Comodines',
     consumables: 'Consumibles',
@@ -319,6 +365,7 @@ export const es = {
     cardNote: 'Las cartas que elijas se añaden a tu mazo.',
     taken: 'Elegido',
     pickHint: 'Toca para elegir',
+    legendaryReveal: 'Comodín legendario',
     skip: 'Saltar sobre',
     skipConfirm: 'Confirmar: saltar sin elegir',
     skipRest: 'Saltar el resto',
@@ -629,6 +676,7 @@ export const RANK_NAMES: Record<Rank, string> = {
 
 /** Joker names and effects (ids come from the engine content). */
 export const JOKER_TEXTS: Record<string, { name: string; short: string; description: string }> = {
+  ...FAIR_JOKER_TEXTS,
   ember: { name: 'Brasa', short: '+4 mult', description: '+4 mult.' },
   prism: { name: 'Prisma', short: '×1,5', description: '×1,5 mult.' },
   stubborn_heart: {
@@ -864,6 +912,49 @@ export const JOKER_TEXTS: Record<string, { name: string; short: string; descript
     name: 'Última Función',
     short: '×4 fin',
     description: 'Una mano menos en cada ciega, pero ×4 mult en la última mano de la ronda.',
+  },
+  the_reserve: {
+    name: 'La Reserva',
+    short: '+15 fich.',
+    description: '+15 fichas por cada carta con mejora que dejes en la mano.',
+  },
+  petty_cash: {
+    name: 'Caja Chica',
+    short: '+$2',
+    description: 'Ganas $2 al vencer una ciega si te queda al menos un descarte.',
+  },
+  fresh_wax: {
+    name: 'Lacre Fresco',
+    short: '+3 mult',
+    description: 'Cada carta con sello da +3 mult cada vez que puntúa, incluso si se repite.',
+  },
+  counterpoint: {
+    name: 'Contrapunto',
+    short: '+12 mult',
+    description: '+12 mult si juegas un tipo de mano distinto al anterior de esta ciega.',
+  },
+  exact_change: {
+    name: 'Cambio Exacto',
+    short: '+40 fich.',
+    description:
+      'Si descartas exactamente dos cartas, tu próxima mano gana +40 fichas. El bono no se acumula.',
+  },
+  back_door: {
+    name: 'Puerta Trasera',
+    short: '×2 mult',
+    description: 'Después de saltar una ciega, la primera mano que juegues tiene ×2 mult.',
+  },
+  private_auction: {
+    name: 'Subasta Privada',
+    short: '−$2 sobre',
+    description:
+      'El primer sobre que pagues en cada tienda cuesta $2 menos. El descuento no se acumula.',
+  },
+  borrowed_time: {
+    name: 'Tiempo Prestado',
+    short: '+1 mano',
+    description:
+      'Una vez por run, si agotas tus manos sin vencer la ciega y aún tienes cartas para jugar, recibes una mano extra.',
   },
 };
 

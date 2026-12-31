@@ -13,6 +13,7 @@ import type {
   VoucherDefinition,
 } from './types';
 import { HAND_CATEGORIES, SECRET_HANDS, type RunHand } from '../hands/hand-category';
+import { FAIR_JOKERS } from './fair-jokers';
 
 /**
  * Roguelike content as data. Values are original and meant to be tuned with the balance simulation.
@@ -421,6 +422,58 @@ export const JOKERS: readonly JokerDefinition[] = [
     onBlindStart: () => ({ hands: -1 }),
     onHandScored: (_self, ctx) => (ctx.handsLeft === 0 ? { xMult: 4 } : undefined),
   },
+  // "La Reserva": +15 chips for each enhanced card left in hand.
+  {
+    id: 'the_reserve',
+    rarity: 'common',
+    cost: 4,
+    onCardHeld: (_self, _ctx, card) => (card.enhancement ? { chips: 15 } : undefined),
+  },
+  // "Caja Chica": +$2 when a blind is won with a discard left.
+  {
+    id: 'petty_cash',
+    rarity: 'common',
+    cost: 4,
+    onRoundEnd: (_self, ctx) => (ctx.discardsLeft > 0 ? { money: 2 } : undefined),
+  },
+  // "Lacre Fresco": +3 mult on each scoring pass of a sealed card.
+  {
+    id: 'fresh_wax',
+    rarity: 'uncommon',
+    cost: 6,
+    onCardScored: (_self, _ctx, card) => (card.seal ? { mult: 3 } : undefined),
+  },
+  // "Contrapunto": +12 mult for a different hand type from the last one in this blind.
+  {
+    id: 'counterpoint',
+    rarity: 'uncommon',
+    cost: 6,
+    onHandScored: (_self, ctx) =>
+      ctx.previousHand && ctx.previousHand !== ctx.handType ? { mult: 12 } : undefined,
+  },
+  // "Cambio Exacto": discard exactly two cards to give the next hand +40 chips once.
+  {
+    id: 'exact_change',
+    rarity: 'uncommon',
+    cost: 5,
+    onDiscard: (self, ctx) => {
+      const nextHand = ctx.handsPlayed + 1;
+      if (ctx.discarded.length === 2 && self.state.nextHand !== nextHand)
+        return { state: { nextHand } };
+    },
+    onHandScored: (self, ctx) =>
+      self.state.nextHand === ctx.handsPlayed ? { chips: 40 } : undefined,
+  },
+  // "Puerta Trasera": ×2 mult on the first hand of the blind played after a skip.
+  {
+    id: 'back_door',
+    rarity: 'rare',
+    cost: 8,
+    onHandScored: (_self, ctx) => (ctx.firstAfterSkip ? { xMult: 2 } : undefined),
+  },
+  { id: 'private_auction', rarity: 'rare', cost: 8, firstPackDiscount: 2 },
+  { id: 'borrowed_time', rarity: 'legendary', cost: 13, grantsLastChance: true },
+  ...FAIR_JOKERS,
 ];
 
 /** Card enhancements (cards get them through consumables). */

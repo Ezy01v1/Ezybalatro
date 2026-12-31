@@ -31,6 +31,8 @@ export interface RoundSummary {
   readonly blind: RunState['blind'];
   readonly roundScore: number;
   readonly target: number;
+  readonly record?: Playback['record'];
+  readonly handScore?: number;
 }
 
 export interface GameStore {
@@ -75,6 +77,8 @@ export interface GameStore {
   /** Gives up the blind on offer. Returns the tag won, if any. */
   skipBlind(): string | null;
   moveJoker(from: number, to: number): void;
+  openMidnightPass(): void;
+  resolveBossCopy(cardId?: string): void;
   /** Goes on with a won run, into its next shop. */
   continueEndless(): void;
   abandon(): void;
@@ -86,6 +90,7 @@ function summarize(
   events: readonly RunEvent[],
   handsLeft: number,
   beaten: Pick<RunState, 'ante' | 'blind' | 'target'>,
+  playback: Playback | null,
 ): RoundSummary | null {
   const won = events.find((e) => e.type === 'roundWon');
   if (!won || won.type !== 'roundWon') return null;
@@ -108,6 +113,7 @@ function summarize(
     blind: beaten.blind,
     target: beaten.target,
     roundScore: events.reduce((score, e) => (e.type === 'handScored' ? e.roundScore : score), 0),
+    ...(playback?.record ? { record: playback.record, handScore: playback.score } : {}),
   };
 }
 
@@ -154,14 +160,23 @@ export const useGame = create<GameStore>((set, get) => {
       else set({ saveStatus: loaded.status });
     },
 
-    startRun(seed = randomSeed(), config = DEFAULT_RUN_CONFIG) {
+    startRun(seed, config = DEFAULT_RUN_CONFIG) {
       // While a hand is being counted, the run already moved on to its result.
       const left = get().pendingRun ?? get().run;
       if (left?.status === 'in_progress') {
         useProgress.getState().recordReplaced(left);
         useDaily.getState().recordReplaced(left);
       }
-      const { state } = createRun(seed, config);
+      const { state } = createRun(seed ?? randomSeed(), {
+        ...config,
+        ...(seed === undefined
+          ? {
+              unlockedJokers: useProgress.getState().progress.unlocked,
+              earnsUnlocks: true,
+            }
+          : {}),
+        historyId: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`,
+      });
       saveRun(state);
       set({
         run: state,
@@ -174,6 +189,14 @@ export const useGame = create<GameStore>((set, get) => {
         saveStatus: 'ok',
         dealCount: get().dealCount + 1,
       });
+    },
+
+    openMidnightPass() {
+      dispatch({ type: 'openMidnightPass' });
+    },
+
+    resolveBossCopy(cardId) {
+      dispatch({ type: 'resolveBossCopy', ...(cardId ? { cardId } : {}) });
     },
 
     toggleCard(cardId) {
@@ -205,11 +228,15 @@ export const useGame = create<GameStore>((set, get) => {
       if (!result.ok) return;
       const scored = result.events.find((e) => e.type === 'handScored');
       if (!scored || scored.type !== 'handScored') return;
+      const previousRecord = Math.max(
+        run.bestHandScore,
+        useProgress.getState().progress.bestHand?.score ?? 0,
+      );
       useProgress.getState().record(run, result.state, result.events);
       useDaily.getState().record(result.state);
       saveRun(result.state);
       set({
-        playback: buildPlayback(scored),
+        playback: buildPlayback(scored, previousRecord),
         pendingRun: result.state,
         pendingEvents: result.events,
         selected: [],
@@ -217,14 +244,14 @@ export const useGame = create<GameStore>((set, get) => {
     },
 
     finishPlayback() {
-      const { pendingRun, pendingEvents, run } = get();
+      const { pendingRun, pendingEvents, run, playback } = get();
       if (!pendingRun || !run) return;
       set({
         run: pendingRun,
         playback: null,
         pendingRun: null,
         pendingEvents: [],
-        roundSummary: summarize(pendingEvents, pendingRun.handsLeft, run),
+        roundSummary: summarize(pendingEvents, pendingRun.handsLeft, run, playback),
         dealCount: get().dealCount + 1,
       });
       resort();

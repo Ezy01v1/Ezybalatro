@@ -199,12 +199,11 @@ describe('rounds, rewards and shop', () => {
   });
 
   it('keeps the joker draw order of the shop sub-stream (consumables are drawn after)', () => {
-    // Re-recorded in 5c (catalog of 27 jokers) and three times in 5d (weighted draw, 50 jokers, weights per rarity): a different
-    // pool or weights change which jokers a seed draws, not the order of the draws.
+    // A larger catalog changes the selected jokers for a seed while preserving the draw order.
     const { state } = playFirst(createRun('seed', { ...EASY, startingMoney: 12 }).state);
     expect(state.shop.slice(0, 2)).toEqual([
       { kind: 'joker', jokerId: 'star_dealer', price: 14, sold: false },
-      { kind: 'joker', jokerId: 'thin_deck', price: 5, sold: false },
+      { kind: 'joker', jokerId: 'fan', price: 5, sold: false },
     ]);
   });
 
@@ -419,10 +418,10 @@ describe('progression', () => {
 });
 
 describe('MVP content and shop', () => {
-  it('ships 52 jokers and 13 bosses with unique ids', () => {
-    expect(DEFAULT_CONTENT.jokers).toHaveLength(52);
+  it('ships 90 jokers and 13 bosses with unique ids', () => {
+    expect(DEFAULT_CONTENT.jokers).toHaveLength(90);
     expect(DEFAULT_CONTENT.bosses).toHaveLength(13);
-    expect(new Set(DEFAULT_CONTENT.jokers.map((j) => j.id)).size).toBe(52);
+    expect(new Set(DEFAULT_CONTENT.jokers.map((j) => j.id)).size).toBe(90);
   });
 
   it('reroll costs more each time in the same shop and resets in the next one', () => {
@@ -1033,13 +1032,12 @@ describe('packs and vouchers in the shop', () => {
         .map((o) =>
           o.kind === 'joker' ? o.jokerId : o.kind === 'consumable' ? o.consumableId : o.kind,
         );
-    // Re-recorded in 5c (catalog of 27 jokers), 5d (rarity weights) with the copying jokers (8 rares) and with the
-    // seals (4 more consumables). Consumables are drawn after the jokers.
-    expect(ids('shop')).toEqual(['war_chest', 'boss_breather', 'study_two_pair', 'paint_s']);
-    expect(ids('E2E-9')).toEqual(['tip_jar', 'thin_deck', 'gild', 'study_high_card']);
+    // Re-recorded for the 60-joker catalog. Consumables are drawn after the jokers.
+    expect(ids('shop')).toEqual(['foursome', 'exact_change', 'study_two_pair', 'paint_s']);
+    expect(ids('E2E-9')).toEqual(['petty_cash', 'spark', 'gild', 'study_high_card']);
     // The Maestro flow buys offer 0 with what the first blind pays: it must be a joker it can afford.
     const state = atShop('E2E-9');
-    expect(state.shop[0]).toMatchObject({ kind: 'joker', jokerId: 'tip_jar', price: 4 });
+    expect(state.shop[0]).toMatchObject({ kind: 'joker', jokerId: 'petty_cash', price: 4 });
     expect(state.shop[0]!.price).toBeLessThanOrEqual(state.money);
   });
 

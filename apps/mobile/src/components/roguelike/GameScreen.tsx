@@ -9,6 +9,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
 import { haptics, playSound } from '@/feedback/feedback';
+import { formatNumber } from '@/game/format';
 import { useGame } from '@/game/store';
 import { es } from '@/i18n/es';
 import { layout, outlineWidth, palette, shadows, spacing, touchTarget } from '@/theme/tokens';
@@ -34,6 +35,7 @@ import { JokerRail } from './JokerRail';
 import { DeckIcon } from '@/components/shared/DeckIcon';
 import { HandLevelsSheet } from './HandLevelsSheet';
 import { ScoringStage } from './ScoringStage';
+import { MultiplierChain, RecordStamp } from './ScoringCelebration';
 import { useScoringPlayback } from './useScoringPlayback';
 
 /** How long "Solo puedes elegir 3" replaces the instruction. */
@@ -43,6 +45,9 @@ export function GameScreen({ run, onHelp }: { run: RunState; onHelp?: () => void
   const selected = useGame((s) => s.selected);
   const playback = useGame((s) => s.playback);
   const pendingRun = useGame((s) => s.pendingRun);
+  const lastChanceGranted = useGame((s) =>
+    s.pendingEvents.some((event) => event.type === 'lastChanceGranted'),
+  );
   // While the "blind beaten" sheet is up, the header keeps showing the blind that was just won.
   const beaten = useGame((s) => s.roundSummary);
   const targeting = useGame((s) => s.targeting);
@@ -84,6 +89,9 @@ export function GameScreen({ run, onHelp }: { run: RunState; onHelp?: () => void
       playSound('win');
     }
     finishPlayback();
+    if (lastChanceGranted) showNotice(es.game.lastChanceGranted);
+    else if (playback?.record && pendingRun?.phase === 'blind')
+      showNotice(`${es.game.newRecord} · ${formatNumber(playback.score)}`);
   });
 
   // The Android Back button leaves the mode instead of leaving the screen.
@@ -195,6 +203,13 @@ export function GameScreen({ run, onHelp }: { run: RunState; onHelp?: () => void
                 pulses={view.cardPulses}
                 labels={view.cardLabels}
               />
+              <View style={styles.celebration} pointerEvents="none">
+                {view.finished && playback.record ? (
+                  <RecordStamp record={playback.record} score={playback.score} />
+                ) : (
+                  <MultiplierChain values={view.multiplierChain} />
+                )}
+              </View>
             </>
           ) : picking && pickedInstance ? (
             <TargetingPanel
@@ -308,6 +323,7 @@ const styles = StyleSheet.create({
   dimmed: { opacity: 0.5 },
   playArea: { flex: 1, minHeight: 104 },
   playZone: { flex: 1, justifyContent: 'center', gap: spacing.md },
+  celebration: { position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: spacing.sm },
   noticeAnchor: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' },
   tools: {
     flexDirection: 'row',

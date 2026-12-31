@@ -1,4 +1,4 @@
-import { Children, use, type ReactNode } from 'react';
+import { Children, use, type ComponentProps, type ReactNode } from 'react';
 import {
   ImageBackground,
   Pressable,
@@ -11,6 +11,7 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
+import { Pressable as GesturePressable } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   colors,
@@ -82,7 +83,7 @@ export function Text({
   );
 }
 
-export interface ButtonProps extends Omit<PressableProps, 'style' | 'children'> {
+interface ButtonAppearance {
   label: string;
   /** Secondary detail shown after the label ("Jugar mano 3"). */
   detail?: string;
@@ -97,6 +98,14 @@ export interface ButtonProps extends Omit<PressableProps, 'style' | 'children'> 
   /** Visually and semantically disabled but still announced with a reason. */
   inactive?: boolean;
 }
+
+export type ButtonProps = ButtonAppearance &
+  (
+    | (Omit<PressableProps, 'style' | 'children'> & { nativeGesture?: never })
+    | (Omit<ComponentProps<typeof GesturePressable>, 'style' | 'children'> & {
+        nativeGesture: true;
+      })
+  );
 
 export function Button({
   label,
@@ -113,32 +122,54 @@ export function Button({
   // A cream edge is invisible on paper: there the ghost button is drawn the other way round.
   const onPaper = use(SurfaceContext) === 'paper' && variant === 'ghost';
   const color = off ? palette.plum : onPaper ? palette.outline : LABEL_COLOR[variant];
+  const buttonStyle = ({ pressed }: { pressed: boolean }) => [
+    styles.button,
+    styles[variant],
+    onPaper && styles.ghostOnPaper,
+    off && styles.inactive,
+    pressed && !off && styles.pressed,
+    style,
+  ];
+  const content = (
+    <Text
+      variant={glyph ? 'display' : 'button'}
+      center
+      numberOfLines={1}
+      adjustsFontSizeToFit={fit}
+      minimumFontScale={fit ? 0.6 : undefined}
+      style={{ color }}
+    >
+      {label}
+      {detail ? <Text variant="button" style={{ color }}>{` ${detail}`}</Text> : null}
+    </Text>
+  );
+  const accessibilityState = { disabled: off };
+
+  if (rest.nativeGesture) {
+    const { nativeGesture, ...gestureProps } = rest;
+    return (
+      <GesturePressable
+        accessible={nativeGesture}
+        accessibilityRole="button"
+        accessibilityState={accessibilityState}
+        disabled={off}
+        {...gestureProps}
+        style={buttonStyle}
+      >
+        {content}
+      </GesturePressable>
+    );
+  }
+
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: off }}
-      disabled={disabled}
+      accessibilityState={accessibilityState}
+      disabled={off}
       {...rest}
-      style={({ pressed }) => [
-        styles.button,
-        styles[variant],
-        onPaper && styles.ghostOnPaper,
-        off && styles.inactive,
-        pressed && !off && styles.pressed,
-        style,
-      ]}
+      style={buttonStyle}
     >
-      <Text
-        variant={glyph ? 'display' : 'button'}
-        center
-        numberOfLines={1}
-        adjustsFontSizeToFit={fit}
-        minimumFontScale={fit ? 0.6 : undefined}
-        style={{ color }}
-      >
-        {label}
-        {detail ? <Text variant="button" style={{ color }}>{` ${detail}`}</Text> : null}
-      </Text>
+      {content}
     </Pressable>
   );
 }
@@ -213,7 +244,8 @@ const styles = StyleSheet.create({
   ghostOnPaper: { backgroundColor: palette.cream, borderColor: palette.outline },
   danger: { backgroundColor: palette.night, borderColor: palette.red },
   destroy: { backgroundColor: palette.red },
-  pressed: { transform: [{ translateX: 2 }, { translateY: 2 }], boxShadow: shadows.small },
+  // Keep the hit area anchored under the finger while the shadow gives press feedback.
+  pressed: { boxShadow: shadows.small },
   inactive: {
     backgroundColor: palette.paper,
     borderColor: palette.outline,

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, SlideInDown, useReducedMotion } from 'react-native-reanimated';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { colors, layout, motion, outlineWidth, palette, shadows, spacing } from '@/theme/tokens';
 import { es } from '@/i18n/es';
 import { DecoRule, Text } from '@/ui/primitives';
@@ -20,6 +21,7 @@ export function Sheet({
   onClose,
   art,
   testID,
+  nativeGestures,
 }: {
   visible: boolean;
   title: string;
@@ -28,8 +30,10 @@ export function Sheet({
   /** Picture over the title, in the detail sheets. */
   art?: ReactNode;
   testID?: string;
+  /** Android modals need their own root for Gesture Handler controls. */
+  nativeGestures?: boolean;
 }) {
-  const reduced = useReducedMotion();
+  const Root = nativeGestures ? GestureHandlerRootView : View;
   return (
     <Modal
       visible={visible}
@@ -38,7 +42,7 @@ export function Sheet({
       onRequestClose={onClose ?? noop}
       statusBarTranslucent
     >
-      <View style={styles.root} testID={testID}>
+      <Root style={styles.root} testID={testID}>
         <Pressable
           style={StyleSheet.absoluteFill}
           onPress={onClose}
@@ -50,7 +54,7 @@ export function Sheet({
           <Animated.View entering={FadeIn.duration(motion.duration.fast)} style={styles.backdrop} />
         </Pressable>
         <Animated.View
-          entering={reduced ? FadeIn.duration(120) : SlideInDown.duration(280)}
+          entering={FadeIn.duration(motion.duration.fast)}
           style={styles.sheet}
           accessibilityViewIsModal
         >
@@ -68,7 +72,7 @@ export function Sheet({
             {children}
           </SurfaceContext>
         </Animated.View>
-      </View>
+      </Root>
     </Modal>
   );
 }

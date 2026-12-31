@@ -60,8 +60,11 @@ export interface ScoreInput {
   readonly handLevels: Readonly<Record<RunHand, number>>;
   /** Hands played in the run, this one included. */
   readonly handsPlayed: number;
+  readonly roundHandsPlayed?: number;
   /** Hands left in the round after this one. */
   readonly handsLeft?: number;
+  readonly previousHand?: RunHand;
+  readonly firstAfterSkip?: boolean;
   readonly discardsLeft?: number;
   readonly money: number;
   /** Where in the run this hand is played (defaults: ante 1, small blind, a 52-card deck). */
@@ -167,11 +170,14 @@ export function scoreHand(input: ScoreInput, content: RunContent = DEFAULT_CONTE
   };
   const ctx = (): HandContext => ({
     handType,
+    ...(input.previousHand ? { previousHand: input.previousHand } : {}),
+    ...(input.firstAfterSkip ? { firstAfterSkip: true } : {}),
     played: input.played,
     scoring: scoringCards,
     held: input.held,
     jokers,
     handsPlayed: input.handsPlayed,
+    ...(input.roundHandsPlayed !== undefined ? { roundHandsPlayed: input.roundHandsPlayed } : {}),
     handsLeft: input.handsLeft ?? 0,
     discardsLeft: input.discardsLeft ?? 0,
     money: input.money + money,

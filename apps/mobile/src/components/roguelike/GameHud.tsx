@@ -41,6 +41,7 @@ export function BlindBar({
   onHelp?: () => void;
 }) {
   const boss = bossId ? BOSS_TEXTS[bossId] : undefined;
+  const reduced = useReducedMotion();
   return (
     <View style={styles.blindBar}>
       <View style={styles.blindRow}>
@@ -73,12 +74,16 @@ export function BlindBar({
         {onHelp ? <HelpButton onPress={onHelp} /> : null}
       </View>
       {boss ? (
-        <View style={styles.bossChip}>
+        <Animated.View
+          key={`${ante}-${bossId}`}
+          entering={(reduced ? FadeIn : FadeInDown).duration(motion.duration.base)}
+          style={styles.bossChip}
+        >
           <BossArt bossId={bossId!} size={32} />
           <Text variant="caption" tone="primaryFg" style={styles.bossRule}>
             {boss.rule}
           </Text>
-        </View>
+        </Animated.View>
       ) : null}
     </View>
   );

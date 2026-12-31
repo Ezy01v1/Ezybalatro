@@ -67,6 +67,26 @@ describe('the shop with packs and vouchers', () => {
     expect(screen.getAllByText(es.shop.packPick(def.size, def.picks)).length).toBeGreaterThan(0);
   });
 
+  it('shows and charges the first paid pack discount from Subasta Privada', async () => {
+    const run = reachShop();
+    const state: RunState = {
+      ...run,
+      money: 3,
+      jokers: [{ instanceId: 'j1', jokerId: 'private_auction', state: {} }],
+      shop: [
+        { kind: 'pack', packId: 'pack_card', price: 5, sold: false },
+        { kind: 'pack', packId: 'pack_consumable', price: 4, sold: false },
+      ],
+    };
+    useGame.setState({ run: state });
+    await render(<ConnectedShop />);
+    expect(screen.getByTestId('buy-0')).toHaveTextContent(es.shop.buy(3));
+    expect(isInactive('buy-0')).toBe(false);
+    await press('buy-0');
+    expect(useGame.getState().run?.money).toBe(0);
+    expect(screen.getByTestId('buy-1')).toHaveTextContent(es.shop.buy(4));
+  });
+
   it('Renovar sits under the consumables and says what it changes', async () => {
     reachShop();
     await render(<ConnectedShop />);

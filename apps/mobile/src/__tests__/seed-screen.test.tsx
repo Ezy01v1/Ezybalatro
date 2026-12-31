@@ -46,6 +46,19 @@ describe('share codes', () => {
     const code = shareCode({ seed: dailySeed(day), config: dailyConfig(day) });
     expect(parseShareCode(code) ?? { seed: code }).toMatchObject({ seed: dailySeed(day) });
   });
+
+  it('preserves the exact expansion pool including a profile with no unlocks', () => {
+    for (const unlockedJokers of [[], ['sealed_receipt', 'cartographer']]) {
+      const config = { ...buildRunConfig(), unlockedJokers };
+      const code = shareCode({ seed: 'PATIO', config });
+      expect(parseShareCode(code)).toEqual({
+        seed: 'PATIO',
+        deckId: 'classic',
+        difficultyId: 'normal',
+        unlockedJokers,
+      });
+    }
+  });
 });
 
 describe('SeedScreen', () => {
@@ -82,7 +95,7 @@ describe('SeedScreen', () => {
     expect(screen.getByTestId('seed-input').props.value).toBe('LUNA-42');
     expect(checked('difficulty-hard')).toBe(true);
     await fireEvent.press(screen.getByTestId('seed-start'));
-    expect(run().config).toEqual(buildRunConfig('savings', 'hard'));
+    expect(run().config).toMatchObject(buildRunConfig('savings', 'hard'));
   });
 
   it('asks for a seed when there is none', async () => {

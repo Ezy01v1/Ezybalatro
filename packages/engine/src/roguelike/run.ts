@@ -4,6 +4,7 @@ import { evaluatePlayedHand } from '../hands/played-hand';
 import { nextInt, type Rng } from '../rng';
 import { SeededRng, type SeededRngState } from '../seeded-rng';
 import { DEFAULT_CONTENT } from './content';
+import { MIDNIGHT_PASS_ID } from './fair-jokers';
 import { handBase, scoreHand, type ScoreStep } from './scoring';
 import type {
   BlindKind,
@@ -60,6 +61,12 @@ export interface RunConfig {
   readonly rarityWeights: Readonly<Record<Rarity, number>>;
   /** Ranks the deck starts without. */
   readonly removedRanks?: readonly Rank[];
+  /** Omitted for saved runs and seeds from the original 60-card catalog. */
+  readonly unlockedJokers?: readonly string[];
+  readonly earnsUnlocks?: true;
+  readonly challenge?: 'one_hand' | 'seal_fair';
+  /** Local metadata. It does not participate in any random draw. */
+  readonly historyId?: string;
   /** What the player chose (`buildRunConfig`), to show it and to start another run like this one. */
   readonly setup?: { readonly deckId: string; readonly difficultyId: string };
 }
@@ -150,6 +157,16 @@ export interface RunState {
   readonly tags: readonly string[];
   readonly target: number;
   readonly roundScore: number;
+  readonly previousHand?: RunHand;
+  readonly roundHandsPlayed?: number;
+  readonly discardedSeal?: true;
+  readonly lastJokerSaleAt?: number;
+  readonly midnightPass?: 'available' | 'spent';
+  readonly bossCopyCards?: readonly RunCard[];
+  /** Cleared by the first hand played after skipping one or more blinds. */
+  readonly firstAfterSkip?: true;
+  /** Shared by all rescue jokers, even if a spent joker was sold. */
+  readonly lastChanceUsed?: true;
   /** Full deck composition. Each blind starts from a fresh shuffle of it. */
   readonly deck: readonly RunCard[];
   readonly drawPile: readonly RunCard[];
@@ -210,6 +227,8 @@ export type RunAction =
   /** Takes one option of the open pack (the shop stays locked until the picks are used or skipped). */
   | { readonly type: 'pickFromPack'; readonly itemIndex: number }
   | { readonly type: 'skipPack' }
+  | { readonly type: 'openMidnightPass' }
+  | { readonly type: 'resolveBossCopy'; readonly cardId?: string }
   | { readonly type: 'reroll' }
   | { readonly type: 'leaveShop' }
   /** Plays the blind on offer (`blindSelect`). */
@@ -270,6 +289,7 @@ export type RunEvent =
       readonly bossCost?: number;
     }
   | { readonly type: 'discarded'; readonly cardIds: readonly string[] }
+  | { readonly type: 'lastChanceGranted'; readonly instanceId: string }
   /** A seal paid outside the scoring: money for a discard, or a study for winning the blind. */
   | {
       readonly type: 'sealTriggered';
@@ -395,7 +415,13 @@ export function createRun(
     tags: [],
     target: 0,
     roundScore: 0,
-    deck: createStandardDeck().filter((c) => !config.removedRanks?.includes(c.rank)),
+    deck: createStandardDeck()
+      .filter((c) => !config.removedRanks?.includes(c.rank))
+      .map((card, index) =>
+        config.challenge === 'seal_fair' && index % 4 === 0
+          ? { ...card, seal: ['gold', 'echo', 'swap', 'study'][(index / 4) % 4]! }
+          : card,
+      ),
     drawPile: [],
     hand: [],
     handSize: config.handSize,
@@ -438,7 +464,9 @@ export function runReducer(
   content: RunContent = DEFAULT_CONTENT,
 ): RunResult {
   const goesOn = state.status === 'won' && action.type === 'continueEndless';
-  if (state.status !== 'in_progress' && !goesOn) return fail('RUN_OVER', 'The run is over');
+  const resolvesCopy = state.bossCopyCards && action.type === 'resolveBossCopy';
+  if (state.status !== 'in_progress' && !goesOn && !resolvesCopy)
+    return fail('RUN_OVER', 'The run is over');
   const d = toDraft(state);
   const events: RunEvent[] = [];
   const error = apply(d, action, content, events);
@@ -485,6 +513,7 @@ const PACK_LOCKED: ReadonlySet<RunAction['type']> = new Set([
   'applyConsumable',
   'sellConsumable',
   'moveJoker',
+  'openMidnightPass',
 ]);
 
 function apply(
@@ -493,6 +522,16 @@ function apply(
   content: RunContent,
   events: RunEvent[],
 ): RunError | null {
+  if (action.type === 'resolveBossCopy') {
+    if (!d.bossCopyCards) return err('INVALID_PHASE', 'No boss reward is pending');
+    const card = d.bossCopyCards.find((option) => option.id === action.cardId);
+    if (action.cardId !== undefined && !card) return err('INVALID_CARDS', 'Invalid boss reward');
+    if (card) copyToDeck(d, card);
+    delete d.bossCopyCards;
+    return null;
+  }
+  if (d.bossCopyCards && action.type !== 'abandon')
+    return err('INVALID_PHASE', 'Choose or skip the boss reward first');
   if (d.openPack && PACK_LOCKED.has(action.type))
     return err('PACK_OPEN', 'Pick from the open pack or skip it first');
   switch (action.type) {
@@ -520,6 +559,8 @@ function apply(
       return pickFromPack(d, action.itemIndex, content, events);
     case 'skipPack':
       return skipPack(d, events);
+    case 'openMidnightPass':
+      return openMidnightPass(d, content, events);
     case 'reroll':
       return reroll(d, content, events);
     case 'sortHand':
@@ -545,6 +586,7 @@ function apply(
       nextBlind(d, content, events);
       return null;
     case 'abandon':
+      delete d.bossCopyCards;
       d.status = 'abandoned';
       d.phase = 'ended';
       events.push({ type: 'runAbandoned' });
@@ -569,6 +611,8 @@ function play(
   const held = d.hand.filter((c) => !played.includes(c));
   const boss = currentBoss(d, content);
   d.handsPlayed += 1;
+  d.roundHandsPlayed = (d.roundHandsPlayed ?? (d.previousHand ? 1 : 0)) + 1;
+  const firstAfterSkip = d.firstAfterSkip;
   const scoreRng = new SeededRng(d.rng.score);
   const result = scoreHand(
     {
@@ -577,7 +621,10 @@ function play(
       jokers: d.jokers,
       handLevels: d.handLevels,
       handsPlayed: d.handsPlayed,
+      roundHandsPlayed: d.roundHandsPlayed,
       handsLeft: d.handsLeft - 1,
+      ...(d.previousHand ? { previousHand: d.previousHand } : {}),
+      ...(d.firstAfterSkip ? { firstAfterSkip: true } : {}),
       discardsLeft: d.discardsLeft,
       money: d.money,
       ante: d.ante,
@@ -589,6 +636,8 @@ function play(
     content,
   );
   d.rng.score = scoreRng.getState();
+  d.previousHand = result.handType;
+  delete d.firstAfterSkip;
   d.handPlays[result.handType] += 1;
   d.jokers = [...result.jokers];
   d.money += result.money;
@@ -612,11 +661,22 @@ function play(
   });
 
   if (d.roundScore >= d.target) {
+    if (firstAfterSkip && d.roundHandsPlayed === 1 && d.config.unlockedJokers && !d.midnightPass)
+      d.midnightPass = 'available';
+    if (
+      d.blind === 'boss' &&
+      d.jokers.some(
+        (joker) => content.jokers.find((def) => def.id === joker.jokerId)?.copiesBossCard,
+      )
+    ) {
+      const cards = result.scoringCards.filter((card) => !boss || !debuffRule(boss)(card));
+      if (cards.length > 0) d.bossCopyCards = cards;
+    }
     winRound(d, result.handType, content, events);
   } else {
     draw(d, events);
-    if (d.handsLeft === 0) loseRun(d, events);
-    else loseIfNoCards(d, events);
+    if (d.hand.length === 0 || (d.handsLeft === 0 && !grantLastChance(d, content, events)))
+      loseRun(d, events);
   }
   return null;
 }
@@ -636,6 +696,7 @@ function discard(
       `Select 1 to ${d.config.maxCardsPerAction} different cards from your hand`,
     );
   d.discardsLeft -= 1;
+  if (discarded.some((card) => card.seal)) d.discardedSeal = true;
   d.hand = d.hand.filter((c) => !discarded.includes(c));
   events.push({ type: 'discarded', cardIds: discarded.map((c) => c.id) });
   for (const { card, seal } of activeSeals(d, discarded, content)) {
@@ -649,7 +710,12 @@ function discard(
     });
   }
   runRunHook(d, content, events, 'onDiscard', (def, self) =>
-    def.onDiscard?.(self, { discarded, money: d.money }),
+    def.onDiscard?.(self, {
+      discarded,
+      handsPlayed: d.handsPlayed,
+      money: d.money,
+      blindNumber: (d.ante - 1) * BLIND_ORDER.length + BLIND_ORDER.indexOf(d.blind),
+    }),
   );
   draw(d, events);
   loseIfNoCards(d, events);
@@ -716,6 +782,9 @@ function startBlind(d: Draft, content: RunContent, events: RunEvent[]): void {
   const boss = currentBoss(d, content);
   d.target = blindTarget(d, d.blind, content);
   d.roundScore = 0;
+  delete d.previousHand;
+  delete d.roundHandsPlayed;
+  delete d.discardedSeal;
   // Jokers that prepare the blind, in slot order. Deltas add up on top of the boss rule and the
   // floors apply once at the end, so a boss plus a negative joker still leaves a playable blind.
   let hands = config.hands + (boss?.handsDelta ?? 0);
@@ -743,7 +812,7 @@ function startBlind(d: Draft, content: RunContent, events: RunEvent[]): void {
       discards += effect.discards;
       return true;
     });
-  d.handsLeft = Math.max(1, hands);
+  d.handsLeft = config.challenge === 'one_hand' ? 1 : Math.max(1, hands);
   d.discardsLeft = Math.max(0, discards);
   d.handSize = Math.max(1, handSize);
   const rng = new SeededRng(d.rng.deck);
@@ -773,6 +842,7 @@ function skipBlind(d: Draft, content: RunContent, events: RunEvent[]): RunError 
   if (d.phase !== 'blindSelect') return err('INVALID_PHASE', 'Not choosing a blind');
   if (d.blind === 'boss') return err('CANNOT_SKIP', 'The boss blind cannot be skipped');
   const tagId = d.blindTags[d.blind];
+  d.firstAfterSkip = true;
   events.push({ type: 'blindSkipped', ante: d.ante, blind: d.blind, tagId });
   d.blind = BLIND_ORDER[BLIND_ORDER.indexOf(d.blind) + 1]!;
   if (tagId === null) return null;
@@ -834,6 +904,19 @@ function loseRun(d: Draft, events: RunEvent[]): void {
   events.push({ type: 'runLost' });
 }
 
+function grantLastChance(d: Draft, content: RunContent, events: RunEvent[]): boolean {
+  if (d.config.challenge === 'one_hand') return false;
+  if (d.lastChanceUsed) return false;
+  const joker = d.jokers.find((instance) =>
+    content.jokers.some((def) => def.id === instance.jokerId && def.grantsLastChance),
+  );
+  if (!joker) return false;
+  d.lastChanceUsed = true;
+  d.handsLeft = 1;
+  events.push({ type: 'lastChanceGranted', instanceId: joker.instanceId });
+  return true;
+}
+
 /** Call right after `draw`: an empty hand with nothing left to draw can never play again. */
 function loseIfNoCards(d: Draft, events: RunEvent[]): void {
   if (d.hand.length === 0) loseRun(d, events);
@@ -866,10 +949,50 @@ function availableConsumables(d: Draft, content: RunContent): ConsumableDefiniti
   );
 }
 
+function jokerAvailable(joker: JokerDefinition, config: RunConfig, midnight = false): boolean {
+  if (joker.midnightOnly && !midnight) return false;
+  if (joker.fairExpansion && !config.unlockedJokers) return false;
+  if (config.challenge === 'one_hand' && joker.grantsLastChance) return false;
+  return !joker.unlock || (config.unlockedJokers?.includes(joker.id) ?? false);
+}
+
+export function midnightPassChoices(
+  state: Pick<RunState, 'config' | 'shop' | 'jokers' | 'midnightPass' | 'seed'>,
+  content: RunContent = DEFAULT_CONTENT,
+): readonly JokerDefinition[] {
+  if (state.midnightPass !== 'available') return [];
+  const taken = new Set(state.jokers.map((joker) => joker.jokerId));
+  for (const offer of state.shop)
+    if (offer.kind === 'joker' && !offer.sold) taken.add(offer.jokerId);
+  const pool = content.jokers.filter(
+    (joker) =>
+      joker.rarity === 'legendary' &&
+      !taken.has(joker.id) &&
+      jokerAvailable(joker, state.config, true),
+  );
+  return drawDistinct(SeededRng.fromSeed(state.seed, MIDNIGHT_PASS_ID), pool, 2);
+}
+
+function openMidnightPass(d: Draft, content: RunContent, events: RunEvent[]): RunError | null {
+  if (d.phase !== 'shop') return err('INVALID_PHASE', 'The pass is redeemed in the shop');
+  const choices = midnightPassChoices(d, content);
+  if (choices.length === 0) return err('INVALID_OFFER', 'There are no eligible legendary jokers');
+  if (!jokerFits(d, undefined, content)) return err('NO_JOKER_SLOT', 'All joker slots are full');
+  const items = choices.map((joker) => ({
+    kind: 'joker' as const,
+    jokerId: joker.id,
+    taken: false,
+  }));
+  d.midnightPass = 'spent';
+  d.openPack = { packId: MIDNIGHT_PASS_ID, items, picksLeft: 1 };
+  events.push({ type: 'packOpened', packId: MIDNIGHT_PASS_ID, items });
+  return null;
+}
+
 function rollOffers(d: Draft, content: RunContent): ShopOffer[] {
   const rng = new SeededRng(d.rng.shop);
   const owned = new Set(d.jokers.map((j) => j.jokerId));
-  const pool = content.jokers.filter((j) => !owned.has(j.id));
+  const pool = content.jokers.filter((j) => !owned.has(j.id) && jokerAvailable(j, d.config));
   const offers: ShopOffer[] = [];
   for (const joker of drawJokers(rng, pool, d.config.shopJokerOffers, d.config.rarityWeights))
     offers.push({ kind: 'joker', jokerId: joker.id, price: joker.cost, sold: false });
@@ -908,7 +1031,11 @@ function rollLootOffers(d: Draft, content: RunContent): ShopOffer[] {
     const [pack] = packPool.splice(nextInt(rng, packPool.length), 1);
     offers.push({ kind: 'pack', packId: pack!.id, price: pack!.cost, sold: false });
   }
-  const voucherPool = content.vouchers.filter((v) => !d.vouchers.includes(v.id));
+  const voucherPool = content.vouchers.filter(
+    (v) =>
+      !d.vouchers.includes(v.id) &&
+      (d.config.challenge !== 'one_hand' || !v.modifiers.some(({ key }) => key === 'hands')),
+  );
   for (let i = 0; i < d.config.shopVoucherOffers && voucherPool.length > 0; i++) {
     const [voucher] = voucherPool.splice(nextInt(rng, voucherPool.length), 1);
     offers.push({ kind: 'voucher', voucherId: voucher!.id, price: voucher!.cost, sold: false });
@@ -970,7 +1097,8 @@ function buy(
   if (d.phase !== 'shop') return err('INVALID_PHASE', 'Not in the shop');
   const offer = d.shop[offerIndex];
   if (!offer || offer.sold) return err('INVALID_OFFER', 'No such offer');
-  if (d.money < offer.price) return err('NOT_ENOUGH_MONEY', 'Not enough money');
+  const price = shopOfferPrice(d, offer, content);
+  if (d.money < price) return err('NOT_ENOUGH_MONEY', 'Not enough money');
   let opened: { packId: string; items: PackItem[] } | null = null;
   if (offer.kind === 'voucher') {
     const voucher = content.vouchers.find((v) => v.id === offer.voucherId);
@@ -1009,7 +1137,7 @@ function buy(
       ...(offer.edition ? { edition: offer.edition } : {}),
     });
   }
-  d.money -= offer.price;
+  d.money -= price;
   d.shop[offerIndex] = { ...offer, sold: true };
   events.push({ type: 'bought', offerIndex, money: d.money });
   if (offer.kind === 'voucher') events.push({ type: 'voucherBought', voucherId: offer.voucherId });
@@ -1075,7 +1203,7 @@ function rollPackItems(d: Draft, pack: PackDefinition, content: RunContent): Pac
       const taken = new Set(d.jokers.map((j) => j.jokerId));
       for (const offer of d.shop)
         if (offer.kind === 'joker' && !offer.sold) taken.add(offer.jokerId);
-      const pool = content.jokers.filter((j) => !taken.has(j.id));
+      const pool = content.jokers.filter((j) => !taken.has(j.id) && jokerAvailable(j, d.config));
       items = drawJokers(rng, pool, pack.size, d.config.rarityWeights).map((j) => ({
         kind: 'joker',
         jokerId: j.id,
@@ -1210,6 +1338,12 @@ function sellJoker(
   if (index === -1) return err('INVALID_JOKER', 'No such joker');
   const value = jokerSellValue(d.jokers[index]!, content);
   d.jokers.splice(index, 1);
+  d.lastJokerSaleAt = d.handsPlayed;
+  d.jokers = d.jokers.map((joker) =>
+    content.jokers.find((def) => def.id === joker.jokerId)?.chargesOnSale
+      ? { ...joker, state: { ...joker.state, soldAt: d.handsPlayed } }
+      : joker,
+  );
   d.money += value;
   events.push({ type: 'jokerSold', instanceId, money: d.money });
   return null;
@@ -1345,11 +1479,15 @@ function duplicateCards(d: Draft, ids: readonly string[]): RunError | null {
   for (const id of ids) {
     const card = d.hand.find((c) => c.id === id);
     if (!card) return err('INVALID_CARDS', 'A selected card is not in your hand');
-    const copy: RunCard = { ...card, id: `x${d.nextCardNumber++}` };
-    d.deck = [...d.deck, copy];
-    d.hand.push(copy);
+    d.hand.push(copyToDeck(d, card));
   }
   return null;
+}
+
+function copyToDeck(d: Draft, card: RunCard): RunCard {
+  const copy = { ...card, id: `x${d.nextCardNumber++}` };
+  d.deck = [...d.deck, copy];
+  return copy;
 }
 
 function sellConsumable(
@@ -1438,6 +1576,22 @@ export function maxCardsPlayable(
 }
 
 /** What the next reroll costs: $0 while there are free ones left. */
+/** The price shown and paid now. Free packs do not spend the first-paid-pack discount. */
+export function shopOfferPrice(
+  state: Pick<RunState, 'shop' | 'jokers'>,
+  offer: ShopOffer,
+  content: RunContent = DEFAULT_CONTENT,
+): number {
+  if (offer.kind !== 'pack' || offer.sold || offer.price === 0) return offer.price;
+  if (state.shop.some((item) => item.kind === 'pack' && item.sold && item.price > 0))
+    return offer.price;
+  const discount = state.jokers.reduce((highest, joker) => {
+    const amount = content.jokers.find((def) => def.id === joker.jokerId)?.firstPackDiscount ?? 0;
+    return Math.max(highest, amount);
+  }, 0);
+  return Math.max(0, offer.price - discount);
+}
+
 export function nextRerollCost(state: Pick<RunState, 'rerollCost' | 'freeRerolls'>): number {
   return state.freeRerolls > 0 ? 0 : state.rerollCost;
 }

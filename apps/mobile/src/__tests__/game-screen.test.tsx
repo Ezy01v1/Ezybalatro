@@ -2,6 +2,7 @@ import { DEFAULT_RUN_CONFIG, type RunConfig } from '@naipes/engine';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { State } from 'react-native-gesture-handler';
 import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
+import RunRoute from '@/app/run';
 import { GameScreen } from '@/components/roguelike/GameScreen';
 import { ShopScreen } from '@/components/roguelike/ShopScreen';
 import { useGame } from '@/game/store';
@@ -73,13 +74,15 @@ describe('GameScreen', () => {
     );
   });
 
-  it('tapping the play zone skips the count', async () => {
+  it('tapping a scoring card skips the count on the first tap', async () => {
     useGame.getState().startRun('TEST-SKIP');
     await render(<ConnectedGame />);
     const card = useGame.getState().run!.hand[0]!;
     await fireEvent.press(screen.getByTestId(`card-${card.id}`));
     await fireEvent.press(screen.getByTestId('play-button'));
-    await fireEvent.press(screen.getByHintText('Toca para saltar'));
+    const scoringCard = screen.getByTestId(`card-${card.id}`);
+    expect(scoringCard.props.onStartShouldSetResponder).toBeUndefined();
+    await fireEvent.press(scoringCard);
     expect(useGame.getState().playback).toBeNull();
   });
 
@@ -117,6 +120,20 @@ describe('GameScreen', () => {
 });
 
 describe('ShopScreen', () => {
+  it('opens the shop with one press on the blind reward summary', async () => {
+    useGame.getState().startRun('TEST-SHOP-BUTTON', EASY);
+    useGame.getState().toggleCard(useGame.getState().run!.hand[0]!.id);
+    useGame.getState().play();
+    useGame.getState().finishPlayback();
+
+    await render(<RunRoute />);
+    expect(screen.queryByText('Tienda')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Ir a la tienda' }));
+
+    expect(screen.getByText('Tienda')).toBeTruthy();
+    expect(screen.queryByTestId('to-shop-button')).toBeNull();
+  });
+
   async function reachShop() {
     useGame.getState().startRun('TEST-SHOP', EASY);
     useGame.getState().toggleCard(useGame.getState().run!.hand[0]!.id);
@@ -145,7 +162,7 @@ describe('ShopScreen', () => {
     expect(screen.getByTestId('reroll-button')).toHaveTextContent(/Renovar \$4/);
   });
 
-  it('selling needs two taps', async () => {
+  it('arms a joker sale on the first press and credits it once on confirmation', async () => {
     await reachShop();
     await fireEvent.press(screen.getByTestId('buy-0'));
     await act(async () => {
@@ -157,12 +174,15 @@ describe('ShopScreen', () => {
       jest.runAllTicks(); // scheduleOnRN delivers on a (faked) microtask
     });
     expect(screen.getByTestId('joker-detail')).toBeTruthy();
-    await fireEvent.press(screen.getByTestId('sell-button'));
+    const money = useGame.getState().run!.money;
+    await fireEvent.press(screen.getByRole('button', { name: 'Vender $2' }));
     expect(useGame.getState().run!.jokers).toHaveLength(1);
-    expect(screen.getByTestId('sell-button')).toHaveTextContent(/Sí, vender \$2/);
+    expect(useGame.getState().run!.money).toBe(money);
     expect(screen.getByTestId('joker-detail-hint')).toBeTruthy();
-    await fireEvent.press(screen.getByTestId('sell-button'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Sí, vender $2' }));
     expect(useGame.getState().run!.jokers).toHaveLength(0);
+    expect(useGame.getState().run!.money).toBe(money + 2);
+    expect(screen.queryByTestId('sell-button')).toBeNull();
   });
 
   it('with the row full: sells one, however late the second tap, and buys the new one', async () => {

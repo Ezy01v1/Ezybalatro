@@ -27,7 +27,7 @@ export function loadRun(): LoadResult {
       clearRun();
       return { status: 'corrupt' };
     }
-    return run.status === 'in_progress'
+    return run.status === 'in_progress' || (run.status === 'won' && run.bossCopyCards?.length)
       ? { status: 'ok', run: upgradeRun(run) }
       : (clearRun(), { status: 'none' });
   } catch {
@@ -38,7 +38,8 @@ export function loadRun(): LoadResult {
 
 /** Saves after every action, so closing the app at any moment keeps the run. */
 export function saveRun(run: RunState): void {
-  if (run.status === 'in_progress') Storage.setItemSync(RUN_KEY, JSON.stringify(run));
+  if (run.status === 'in_progress' || (run.status === 'won' && run.bossCopyCards?.length))
+    Storage.setItemSync(RUN_KEY, JSON.stringify(run));
   else clearRun();
 }
 

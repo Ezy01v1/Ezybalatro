@@ -43,6 +43,34 @@ beforeEach(() => {
 });
 
 describe('counting', () => {
+  it('keeps the explained record and the finished run after reloading', async () => {
+    game().startRun('HISTORIA', HOPELESS);
+    const card = game().run!.hand[0]!;
+    playOne();
+    expect(loadProgress().recordDetail).toMatchObject({
+      seed: 'HISTORIA',
+      level: 1,
+      cards: [card],
+      scoringIds: [card.id],
+    });
+    expect(loadProgress().history[0]).toMatchObject({ seed: 'HISTORIA', status: 'lost' });
+    await render(<ProgressScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Ver mano récord' }));
+    expect(screen.getByTestId('hand-record')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('tab-history'));
+    expect(screen.getByText('HISTORIA')).toBeTruthy();
+  });
+
+  it('unlocks the sealed receipt for future normal runs and leaves the active pool fixed', () => {
+    game().startRun(undefined, EASY);
+    const run = game().run!;
+    useGame.setState({ run: { ...run, discardedSeal: true } });
+    playOne();
+    expect(progress().unlocked).toContain('sealed_receipt');
+    expect(game().pendingRun?.config.unlockedJokers).toEqual([]);
+    game().startRun(undefined, EASY);
+    expect(game().run?.config.unlockedJokers).toContain('sealed_receipt');
+  });
   it('a lost run counts once, as soon as the hand is played, and is saved', () => {
     game().startRun('LOSE', HOPELESS);
     playOne();

@@ -3,6 +3,9 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { JokerDetailSheet } from '@/components/roguelike/JokerDetailSheet';
+import { RecordDetails, RunHistory } from '@/components/roguelike/RunHistory';
+import { Sheet } from '@/components/shared/Sheet';
+import { UNLOCK_TEXT } from '@/i18n/fair-jokers';
 import { BossArt, JokerArt } from '@/components/shared/JokerArt';
 import { CARDS, FLAG, FLAME, TROPHY } from '@/components/shared/menu-drawings';
 import { PixelArt, type PixelDrawing } from '@/components/shared/pixel-art';
@@ -17,7 +20,7 @@ import { ScreenTitle } from '@/ui/ScreenTitle';
 import { SurfaceContext } from '@/ui/surface';
 
 const t = es.progress;
-const TABS = ['stats', 'collection'] as const;
+const TABS = ['stats', 'collection', 'history'] as const;
 type Tab = (typeof TABS)[number];
 
 const statLabel = (label: string, value: string, detail?: string) =>
@@ -84,6 +87,7 @@ function HandStat({ label, value, detail }: { label: string; value: string; deta
 }
 
 function Stats({ progress: p }: { progress: Progress }) {
+  const [recordOpen, setRecordOpen] = useState(false);
   const played = runsPlayed(p);
   const favorite = favoriteHand(p);
   if (played === 0 && !favorite)
@@ -125,6 +129,22 @@ function Stats({ progress: p }: { progress: Progress }) {
         value={p.bestHand ? formatNumber(p.bestHand.score) : '—'}
         detail={p.bestHand ? HAND_NAMES[p.bestHand.type] : undefined}
       />
+      {p.recordDetail && p.bestHand ? (
+        <>
+          <Button
+            label={recordOpen ? es.game.close : t.openRecord}
+            variant="secondary"
+            onPress={() => setRecordOpen(!recordOpen)}
+          />
+          {recordOpen ? (
+            <RecordDetails
+              record={p.recordDetail}
+              score={p.bestHand.score}
+              type={p.bestHand.type}
+            />
+          ) : null}
+        </>
+      ) : null}
       <HandStat
         label={t.favorite}
         value={favorite ? HAND_NAMES[favorite] : '—'}
@@ -138,11 +158,13 @@ function JokerTile({
   joker,
   found,
   won,
+  locked,
   onPress,
 }: {
   joker: JokerDefinition;
   found: boolean;
   won: boolean;
+  locked: boolean;
   onPress: () => void;
 }) {
   const name = JOKER_TEXTS[joker.id]?.name ?? joker.id;
@@ -150,19 +172,23 @@ function JokerTile({
   return (
     <Pressable
       testID={`collection-${joker.id}`}
-      accessibilityRole={found ? 'button' : undefined}
+      accessibilityRole={found || locked ? 'button' : undefined}
       accessibilityLabel={
-        found ? `${name}, ${rarity}${won ? `, ${t.wonWith}` : ''}` : t.hiddenA11y(rarity)
+        locked
+          ? `${name}, ${t.locked}`
+          : found
+            ? `${name}, ${rarity}${won ? `, ${t.wonWith}` : ''}`
+            : t.hiddenA11y(rarity)
       }
-      disabled={!found}
+      disabled={!found && !locked}
       onPress={onPress}
       style={[styles.tile, found && styles.tileFound]}
     >
-      {found ? (
+      {found && !locked ? (
         <JokerArt jokerId={joker.id} size={40} />
       ) : (
         <Text variant="title" tone="muted" maxFontSizeMultiplier={layout.fixedBoxFontScale}>
-          ?
+          {locked ? '×' : '?'}
         </Text>
       )}
       {won ? (
@@ -177,6 +203,9 @@ function JokerTile({
 function Collection({ progress }: { progress: Progress }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const { jokers, bosses } = DEFAULT_CONTENT;
+  const selected = jokers.find((joker) => joker.id === openId);
+  const locked =
+    selected?.unlock && !progress.unlocked.includes(selected.id) ? selected.unlock : null;
   const foundJokers = jokers.filter((j) => progress.jokers.includes(j.id)).length;
   const beaten = bosses.filter((b) => progress.bosses.includes(b.id));
   const hidden = bosses.length - beaten.length;
@@ -196,6 +225,7 @@ function Collection({ progress }: { progress: Progress }) {
               joker={joker}
               found={progress.jokers.includes(joker.id)}
               won={progress.jokersWon.includes(joker.id)}
+              locked={!!joker.unlock && !progress.unlocked.includes(joker.id)}
               onPress={() => setOpenId(joker.id)}
             />
           ))}
@@ -231,9 +261,18 @@ function Collection({ progress }: { progress: Progress }) {
         ) : null}
       </Panel>
       <JokerDetailSheet
-        joker={openId ? { instanceId: openId, jokerId: openId, state: {} } : null}
+        joker={openId && !locked ? { instanceId: openId, jokerId: openId, state: {} } : null}
         onClose={() => setOpenId(null)}
       />
+      <Sheet
+        visible={!!locked}
+        title={selected ? (JOKER_TEXTS[selected.id]?.name ?? selected.id) : ''}
+        onClose={() => setOpenId(null)}
+        testID="joker-unlock-detail"
+      >
+        {locked ? <Text center>{UNLOCK_TEXT[locked]}</Text> : null}
+        <Button label={es.game.close} onPress={() => setOpenId(null)} />
+      </Sheet>
     </>
   );
 }
@@ -256,14 +295,18 @@ export default function ProgressScreen() {
               style={[styles.tab, tab === id && styles.tabOn]}
             >
               <SurfaceContext value={tab === id ? 'paper' : 'dark'}>
-                <Text variant="button">{t.tabs[id]}</Text>
+                <Text variant="button" numberOfLines={1} adjustsFontSizeToFit>
+                  {t.tabs[id]}
+                </Text>
               </SurfaceContext>
             </Pressable>
           ))}
         </View>
       </View>
       <ScrollView key={tab} contentContainerStyle={styles.body}>
-        {tab === 'stats' ? <Stats progress={progress} /> : <Collection progress={progress} />}
+        {tab === 'stats' ? <Stats progress={progress} /> : null}
+        {tab === 'collection' ? <Collection progress={progress} /> : null}
+        {tab === 'history' ? <RunHistory entries={progress.history} /> : null}
       </ScrollView>
       <View style={styles.footer}>
         <Button testID="progress-back" label={t.back} onPress={() => router.back()} />

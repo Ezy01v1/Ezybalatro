@@ -18,6 +18,7 @@
  *   [--config '{"anteTargets":[...]}']   overrides of DEFAULT_RUN_CONFIG, to try numbers out
  *   [--no-skip]     never skips a blind
  *   [--deck id] [--difficulty id]   starting deck and difficulty (roguelike/modes.ts)
+ *   [--catalog 60|65|75|85|90]     compare expansion batches using the same seeds
  * (run `pnpm build:packages` first, or use `pnpm sim:balance` from the root).
  */
 import { createRequire } from 'node:module';
@@ -37,8 +38,25 @@ const RUNS = Number(arg('runs', 300));
 const PREFIX = arg('seed-prefix', 'sim');
 const JSON_OUT = args.includes('--json');
 const SKIPS = !args.includes('--no-skip');
+const CATALOG = Number(arg('--catalog', 90));
+if (![60, 65, 75, 85, 90].includes(CATALOG)) throw new Error('Invalid --catalog size');
+const pilot = ['playground', 'mixed_table', 'sealed_receipt', 'clearance', 'underground_press'];
+const stages = { 60: [0, 0, 0], 65: [0, 0, 0], 75: [4, 4, 2], 85: [8, 9, 3], 90: [10, 11, 4] };
+const remaining = DEFAULT_CONTENT.jokers.filter((j) => j.fairExpansion && !pilot.includes(j.id));
+const batch = ['common', 'uncommon', 'rare'].flatMap((rarity, index) =>
+  remaining
+    .filter((j) => j.rarity === rarity)
+    .slice(0, stages[CATALOG][index])
+    .map((j) => j.id),
+);
+const included = new Set(CATALOG === 60 ? [] : [...pilot, ...batch]);
+const CONTENT = {
+  ...DEFAULT_CONTENT,
+  jokers: DEFAULT_CONTENT.jokers.filter((j) => !j.fairExpansion || included.has(j.id)),
+};
 const CONFIG = {
   ...engine.buildRunConfig(arg('deck', 'classic'), arg('difficulty', 'normal')),
+  ...(CATALOG > 60 ? { unlockedJokers: engine.LOCKED_JOKER_IDS } : {}),
   ...JSON.parse(arg('config', '{}')),
 };
 
@@ -70,27 +88,33 @@ function bestPlay(state) {
   for (const combo of combosFor(state.hand.length, engine.maxCardsPlayable(state))) {
     const played = combo.map((i) => state.hand[i]);
     const held = state.hand.filter((_, i) => !combo.includes(i));
-    const result = scoreHand({
-      played,
-      held,
-      jokers: state.jokers,
-      handLevels: state.handLevels,
-      handsPlayed: state.handsPlayed + 1,
-      handsLeft: state.handsLeft - 1,
-      discardsLeft: state.discardsLeft,
-      money: state.money,
-      ante: state.ante,
-      blind: state.blind,
-      deckSize: state.deck.length,
-      isDebuffed: (card) => isCardDebuffed(state, card),
-    });
+    const result = scoreHand(
+      {
+        played,
+        held,
+        jokers: state.jokers,
+        handLevels: state.handLevels,
+        handsPlayed: state.handsPlayed + 1,
+        roundHandsPlayed: (state.roundHandsPlayed ?? 0) + 1,
+        handsLeft: state.handsLeft - 1,
+        previousHand: state.previousHand,
+        firstAfterSkip: state.firstAfterSkip,
+        discardsLeft: state.discardsLeft,
+        money: state.money,
+        ante: state.ante,
+        blind: state.blind,
+        deckSize: state.deck.length,
+        isDebuffed: (card) => isCardDebuffed(state, card),
+      },
+      CONTENT,
+    );
     if (!best || result.score > best.score) best = { ...result, played };
   }
   return best;
 }
 
 function act(state, action) {
-  const result = runReducer(state, action);
+  const result = runReducer(state, action, CONTENT);
   if (!result.ok) throw new Error(`Bot made an illegal move ${action.type}: ${result.error.code}`);
   return result.state;
 }
@@ -151,7 +175,7 @@ function useConsumable(state, best, stats) {
     const def = engine.findConsumable(consumableId);
     const cardIds = def.targets === null ? [] : targetsFor(state, def, best);
     if (!cardIds) continue;
-    const result = runReducer(state, { type: 'applyConsumable', instanceId, cardIds });
+    const result = runReducer(state, { type: 'applyConsumable', instanceId, cardIds }, CONTENT);
     if (!result.ok) continue;
     stats.consumables++;
     return result.state;
@@ -181,7 +205,11 @@ function playBlind(state, stats) {
     row.hands++;
     row.score += best.score;
   }
-  const result = runReducer(state, { type: 'play', cardIds: best.played.map((c) => c.id) });
+  const result = runReducer(
+    state,
+    { type: 'play', cardIds: best.played.map((c) => c.id) },
+    CONTENT,
+  );
   if (!result.ok) throw new Error(`Bot made an illegal move play: ${result.error.code}`);
   for (const event of result.events) {
     if (event.type !== 'handScored') continue;
@@ -229,19 +257,23 @@ function strength(state, plays, jokers) {
   let total = 0;
   for (const { played, held } of plays) {
     for (const handsLeft of [2, 0]) {
-      const { score } = scoreHand({
-        played,
-        held,
-        jokers,
-        handLevels: state.handLevels,
-        handsPlayed: state.handsPlayed + 1,
-        handsLeft,
-        discardsLeft: 1,
-        money: state.money,
-        ante: state.ante,
-        blind: handsLeft === 0 ? 'boss' : 'big',
-        deckSize: state.deck.length,
-      });
+      const { score } = scoreHand(
+        {
+          played,
+          held,
+          jokers,
+          handLevels: state.handLevels,
+          handsPlayed: state.handsPlayed + 1,
+          roundHandsPlayed: handsLeft === 0 ? 2 : 1,
+          handsLeft,
+          discardsLeft: 1,
+          money: state.money,
+          ante: state.ante,
+          blind: handsLeft === 0 ? 'boss' : 'big',
+          deckSize: state.deck.length,
+        },
+        CONTENT,
+      );
       total += score * (handsLeft === 0 ? 1 : 2);
     }
   }
@@ -340,7 +372,8 @@ function resolvePack(state, plays, favorite, stats) {
     });
     options.sort((a, b) => b.value - a.value);
     const picked =
-      options[0] && runReducer(state, { type: 'pickFromPack', itemIndex: options[0].itemIndex });
+      options[0] &&
+      runReducer(state, { type: 'pickFromPack', itemIndex: options[0].itemIndex }, CONTENT);
     state = picked?.ok ? picked.state : act(state, { type: 'skipPack' });
     stats.packs++;
   }
@@ -361,7 +394,11 @@ function shop(state, stats) {
   stats.shops++;
   const plays = samplePlays(state, stats);
   const favorite = Object.entries(stats.sampled).sort((a, b) => b[1] - a[1])[0]?.[0];
-  const canBuy = (offer, keep) => !offer.sold && offer.price <= Math.max(0, state.money - keep);
+  if (engine.jokerFits(state) && engine.midnightPassChoices(state, CONTENT).length > 0) {
+    state = resolvePack(act(state, { type: 'openMidnightPass' }), plays, favorite, stats);
+  }
+  const canBuy = (offer, keep) =>
+    !offer.sold && engine.shopOfferPrice(state, offer) <= Math.max(0, state.money - keep);
   const buyIndex = (index) => {
     state = act(state, { type: 'buy', offerIndex: index });
   };
@@ -380,7 +417,7 @@ function shop(state, stats) {
     for (let i = 0; i < state.shop.length; i++) {
       const offer = state.shop[i];
       const keep = reserve(state);
-      if (offer.kind === 'pack' && canBuy(offer, offer.price === 0 ? 0 : keep)) {
+      if (offer.kind === 'pack' && canBuy(offer, keep)) {
         const { kind } = DEFAULT_CONTENT.packs.find((p) => p.id === offer.packId);
         if (kind === 'joker' && state.jokers.length >= engine.jokerSlotsFor(state)) continue;
         if (kind === 'consumable' && state.consumables.length >= state.config.consumableSlots)
@@ -416,7 +453,7 @@ function chooseBlind(state, stats) {
 }
 
 function simulate(seed) {
-  let state = createRun(seed, CONFIG).state;
+  let state = createRun(seed, CONFIG, CONTENT).state;
   const stats = {
     handTypes: {},
     sampled: {},
@@ -453,6 +490,10 @@ function simulate(seed) {
       target: state.target,
     };
     state = playBlind(state, stats);
+    if (state.bossCopyCards) {
+      const [card] = [...state.bossCopyCards].sort((a, b) => cardValue(b) - cardValue(a));
+      state = act(state, { type: 'resolveBossCopy', cardId: card.id });
+    }
     const blindOver =
       state.phase !== 'blind' || state.status !== 'in_progress' || state.blind !== blind.blind;
     if (blindOver) {

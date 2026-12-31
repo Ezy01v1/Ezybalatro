@@ -301,5 +301,23 @@ const PACKS: Record<string, PixelDrawing> = {
   pack_joker: PACK_JOKER,
   pack_consumable: PACK_CONSUMABLE,
   pack_card: PACK_CARD,
+  midnight_pass: draw({ g: 'gold', u: 'plum', c: 'cream', v: 'plumHigh' }, [
+    '................',
+    '................',
+    '................',
+    '..gggggggggggg..',
+    '.guvcvuuuuuuuvg.',
+    '.guvuuuccuuuvug.',
+    '.guuucccuuuuuug.',
+    '..guccccuuuvug..',
+    '..gucccccuuuug..',
+    '.guuuccccuuuuug.',
+    '.gvuvuuuuvcvuug.',
+    '.guuuuuuuuvuuug.',
+    '..gggggggggggg..',
+    '................',
+    '................',
+    '................',
+  ]),
 };
 export const packDrawing = (id: string): PixelDrawing => PACKS[id] ?? PACK_CONSUMABLE;
