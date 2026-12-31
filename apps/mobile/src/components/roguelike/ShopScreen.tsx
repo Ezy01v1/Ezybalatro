@@ -5,6 +5,8 @@ import {
   jokerSellValue,
   jokerSlotsFor,
   nextRerollCost,
+  midnightPassChoices,
+  shopOfferPrice,
   type RunState,
   type ShopOffer,
 } from '@naipes/engine';
@@ -51,10 +53,11 @@ const ITEM_ART_SIZE = 48;
 
 /** What an offer shows. The engine decides if it can be bought; this only explains what is missing. */
 function offerProps(offer: ShopOffer, index: number, run: RunState): Omit<OfferProps, 'onBuy'> {
-  const missing = offer.price - run.money;
+  const price = shopOfferPrice(run, offer);
+  const missing = price - run.money;
   const short = missing > 0 ? es.shop.missing(missing) : null;
   const noConsumableRoom = run.consumables.length >= run.config.consumableSlots;
-  const base = { index, price: offer.price, sold: offer.sold };
+  const base = { index, price, sold: offer.sold };
   const status = (blocked: string | null) => (offer.sold ? null : (blocked ?? short));
   switch (offer.kind) {
     case 'joker': {
@@ -156,6 +159,7 @@ function OfferPairs({ offers, tone }: { offers: OfferProps[]; tone?: 'cream' | '
 
 export function ShopScreen({ run, onHelp }: { run: RunState; onHelp?: () => void }) {
   const buy = useGame((s) => s.buy);
+  const openMidnightPass = useGame((s) => s.openMidnightPass);
   const reroll = useGame((s) => s.reroll);
   const sellJoker = useGame((s) => s.sellJoker);
   const leaveShop = useGame((s) => s.leaveShop);
@@ -189,6 +193,8 @@ export function ShopScreen({ run, onHelp }: { run: RunState; onHelp?: () => void
   const packOffers = offersOf('pack');
   const voucherOffers = offersOf('voucher');
   const rerollCost = nextRerollCost(run);
+  const hasMidnightChoice = midnightPassChoices(run).length > 0;
+  const hasJokerSpace = jokerFits(run);
   const nextLabel =
     run.blind === 'boss' ? es.shop.nextBoss(BOSS_TEXTS[run.bossId]?.name ?? '') : es.shop.next;
 
@@ -207,6 +213,24 @@ export function ShopScreen({ run, onHelp }: { run: RunState; onHelp?: () => void
         {onHelp ? <HelpButton onPress={onHelp} /> : null}
       </Panel>
       <ScrollView contentContainerStyle={styles.content}>
+        {run.midnightPass === 'available' ? (
+          <Panel tone="cream" contentStyle={styles.section}>
+            <SectionTitle>{es.shop.midnightPass}</SectionTitle>
+            <Text variant="caption">
+              {!hasMidnightChoice
+                ? es.shop.midnightNoChoices
+                : hasJokerSpace
+                  ? es.shop.midnightReady
+                  : es.shop.noJokerSlot}
+            </Text>
+            <Button
+              testID="open-midnight-pass"
+              label={es.shop.midnightOpen}
+              disabled={!hasMidnightChoice || !hasJokerSpace}
+              onPress={openMidnightPass}
+            />
+          </Panel>
+        ) : null}
         <View style={styles.section}>
           <Text variant="caption" tone="muted">
             {es.shop.yourJokers}

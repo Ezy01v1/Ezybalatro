@@ -85,6 +85,7 @@ function NavRow({
 
 export default function SettingsScreen() {
   const sound = useSettings((s) => s.sound);
+  const musicVolume = useSettings((s) => s.musicVolume);
   const vibration = useSettings((s) => s.haptics);
   const set = useSettings((s) => s.set);
   return (
@@ -103,6 +104,36 @@ export default function SettingsScreen() {
             playSound('chips');
           }}
         />
+        <Panel tone="tin" contentStyle={styles.toggle}>
+          <Text variant="title">{t.music}</Text>
+          <View style={styles.row}>
+            <Button
+              testID="setting-music-down"
+              variant="ghost"
+              label="−"
+              accessibilityLabel={t.musicDown}
+              disabled={musicVolume === 0}
+              onPress={() => set({ musicVolume: Math.max(0, musicVolume - 10) })}
+            />
+            <Text
+              variant="subtitle"
+              center
+              style={styles.label}
+              accessibilityLabel={t.musicVolume(musicVolume)}
+              accessibilityLiveRegion="polite"
+            >
+              {musicVolume} %
+            </Text>
+            <Button
+              testID="setting-music-up"
+              variant="ghost"
+              label="+"
+              accessibilityLabel={t.musicUp}
+              disabled={musicVolume === 100}
+              onPress={() => set({ musicVolume: Math.min(100, musicVolume + 10) })}
+            />
+          </View>
+        </Panel>
         <Toggle
           testID="setting-haptics"
           icon={PHONE}

@@ -6,6 +6,7 @@ import { outlineWidth, palette, spacing } from '@/theme/tokens';
 import { Chip } from '@/ui/Panel';
 import { Button, Text } from '@/ui/primitives';
 import { Sheet } from '@/components/shared/Sheet';
+import { RecordStamp } from './ScoringCelebration';
 
 function Line({ label, amount, strong }: { label: string; amount: number; strong?: boolean }) {
   return (
@@ -34,9 +35,12 @@ export function RoundWonSheet({
   onContinue: () => void;
 }) {
   return (
-    <Sheet visible={!!summary} title={es.roundWon.title} testID="round-won">
+    <Sheet visible={!!summary} title={es.roundWon.title} testID="round-won" nativeGestures>
       {summary ? (
         <>
+          {summary.record && summary.handScore !== undefined ? (
+            <RecordStamp record={summary.record} score={summary.handScore} />
+          ) : null}
           <Line label={es.roundWon.reward} amount={summary.blindReward} />
           {summary.handsLeftBonus > 0 ? (
             <Line
@@ -58,7 +62,12 @@ export function RoundWonSheet({
             </Text>
           ) : null}
           <Line label={es.roundWon.total} amount={summary.total} strong />
-          <Button testID="to-shop-button" label={es.roundWon.toShop} onPress={onContinue} />
+          <Button
+            nativeGesture
+            testID="to-shop-button"
+            label={es.roundWon.toShop}
+            onPress={onContinue}
+          />
         </>
       ) : null}
     </Sheet>

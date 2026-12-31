@@ -33,12 +33,16 @@ export interface JokerEffect extends Effect {
 
 export interface HandContext {
   readonly handType: RunHand;
+  /** The previous hand of this blind, if one has been played. */
+  readonly previousHand?: RunHand;
+  readonly firstAfterSkip?: boolean;
   readonly played: readonly RunCard[];
   readonly scoring: readonly RunCard[];
   readonly held: readonly RunCard[];
   readonly jokers: readonly JokerInstance[];
   /** Hands played in the run, this one included. */
   readonly handsPlayed: number;
+  readonly roundHandsPlayed?: number;
   /** Hands left in this round after this one (0 = last hand). */
   readonly handsLeft: number;
   readonly discardsLeft: number;
@@ -63,7 +67,9 @@ export interface HandContext {
 
 export interface DiscardContext {
   readonly discarded: readonly RunCard[];
+  readonly handsPlayed: number;
   readonly money: number;
+  readonly blindNumber?: number;
 }
 
 export interface RoundEndContext {
@@ -91,6 +97,17 @@ export interface BlindStartEffect {
 
 /** How rare a joker is: the shop and the joker packs draw with `RunConfig.rarityWeights`. */
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'legendary';
+export type JokerUnlock =
+  | 'sealedDiscardWin'
+  | 'saleFirstHandWin'
+  | 'secretBoss'
+  | 'skipWin'
+  | 'levelFive'
+  | 'sealedScorer'
+  | 'anteFour'
+  | 'threeSealedScorers'
+  | 'oneHandBoss'
+  | 'threeHandTypes';
 
 /**
  * A joker is data plus optional hooks. The pipeline calls whatever hooks a joker defines, so a new
@@ -102,6 +119,15 @@ export interface JokerDefinition {
   /** Shop price. Sells for half (rounded down, at least 1). */
   readonly cost: number;
   readonly initialState?: Readonly<Record<string, number>>;
+  readonly fairExpansion?: true;
+  readonly unlock?: JokerUnlock;
+  readonly midnightOnly?: true;
+  readonly chargesOnSale?: true;
+  readonly copiesBossCard?: true;
+  /** Discount on this visit's first paid pack. Only the highest owned discount applies. */
+  readonly firstPackDiscount?: number;
+  /** A missed last hand can earn one more hand. This rescue can only occur once per run. */
+  readonly grantsLastChance?: true;
   /**
    * While scoring, acts as the joker to its right or as the first of the row (see `copiedJoker`).
    * It copies the scoring hooks and the repeats, with the current state of the other joker, and

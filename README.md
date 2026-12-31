@@ -5,6 +5,7 @@ App móvil de cartas (iOS + Android) con dos modos: un roguelike de póker para 
 - Contexto, convenciones y comandos: [CLAUDE.md](CLAUDE.md)
 - Decisiones de arquitectura: [docs/decisions/](docs/decisions/)
 - Modelo de dominio: [docs/domain-model.md](docs/domain-model.md)
+- Seguimiento de tareas y pruebas: [pendientes.md](pendientes.md)
 
 ```bash
 pnpm install

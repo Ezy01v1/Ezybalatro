@@ -49,6 +49,21 @@ it('every deck and difficulty has its texts', () => {
 });
 
 describe('choosing a run', () => {
+  it('starts both weekly rules with deterministic seeds and a shared catalog', async () => {
+    const view = await render(<ModesScreen />);
+    await fireEvent.press(screen.getByTestId('weekly-one_hand'));
+    expect(game().run).toMatchObject({
+      seed: expect.stringMatching(/^SEMANA-\d+-U$/),
+      handsLeft: 1,
+      discardsLeft: 5,
+      config: { challenge: 'one_hand', unlockedJokers: expect.arrayContaining(['sealed_receipt']) },
+    });
+    await view.unmount();
+    await render(<ModesScreen />);
+    await fireEvent.press(screen.getByTestId('weekly-seal_fair'));
+    expect(game().run!.deck.filter((card) => card.seal)).toHaveLength(13);
+    expect(game().run!.config.earnsUnlocks).toBeUndefined();
+  });
   it('starts with the chosen deck and difficulty', async () => {
     await render(<ModesScreen />);
     await fireEvent.press(screen.getByTestId('deck-short'));
@@ -56,7 +71,11 @@ describe('choosing a run', () => {
     expect(screen.getByTestId('deck-short').props.accessibilityState.checked).toBe(true);
     expect(screen.getByTestId('deck-classic').props.accessibilityState.checked).toBe(false);
     await fireEvent.press(screen.getByTestId('modes-start'));
-    expect(game().run!.config).toEqual(buildRunConfig('short', 'hard'));
+    expect(game().run!.config).toMatchObject({
+      ...buildRunConfig('short', 'hard'),
+      earnsUnlocks: true,
+      unlockedJokers: [],
+    });
     expect(mockReplace).toHaveBeenCalledWith('/run');
   });
 
@@ -81,7 +100,7 @@ describe('choosing a run', () => {
     game().abandon();
     await render(<RunRoute />);
     await fireEvent.press(screen.getByRole('button', { name: 'Nueva run' }));
-    expect(game().run!.config).toEqual(config);
+    expect(game().run!.config).toMatchObject(config);
   });
 });
 

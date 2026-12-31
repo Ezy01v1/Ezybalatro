@@ -1,10 +1,11 @@
-import type { OpenPack, RunState } from '@naipes/engine';
+import { MIDNIGHT_PASS_ID, type OpenPack, type RunState } from '@naipes/engine';
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, useReducedMotion, ZoomIn } from 'react-native-reanimated';
 import { initialWindowMetrics } from 'react-native-safe-area-context';
 import { ArtWindow } from '@/components/shared/ArtWindow';
 import { JokerArt } from '@/components/shared/JokerArt';
+import { JOKER_ART } from '@/components/shared/joker-drawings';
 import { CardFace } from '@/components/shared/CardFace';
 import { BURST_DRAWING, consumableDrawing, packDrawing } from '@/components/shared/item-drawings';
 import { PixelArt } from '@/components/shared/pixel-art';
@@ -91,6 +92,29 @@ function Taken() {
   );
 }
 
+function LegendaryArt({ jokerId }: { jokerId: string }) {
+  const reduced = useReducedMotion();
+  const drawing = JOKER_ART[jokerId];
+  if (reduced || !drawing) return <JokerArt jokerId={jokerId} size={64} />;
+  const silhouette = {
+    ...drawing,
+    colors: Object.fromEntries(
+      Object.keys(drawing.colors).map((color) => [color, 'goldDark'] as const),
+    ),
+  };
+  return (
+    <View pointerEvents="none" style={styles.legendaryArt}>
+      <PixelArt drawing={silhouette} width={64} />
+      <Animated.View
+        entering={FadeIn.delay(100).duration(motion.duration.slow)}
+        style={StyleSheet.absoluteFill}
+      >
+        <JokerArt jokerId={jokerId} size={64} />
+      </Animated.View>
+    </View>
+  );
+}
+
 /** A joker or a consumable: a paper row with its picture. */
 function RowOption(props: OptionProps) {
   const { item, error } = props;
@@ -111,7 +135,11 @@ function RowOption(props: OptionProps) {
       <SurfaceContext value="paper">
         <ArtWindow>
           {item.kind === 'joker' ? (
-            <JokerArt jokerId={item.jokerId} size={64} />
+            rarity === 'legendary' ? (
+              <LegendaryArt jokerId={item.jokerId} />
+            ) : (
+              <JokerArt jokerId={item.jokerId} size={64} />
+            )
           ) : (
             <PixelArt drawing={consumableDrawing(item.consumableId)} width={64} />
           )}
@@ -204,6 +232,9 @@ function PackSheetBody({
   const total = picked + open.picksLeft;
   const nothingPicked = picked === 0;
   const hasCard = open.items.some((item) => item.kind === 'card');
+  const hasLegendary = open.items.some(
+    (item) => item.kind === 'joker' && rarityOf(item.jokerId) === 'legendary',
+  );
 
   const onPick = (index: number) => {
     const item = open.items[index]!;
@@ -270,8 +301,15 @@ function PackSheetBody({
             <PixelArt drawing={packDrawing(open.packId)} width={16 * PACK_PIXEL} />
           </Animated.View>
           <Text variant="display" center accessibilityRole="header">
-            {PACK_TEXTS[open.packId]?.name ?? open.packId}
+            {open.packId === MIDNIGHT_PASS_ID
+              ? es.shop.midnightPass
+              : (PACK_TEXTS[open.packId]?.name ?? open.packId)}
           </Text>
+          {hasLegendary ? (
+            <Text variant="caption" tone="money" center>
+              {es.packs.legendaryReveal}
+            </Text>
+          ) : null}
           <View style={styles.pick}>
             <Text variant="subtitle" center style={styles.pickChip}>
               {es.packs.pick(total, open.picksLeft)}
@@ -318,6 +356,7 @@ const styles = StyleSheet.create({
   },
   content: { flexGrow: 1, paddingVertical: spacing.md, gap: spacing.sm },
   header: { alignItems: 'center' },
+  legendaryArt: { backgroundColor: palette.night },
   pick: { alignItems: 'center' },
   pickChip: {
     color: palette.outline,

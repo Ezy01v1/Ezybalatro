@@ -11,6 +11,7 @@ export interface PlaybackView {
   cardPulses: Record<string, number>;
   jokerPulses: Record<string, number>;
   jokerLabels: Record<string, string>;
+  multiplierChain: readonly number[];
   cardLabels: Record<string, string>;
   /** True once every step was shown and the final score is on screen. */
   finished: boolean;
@@ -75,11 +76,17 @@ export function useScoringPlayback(
   const pulses = useMemo(() => {
     const card: Record<string, number> = {};
     const joker: Record<string, number> = {};
+    const multiplierChain: number[] = [];
+    let product = 1;
     for (const step of playback?.steps.slice(0, current.index + 1) ?? []) {
       if (step.cardId) card[step.cardId] = (card[step.cardId] ?? 0) + 1;
       if (step.instanceId) joker[step.instanceId] = (joker[step.instanceId] ?? 0) + 1;
+      if (step.jokerMultiplier) {
+        product *= step.jokerMultiplier;
+        multiplierChain.push(product);
+      }
     }
-    return { card, joker };
+    return { card, joker, multiplierChain };
   }, [playback, current.index]);
 
   if (!playback) return null;
@@ -94,6 +101,7 @@ export function useScoringPlayback(
     jokerPulses: pulses.joker,
     cardLabels: showLabels && step.cardId ? { [step.cardId]: step.label } : {},
     jokerLabels: showLabels && step.instanceId ? { [step.instanceId]: step.label } : {},
+    multiplierChain: pulses.multiplierChain,
     finished: current.finished,
     skip: onDone,
   };

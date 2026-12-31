@@ -82,15 +82,20 @@ export {
   jokerSellValue,
   jokerSlotsFor,
   maxCardsPlayable,
+  midnightPassChoices,
   mostPlayedHand,
   nextRerollCost,
+  shopOfferPrice,
   previewPlay,
   replayRun,
+  roundTarget,
   runReducer,
   upgradeRun,
 } from './roguelike/run';
 
 export type { DifficultyDefinition, StartingDeckDefinition } from './roguelike/modes';
 export { DIFFICULTIES, STARTING_DECKS, buildRunConfig } from './roguelike/modes';
+export { JOKER_UNLOCKS, LOCKED_JOKER_IDS, MIDNIGHT_PASS_ID } from './roguelike/fair-jokers';
+export type { JokerUnlock } from './roguelike/types';
 
 export const ENGINE_VERSION = '0.0.0';

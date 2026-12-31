@@ -18,7 +18,7 @@ export default function HomeScreen() {
   const saveStatus = useGame((s) => s.saveStatus);
   const startRun = useGame((s) => s.startRun);
   const tutorialDone = useSettings((s) => s.tutorialDone);
-  const canContinue = !!run && run.status === 'in_progress';
+  const canContinue = !!run && (run.status === 'in_progress' || !!run.bossCopyCards?.length);
 
   const me = useMe();
   const online = useNetInfo().isConnected !== false;

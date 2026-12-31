@@ -122,6 +122,7 @@ function PlayingCardComponent({
     : FadeInDown.duration(motion.duration.base)
         .delay(dealIndex * motion.stagger.deal)
         .easing(ease(motion.easing.out));
+  const Face = onPress ? Pressable : View;
 
   return (
     // Outer view: layout animations (deal in, leave, slide to a new place). Inner view: lift/pulse.
@@ -132,12 +133,12 @@ function PlayingCardComponent({
       style={[styles.wrap, { left: x, width, height, top: layout.card.lift + y }]}
     >
       <Animated.View style={[styles.fill, animated]}>
-        <Pressable
+        <Face
           testID={`card-${card.id}`}
-          accessibilityRole="button"
+          accessible
+          accessibilityRole={onPress ? 'button' : undefined}
           accessibilityLabel={`${cardA11yLabel(card)}${debuffed ? `, ${es.game.debuffed}` : ''}${winning ? `, ${es.table.winningCardA11y}` : ''}`}
-          accessibilityState={{ selected }}
-          onPress={onPress ? () => onPress(card.id) : undefined}
+          {...(onPress ? { accessibilityState: { selected }, onPress: () => onPress(card.id) } : {})}
           style={[
             styles.face,
             faded && styles.faceFaded,
@@ -173,7 +174,7 @@ function PlayingCardComponent({
             />
           ) : null}
           {card.seal ? <SealMark seal={card.seal} testID={`card-seal-${card.id}`} /> : null}
-        </Pressable>
+        </Face>
       </Animated.View>
     </Animated.View>
   );

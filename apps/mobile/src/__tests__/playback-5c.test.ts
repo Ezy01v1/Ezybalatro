@@ -73,8 +73,21 @@ describe('buildPlayback: the 5c steps', () => {
       ]),
     );
     expect(playback.steps[1]!.label.startsWith('↻ ')).toBe(true);
-    expect(playback.steps[2]).toMatchObject({ instanceId: 'j1', tone: 'xmult' });
+    expect(playback.steps[2]).toMatchObject({
+      instanceId: 'j1',
+      tone: 'xmult',
+      jokerMultiplier: 1.5,
+    });
     expect(playback.steps[2]!.label.startsWith('↻ ')).toBe(true);
+  });
+
+  it('marks a personal best and only marks the billion milestone on its first crossing', () => {
+    expect(buildPlayback(event([base]), 99).record).toBe('personal');
+    expect(buildPlayback(event([base]), 100).record).toBeUndefined();
+    const billion = { ...event([base]), score: 1e9 };
+    expect(buildPlayback(billion, 1e9 - 1).record).toBe('billion');
+    expect(buildPlayback({ ...billion, score: 2e9 }, 1e9).record).toBe('personal');
+    expect(buildPlayback({ ...billion, score: Infinity }, 1e9).record).toBeUndefined();
   });
 
   it('an edition step pulses its joker and reads like any bonus', () => {

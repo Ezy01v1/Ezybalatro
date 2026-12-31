@@ -1,4 +1,10 @@
-import { buildRunConfig, STARTING_DECKS, type RunConfig, type RunState } from '@naipes/engine';
+import {
+  buildRunConfig,
+  LOCKED_JOKER_IDS,
+  STARTING_DECKS,
+  type RunConfig,
+  type RunState,
+} from '@naipes/engine';
 import Storage from 'expo-sqlite/kv-store';
 import { create } from 'zustand';
 
@@ -23,7 +29,10 @@ export const isDailySeed = (seed: string) => seed.startsWith(SEED_PREFIX);
 /** Everyone gets the same seed and the same deck; the deck takes turns. */
 export function dailyConfig(day: string): RunConfig {
   const turn = Math.floor(Date.parse(`${day}T00:00:00Z`) / DAY_MS);
-  return buildRunConfig(STARTING_DECKS[turn % STARTING_DECKS.length]!.id);
+  return {
+    ...buildRunConfig(STARTING_DECKS[turn % STARTING_DECKS.length]!.id),
+    unlockedJokers: LOCKED_JOKER_IDS,
+  };
 }
 
 const STATUSES: readonly unknown[] = ['playing', 'won', 'lost', 'abandoned'];

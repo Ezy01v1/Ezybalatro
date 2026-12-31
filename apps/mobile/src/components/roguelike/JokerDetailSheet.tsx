@@ -50,6 +50,7 @@ export function JokerDetailSheet({
       title={text?.name ?? ''}
       onClose={onClose}
       testID="joker-detail"
+      nativeGestures={!!action}
       art={
         joker ? (
           <ArtWindow large edge={joker.edition ? editionColor(joker.edition) : undefined}>
@@ -92,6 +93,7 @@ export function JokerDetailSheet({
       <View style={styles.actions}>
         {action ? (
           <Button
+            nativeGesture
             testID={action.testID}
             variant={action.armed ? 'destroy' : 'secondary'}
             label={action.label}

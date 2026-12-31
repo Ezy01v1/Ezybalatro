@@ -6,8 +6,9 @@ import { SetupPicker } from '@/components/menu/SetupPicker';
 import { ArtWindow } from '@/components/shared/ArtWindow';
 import { SEED_PACKET } from '@/components/shared/menu-drawings';
 import { PixelArt } from '@/components/shared/pixel-art';
-import { normalizeSeed, parseShareCode } from '@/game/seed';
+import { normalizeSeed, parseShareCode, shareCode } from '@/game/seed';
 import { useGame } from '@/game/store';
+import { weeklyConfigForSeed } from '@/game/weekly';
 import { es } from '@/i18n/es';
 import {
   colors,
@@ -33,17 +34,32 @@ export default function SeedScreen() {
   // Read on every render, never written back: a code typed by hand is a valid one halfway through.
   const code = parseShareCode(text);
   const setup = code ?? picked;
+  const weekly = weeklyConfigForSeed(code?.seed ?? normalizeSeed(text));
 
   const pick = (change: Partial<typeof picked>) => {
-    // The choice wins over the one in the code, so the code stops applying.
-    if (code) setText(code.seed);
-    setPicked({ deckId: setup.deckId, difficultyId: setup.difficultyId, ...change });
+    const next = { deckId: setup.deckId, difficultyId: setup.difficultyId, ...change };
+    if (code?.unlockedJokers) {
+      setText(
+        shareCode({
+          seed: code.seed,
+          config: {
+            ...buildRunConfig(next.deckId, next.difficultyId),
+            unlockedJokers: code.unlockedJokers,
+          },
+        }),
+      );
+    } else if (code) setText(code.seed);
+    setPicked(next);
   };
 
   const submit = () => {
     const seed = code?.seed ?? normalizeSeed(text);
     if (!seed) return setError(es.seed.empty);
-    startRun(seed, buildRunConfig(setup.deckId, setup.difficultyId));
+    const config = weekly ?? {
+      ...buildRunConfig(setup.deckId, setup.difficultyId),
+      ...(code?.unlockedJokers ? { unlockedJokers: code.unlockedJokers } : {}),
+    };
+    startRun(seed, config);
     router.replace('/run');
   };
 
@@ -93,12 +109,19 @@ export default function SeedScreen() {
               </Text>
             )}
           </Panel>
-          <SetupPicker
-            deckId={setup.deckId}
-            difficultyId={setup.difficultyId}
-            onDeck={(deckId) => pick({ deckId })}
-            onDifficulty={(difficultyId) => pick({ difficultyId })}
-          />
+          {weekly?.challenge ? (
+            <Panel tone="cream" contentStyle={styles.field}>
+              <Text variant="title">{es.modes.weeklyChallenges[weekly.challenge].title}</Text>
+              <Text>{es.modes.weeklyChallenges[weekly.challenge].rule}</Text>
+            </Panel>
+          ) : (
+            <SetupPicker
+              deckId={setup.deckId}
+              difficultyId={setup.difficultyId}
+              onDeck={(deckId) => pick({ deckId })}
+              onDifficulty={(difficultyId) => pick({ difficultyId })}
+            />
+          )}
         </ScrollView>
         <View style={styles.footer}>
           <Button

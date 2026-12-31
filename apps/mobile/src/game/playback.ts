@@ -17,6 +17,7 @@ export interface PlaybackStep {
   /** Tally after this step. */
   readonly chips: number;
   readonly mult: number;
+  readonly jokerMultiplier?: number;
 }
 
 export interface Playback {
@@ -28,6 +29,7 @@ export interface Playback {
   readonly stepMs: number;
   readonly score: number;
   readonly roundScore: number;
+  readonly record?: 'personal' | 'billion';
 }
 
 function plainLabelFor(step: ScoreStep): { label: string; tone: StepTone } {
@@ -50,17 +52,20 @@ function labelFor(step: ScoreStep): { label: string; tone: StepTone; repeat?: nu
 }
 
 /** Turns the engine's score steps into what the UI animates. No rules here: only presentation. */
-export function buildPlayback(event: {
-  readonly handType: RunHand;
-  readonly playedIds: readonly string[];
-  readonly scoringIds: readonly string[];
-  readonly steps: readonly ScoreStep[];
-  readonly score: number;
-  readonly roundScore: number;
-}): Playback {
+export function buildPlayback(
+  event: {
+    readonly handType: RunHand;
+    readonly playedIds: readonly string[];
+    readonly scoringIds: readonly string[];
+    readonly steps: readonly ScoreStep[];
+    readonly score: number;
+    readonly roundScore: number;
+  },
+  previousRecord = Infinity,
+): Playback {
   const steps: PlaybackStep[] = event.steps.map((step) => {
     const { label, tone, repeat } = labelFor(step);
-    const source = step.source;
+    const { effect, source } = step;
     return {
       ...('cardId' in source && source.kind !== 'joker' ? { cardId: source.cardId } : {}),
       ...(source.kind === 'joker' ? { instanceId: source.instanceId } : {}),
@@ -69,6 +74,9 @@ export function buildPlayback(event: {
       ...(repeat !== undefined ? { repeat } : {}),
       chips: step.chips,
       mult: step.mult,
+      ...(source.kind === 'joker' && effect.xMult !== undefined && effect.xMult > 1
+        ? { jokerMultiplier: effect.xMult }
+        : {}),
     };
   });
   const { scoreStep, scoreStepMin } = motion.duration;
@@ -84,5 +92,8 @@ export function buildPlayback(event: {
     stepMs,
     score: event.score,
     roundScore: event.roundScore,
+    ...(event.score > previousRecord && Number.isFinite(event.score)
+      ? { record: previousRecord < 1e9 && event.score >= 1e9 ? 'billion' : 'personal' }
+      : {}),
   };
 }
